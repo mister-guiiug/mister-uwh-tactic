@@ -73,7 +73,7 @@
   "dependencies": {
     "@sentry/react": "^11.20.0",
     "@supabase/supabase-js": "^2.119.2",
-    "lucide-react": "^1.83.0",
+    "lucide-react": "^1.84.0",
     "mp4-muxer": "^5.2.2",
     "posthog-js": "^1.455.4",
     "react": "^19.3.1",
