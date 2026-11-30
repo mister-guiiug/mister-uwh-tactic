@@ -139,9 +139,10 @@ Relevé local du 30/11/2026, `vite build` puis `pwa-bundle-budget` :
   n'a pas ce bouton, et on regarde le terrain, pas la frise.
 - **Un seul bouton par équipe** qui basculerait : son état ne dit rien
   quand l'équipe est à moitié au fond.
-- **Renommer « Sous l'eau » en « Au fond »** dans l'inspecteur et la barre
-  du jeton seul : c'est le vocabulaire voulu, mais des e2e et un guide
-  lisent ces libellés ; à reprendre à part.
+
+Le vocabulaire « En surface » / « Au fond », « Plonger » / « Remonter », est
+celui de tout le tableau depuis le même lot : inspecteur, barre du jeton seul,
+mode simple, clavier et étape racontée l'emploient tous.
 
 ## Conséquences
 

@@ -158,7 +158,7 @@ describe('plonger ou remonter à plusieurs', () => {
     act(() => boardStore.getState().select(W(2)));
     const { unmount } = bar();
     expect(screen.queryByRole('button', { name: 'Plonger' })).toBeNull();
-    expect(screen.getByRole('button', { name: 'Sous l’eau' })).toBeVisible();
+    expect(screen.getByRole('button', { name: 'Au fond' })).toBeVisible();
     unmount();
     act(() => {
       boardStore.getState().select(refereeId(1));
