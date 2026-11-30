@@ -51,17 +51,17 @@ describe('l’image à un instant', () => {
     expect(p.angle).toBeCloseTo(45);
   });
 
-  it('la plongée en trois temps : canard au départ, remontée à la fin', () => {
+  it('canard et remontée au début du trajet (ADR 0044)', () => {
     // Étape de 5 s.
     expect(surfacenessAt(true, false, 0, 5)).toBe(1);
     expect(surfacenessAt(true, false, 0.1, 5)).toBeCloseTo(0.5);
     expect(surfacenessAt(true, false, 0.2, 5)).toBe(0);
     expect(surfacenessAt(true, false, 0.9, 5)).toBe(0);
 
-    expect(surfacenessAt(false, true, 0.1, 5)).toBe(0);
-    expect(surfacenessAt(false, true, 0.79, 5)).toBe(0);
-    expect(surfacenessAt(false, true, 0.9, 5)).toBeCloseTo(0.5);
-    expect(surfacenessAt(false, true, 1, 5)).toBe(1);
+    expect(surfacenessAt(false, true, 0, 5)).toBe(0);
+    expect(surfacenessAt(false, true, 0.1, 5)).toBeCloseTo(0.5);
+    expect(surfacenessAt(false, true, 0.2, 5)).toBe(1);
+    expect(surfacenessAt(false, true, 0.9, 5)).toBe(1);
 
     // Plus courte que le canard : il occupe toute l'étape.
     expect(surfacenessAt(true, false, 0.5, 0.5)).toBeCloseTo(0.5);

@@ -173,7 +173,7 @@ describe('le palet porté suit la crosse sur la courbe', () => {
 
 describe('la vitesse se mesure sur la courbe', () => {
   it('une nage droite dans la limite devient trop rapide une fois courbée', () => {
-    // 10 m en 5 s : 2 m/s, la limite par défaut, sans la dépasser.
+    // 10 m en 5 s : 2 m/s, sous la limite par défaut (2,5 m/s, ADR 0044).
     const line = straight();
     expect(stepAlerts(line, apneaTable(line), 1).fast).toEqual([]);
 

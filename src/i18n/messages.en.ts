@@ -117,6 +117,9 @@ export const en: Messages = {
     selectWhite: 'Select White',
     selectBlack: 'Select Black',
     duration: 'Step {step} duration (s)',
+    durationHint:
+      'The time to reach this step: each player dives or surfaces at the start of the swim.',
+    durationHintFirst: 'The time of the starting position.',
     ghosts: 'Ghost of the previous step',
     paths: 'Swims of the whole play',
     substituteWith: 'Replace with',

@@ -130,6 +130,9 @@ const fr = {
     selectWhite: 'Sélectionner les Blancs',
     selectBlack: 'Sélectionner les Noirs',
     duration: 'Durée de l’étape {step} (s)',
+    durationHint:
+      'Le temps pour arriver à cette étape : chacun plonge ou remonte au début du trajet.',
+    durationHintFirst: 'Le temps de la position de départ.',
     ghosts: 'Fantôme de l’étape précédente',
     paths: 'Les nages de toute la phase',
     substituteWith: 'Remplacer par',

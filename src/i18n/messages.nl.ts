@@ -122,6 +122,9 @@ export const nl: Messages = {
     selectWhite: 'Wit selecteren',
     selectBlack: 'Zwart selecteren',
     duration: 'Duur van stap {step} (s)',
+    durationHint:
+      'De tijd om bij deze stap te komen: iedereen duikt of komt boven aan het begin van de tocht.',
+    durationHintFirst: 'De tijd van de beginopstelling.',
     ghosts: 'Schim van de vorige stap',
     paths: 'De zwemroutes van de hele tactiek',
     substituteWith: 'Vervangen door',

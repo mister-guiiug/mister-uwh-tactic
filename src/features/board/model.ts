@@ -348,7 +348,7 @@ export const DEFAULT_APNEA_LIMIT = 10;
  * signalé, en mètres par seconde. AUCUN document ne la chiffre : c'est un
  * réglage du schéma (`display.maxSpeed`), à caler sur son équipe.
  */
-export const DEFAULT_MAX_SPEED = 2;
+export const DEFAULT_MAX_SPEED = 2.5;
 
 /**
  * LES ZONES DE REMPLACEMENT : le long du bord `y = 0`, dans le mètre de

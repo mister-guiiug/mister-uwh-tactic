@@ -311,7 +311,8 @@ function kickoff(store: Store, story: ExampleStory) {
   d.swim(white(5), 5.6, 8.6);
   d.swim(white(6), 3.6, 7.5);
   d.swim(black(3), 14.2, 7.5);
-  d.step(story.notes[1], 4);
+  // 11 m pour l'avant-centre : 5 s, 2,2 m/s (ADR 0044, seuil 2,5 m/s).
+  d.step(story.notes[1], 5);
 
   d.s().addStep();
   d.send(13.6, 10.4);

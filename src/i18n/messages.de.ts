@@ -122,6 +122,9 @@ export const de: Messages = {
     selectWhite: 'Weiß auswählen',
     selectBlack: 'Schwarz auswählen',
     duration: 'Dauer von Schritt {step} (s)',
+    durationHint:
+      'Die Zeit bis zu diesem Schritt: Jeder taucht am Anfang des Wegs ab oder auf.',
+    durationHintFirst: 'Die Zeit der Ausgangsstellung.',
     ghosts: 'Geist des vorherigen Schritts',
     paths: 'Die Schwimmwege des ganzen Spielzugs',
     substituteWith: 'Ersetzen durch',

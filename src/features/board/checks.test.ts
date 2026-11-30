@@ -29,7 +29,9 @@ describe('les alertes de l’étape', () => {
 
   it('signale un joueur trop rapide pour rejoindre l’étape à temps', () => {
     const t = twoSteps();
-    t.steps[0]!.duration = 2;
+    // La durée de l'étape d'ARRIVÉE (ADR 0044) : celle de départ ne compte pas.
+    t.steps[0]!.duration = 60;
+    t.steps[1]!.duration = 2;
     t.steps[0]!.poses[W1] = { x: 5, y: 5, angle: 0, surface: false };
     t.steps[1]!.poses[W1] = { x: 15, y: 5, angle: 0, surface: false };
     const alerts = stepAlerts(t, apneaTable(t), 1);

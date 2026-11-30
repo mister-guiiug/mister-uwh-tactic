@@ -173,3 +173,10 @@ droites.
 - **Le poids** : la courbe et sa poignée vivent avec le tableau, dans
   l'accueil. Relevé local du 21/11/2026 : le préchargé passe de 239,2 à
   240,8 kB (borne 246), le total de 700,7 à 702,4 kB (borne 764).
+
+## Suivi du 30/11/2026 — la durée, la remontée, le seuil
+
+L'ADR 0044 fixe le sens de la durée d'une étape : le temps pour y arriver. La
+remontée se fait désormais au **début** du trajet, comme le canard, et non
+plus dans sa dernière seconde. Le seuil de vitesse par défaut passe de 2 à
+2,5 m/s.

@@ -59,6 +59,7 @@ personne à la rediscuter.
 | [0038](./0038-exemples-qui-montrent.md)          | Des exemples qui montrent : le coup franc en deux variantes             |
 | [0039](./0039-quoi-de-neuf.md)                   | « Quoi de neuf » : une carte pour qui revient, une fois par lot         |
 | [0040](./0040-lien-joueurs-dune-seance.md)       | Le lien « pour les joueurs » d'une séance : présentée, pas rangée       |
+| [0044](./0044-duree-dune-etape.md)               | La durée d'une étape est le temps pour y arriver                        |
 
 ## Quand une application s'écarte
 

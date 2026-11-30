@@ -22,6 +22,7 @@ import {
 } from './examples.ts';
 import { GOAL_TRAY } from './pitch.ts';
 import { apneaTable, overLimit } from './apnea.ts';
+import { stepAlerts } from './checks.ts';
 import { isCurved, pathMiddle } from './curve.ts';
 import {
   playerId,
@@ -469,21 +470,34 @@ describe('les textes des exemples, dans chaque langue', () => {
   }
 });
 
-describe('les exemples respectent l’apnée', () => {
-  it.each(EXAMPLE_IDS)(
-    '%s : aucun joueur au-delà du seuil, sur chaque ligne',
-    id => {
-      const doc = buildExample(
-        id,
-        { name: 'Phase', notes: ['a', 'b', 'c', 'd', 'e', 'f', 'g'] },
-        { id: `ap-${id}` }
-      );
-      for (const tactic of linesOfDoc(doc)) {
-        const table = apneaTable(tactic);
-        tactic.steps.forEach((_, i) => {
-          expect([...overLimit(table, i)]).toEqual([]);
+/*
+ * UN EXEMPLE NE PORTE AUCUNE ALERTE : il montre la règle, il ne la contredit
+ * pas. Le 30/11/2026, l'engagement en 3-2-1 en portait cinq (vitesse), et
+ * c'était le seul : sa durée était écrite comme le temps pour arriver à
+ * l'étape, alors que le contrôle lisait celle de l'étape d'avant (ADR 0044).
+ * Toutes les familles, sur chaque ligne, telles que l'exemple s'ouvre.
+ */
+describe('les exemples ne portent aucune alerte', () => {
+  it.each(EXAMPLE_IDS)('%s : ni apnée, ni vitesse, ni arbitres', id => {
+    const doc = buildExample(
+      id,
+      { name: 'Phase', notes: ['a', 'b', 'c', 'd', 'e', 'f', 'g'] },
+      { id: `ap-${id}` }
+    );
+    for (const tactic of linesOfDoc(doc)) {
+      const table = apneaTable(tactic);
+      tactic.steps.forEach((_, i) => {
+        expect([...overLimit(table, i)]).toEqual([]);
+        const alerts = stepAlerts(tactic, table, i);
+        expect({ step: i + 1, fast: alerts.fast }).toEqual({
+          step: i + 1,
+          fast: [],
         });
-      }
+        expect({ step: i + 1, count: alerts.count }).toEqual({
+          step: i + 1,
+          count: 0,
+        });
+      });
     }
-  );
+  });
 });

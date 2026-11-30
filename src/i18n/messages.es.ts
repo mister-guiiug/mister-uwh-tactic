@@ -121,6 +121,9 @@ export const es: Messages = {
     selectWhite: 'Seleccionar a los Blancos',
     selectBlack: 'Seleccionar a los Negros',
     duration: 'Duración del paso {step} (s)',
+    durationHint:
+      'El tiempo para llegar a este paso: cada uno se sumerge o sube al principio del trayecto.',
+    durationHintFirst: 'El tiempo de la posición de salida.',
     ghosts: 'Fantasma del paso anterior',
     paths: 'Los recorridos de toda la jugada',
     substituteWith: 'Sustituir por',
