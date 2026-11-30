@@ -9,7 +9,7 @@ const words: StepWords = {
   forward: (p, m) => `${p} avance de ${m} m.`,
   back: (p, m) => `${p} recule de ${m} m.`,
   side: (p, m) => `${p} se décale de ${m} m.`,
-  dives: p => `${p} descend au fond.`,
+  dives: p => `${p} plonge.`,
   surfaces: p => `${p} remonte.`,
   pass: (a, b) => `${a} passe à ${b}.`,
   flick: (a, b) => `${a} fait un flick vers ${b}.`,
@@ -90,7 +90,7 @@ describe('l’étape racontée', () => {
     tactic.steps[0]!.carrier = W1;
     expect(describeStep(tactic, 1, words)).toEqual([
       'Blanc 1 passe à Blanc 3.',
-      'Blanc 3 descend au fond.',
+      'Blanc 3 plonge.',
       'Blanc 3 se décale de 3 m.',
     ]);
   });

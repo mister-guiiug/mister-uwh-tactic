@@ -179,7 +179,7 @@ test.describe('@critical le tableau tactique', () => {
     await expect(page.getByLabel('Nom du schéma')).toHaveValue('Lien reçu');
     await expect(page.getByRole('button', { name: /^Noir \d/ })).toHaveCount(3);
     await expect(
-      page.getByRole('button', { name: /^Blanc 1, Loïc, sous l’eau/ })
+      page.getByRole('button', { name: /^Blanc 1, Loïc, au fond/ })
     ).toBeVisible();
     await expect.poll(() => new URL(page.url()).hash).toBe('');
   });
@@ -217,10 +217,9 @@ test.describe('@critical le tableau tactique', () => {
     });
     await expect(porte).toBeVisible();
     // Le donner l'a fait descendre.
-    await expect(page.getByRole('tab', { name: 'Sous l’eau' })).toHaveAttribute(
-      'aria-selected',
-      'true'
-    );
+    await expect(
+      page.getByRole('tab', { name: 'Au fond', exact: true })
+    ).toHaveAttribute('aria-selected', 'true');
 
     // Il remonte : il lâche le palet, qui reste au fond.
     await page.getByRole('tab', { name: 'En surface' }).click();
@@ -489,9 +488,9 @@ test.describe('@critical les finitions de l’espace de travail', () => {
     await page.goto('/');
     await page.getByRole('button', { name: /^Blanc 2,/ }).focus();
     const barre = page.getByRole('group', { name: /^Blanc 2/ });
-    await barre.getByRole('button', { name: 'Sous l’eau' }).click();
+    await barre.getByRole('button', { name: 'Au fond', exact: true }).click();
     await expect(
-      page.getByRole('button', { name: /^Blanc 2, sous l’eau/ })
+      page.getByRole('button', { name: /^Blanc 2, au fond/ })
     ).toBeVisible();
     await barre.getByRole('button', { name: 'Détails du jeton' }).click();
     await expect(

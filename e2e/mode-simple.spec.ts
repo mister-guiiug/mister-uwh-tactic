@@ -47,7 +47,7 @@ test.describe('@critical le mode simple', () => {
   }) => {
     await page.goto('/');
     await tokens(page, /^Blanc 1,/).click();
-    await page.getByRole('button', { name: 'Descendre au fond' }).click();
+    await page.getByRole('button', { name: 'Plonger', exact: true }).click();
     await page.getByRole('button', { name: 'Donner le palet' }).click();
     await expect(
       page.getByRole('button', { name: 'Palet, porté par Blanc 1' })
@@ -74,7 +74,7 @@ test.describe('@critical le mode simple', () => {
     await tokens(page, /^Blanc 1,/).click();
     await expect(workspace).toHaveAttribute('data-guide', 'dive');
     await expect(page.locator('.uwh-guide-ring')).toHaveCount(0);
-    await page.getByRole('button', { name: 'Descendre au fond' }).click();
+    await page.getByRole('button', { name: 'Plonger', exact: true }).click();
     await expect(guide).toContainText('geste 2 sur 4');
     await expect(workspace).toHaveAttribute('data-guide', 'puck');
     await page.getByRole('button', { name: 'Donner le palet' }).click();
