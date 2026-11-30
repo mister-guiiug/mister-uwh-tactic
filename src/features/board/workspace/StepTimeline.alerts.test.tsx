@@ -45,7 +45,10 @@ describe('les alertes sur la frise', () => {
     const apnee = screen.getByRole('button', { name: 'Apnée' });
     expect(apnee.textContent).toBe('Apnée');
     const alertes = screen.getByRole('button', { name: 'Alertes (2)' });
-    expect(alertes.textContent).toContain('2');
+    // Le chiffre est dessiné par CSS (WCAG 2.5.3) : on lit sa source.
+    expect(
+      alertes.querySelector('.uwh-timeline__count')?.getAttribute('data-count')
+    ).toBe('2');
 
     await userEvent.click(alertes);
     const liste = screen.getByRole('dialog', { name: 'Alertes de l’étape 2' });

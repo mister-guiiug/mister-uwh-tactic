@@ -41,9 +41,13 @@ export function AlertsPopover({ count, step }: Props) {
         >
           <span className="uwh-timeline__icon">
             <TriangleAlert size={20} aria-hidden="true" />
-            <span className="uwh-timeline__count" aria-hidden="true">
-              {count}
-            </span>
+            {/* Dessiné (`::after`), comme le chiffre de « Vitesse » : « 2
+                Alertes » visible ne figurait pas dans « Alertes (2) ». */}
+            <span
+              className="uwh-timeline__count"
+              data-count={count}
+              aria-hidden="true"
+            />
           </span>
           <span className="uwh-timeline__label">{t('alerts.short')}</span>
         </Button>

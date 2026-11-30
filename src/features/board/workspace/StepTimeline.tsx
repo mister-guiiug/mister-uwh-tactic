@@ -305,7 +305,15 @@ export function StepTimeline({
             )
           }
         >
-          <span className="uwh-timeline__icon">×{fmt.number(speed)}</span>
+          {/* LE CHIFFRE EST DESSINÉ, PAS ÉCRIT (`::after`) : le texte visible
+              d'un bouton doit figurer dans son nom, dans l'ordre (WCAG 2.5.3).
+              « ×1 Vitesse » ne figurait pas dans « Vitesse de lecture : ×1,
+              changer », que lisent les lecteurs d'écran. */}
+          <span
+            className="uwh-timeline__icon uwh-timeline__speed-value"
+            data-value={`×${fmt.number(speed)}`}
+            aria-hidden="true"
+          />
           <span className="uwh-timeline__label">{t('timeline.speed')}</span>
         </Button>
       )}
