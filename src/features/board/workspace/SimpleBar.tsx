@@ -1,4 +1,4 @@
-import { useMemo } from 'react';
+import { useId, useMemo } from 'react';
 import { ArrowUpRight, CircleDot, Route, Waves, X } from 'lucide-react';
 import { Button } from '@mister-guiiug/dev-pwa-config/react/button';
 import { useI18n } from '../../../i18n/index.ts';
@@ -23,7 +23,9 @@ interface Props {
  * icônes :
  *
  * - rien de choisi : comment s'y prendre, et le chemin vers tous les réglages ;
- * - un joueur choisi : au fond ou en surface, le palet, « Passe à… » ;
+ * - un joueur choisi : au fond ou en surface, le palet, « Passe à… ». La
+ *   passe part du palet, donc du fond (ADR 0041) : « Passe à… » est grisé
+ *   pour un joueur en surface ou sans le palet, et dit pourquoi ;
  * - pendant « Passe à… » : touchez le receveur, ou annulez.
  */
 export function SimpleBar({
@@ -39,6 +41,7 @@ export function SimpleBar({
   const selected = useBoard(s => s.selected);
   const followed = useBoard(s => s.followed);
   const actions = boardStore.getState();
+  const whyId = useId();
   const frame = useMemo(() => frameAt(tactic, playhead), [tactic, playhead]);
 
   if (passFrom) {
@@ -72,6 +75,13 @@ export function SimpleBar({
 
   const surface = player.surfaceness >= 0.5;
   const carries = tactic.steps[step]?.carrier === player.id;
+  // Le porteur est au fond par construction (`carry.ts`) : en surface, on
+  // dit d'abord de plonger.
+  const passBlocked = surface
+    ? t('passing.needsBottom')
+    : carries
+      ? null
+      : t('passing.needsPuck');
   const title = [playerTitle(t, player), player.name]
     .filter(Boolean)
     .join(' · ');
@@ -104,11 +114,18 @@ export function SimpleBar({
       <Button
         variant="outline"
         size="sm"
+        disabled={passBlocked !== null}
+        aria-describedby={passBlocked ? whyId : undefined}
         onClick={() => onPassStart(player.id)}
       >
         <ArrowUpRight size={16} aria-hidden="true" />
         {t('simple.pass')}
       </Button>
+      {passBlocked ? (
+        <span id={whyId} className="uwh-simplebar__why">
+          {passBlocked}
+        </span>
+      ) : null}
       {/* SA NAGE (ADR 0036) : son chemin sur toute la phase. */}
       <Button
         variant="outline"

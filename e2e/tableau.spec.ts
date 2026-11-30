@@ -179,7 +179,7 @@ test.describe('@critical le tableau tactique', () => {
     await expect(page.getByLabel('Nom du schéma')).toHaveValue('Lien reçu');
     await expect(page.getByRole('button', { name: /^Noir \d/ })).toHaveCount(3);
     await expect(
-      page.getByRole('button', { name: /^Blanc 1, Loïc, sous l’eau/ })
+      page.getByRole('button', { name: /^Blanc 1, Loïc, au fond/ })
     ).toBeVisible();
     await expect.poll(() => new URL(page.url()).hash).toBe('');
   });
@@ -217,10 +217,9 @@ test.describe('@critical le tableau tactique', () => {
     });
     await expect(porte).toBeVisible();
     // Le donner l'a fait descendre.
-    await expect(page.getByRole('tab', { name: 'Sous l’eau' })).toHaveAttribute(
-      'aria-selected',
-      'true'
-    );
+    await expect(
+      page.getByRole('tab', { name: 'Au fond', exact: true })
+    ).toHaveAttribute('aria-selected', 'true');
 
     // Il remonte : il lâche le palet, qui reste au fond.
     await page.getByRole('tab', { name: 'En surface' }).click();
@@ -348,10 +347,14 @@ test.describe('@critical le tableau tactique', () => {
       .first()
       .click();
     await page.getByLabel(/Durée de l’étape/).fill('10');
-    // La frise des étapes le signale (ADR 0017), puis la frise d'apnée,
-    // ouverte de là, le montre.
-    const apnee = page.getByRole('button', { name: /^Apnée/ });
-    await expect(apnee).toContainText('1');
+    // La frise des étapes le signale (ADR 0017), son indicateur « Alertes »
+    // le compte — « Apnée » ne compte plus rien (ADR 0043) —, puis la frise
+    // d'apnée, ouverte de là, le montre.
+    await expect(
+      page.getByRole('button', { name: 'Alertes (1)', exact: true })
+    ).toBeVisible();
+    const apnee = page.getByRole('button', { name: 'Apnée', exact: true });
+    await expect(apnee).not.toContainText('1');
     await apnee.click();
     await expect(page.locator('.uwh-apnea td[data-state="over"]')).toHaveCount(
       1
@@ -489,9 +492,9 @@ test.describe('@critical les finitions de l’espace de travail', () => {
     await page.goto('/');
     await page.getByRole('button', { name: /^Blanc 2,/ }).focus();
     const barre = page.getByRole('group', { name: /^Blanc 2/ });
-    await barre.getByRole('button', { name: 'Sous l’eau' }).click();
+    await barre.getByRole('button', { name: 'Au fond', exact: true }).click();
     await expect(
-      page.getByRole('button', { name: /^Blanc 2, sous l’eau/ })
+      page.getByRole('button', { name: /^Blanc 2, au fond/ })
     ).toBeVisible();
     await barre.getByRole('button', { name: 'Détails du jeton' }).click();
     await expect(

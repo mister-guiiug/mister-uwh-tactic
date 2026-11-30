@@ -932,6 +932,8 @@ button.uwh-link {
 }
 
 .uwh-stage__views {
+  /* Le compteur « Au fond » s'y pose, en présentation comme ailleurs. */
+  position: relative;
   display: flex;
   flex: 1 1 0;
   min-height: 0;
@@ -941,6 +943,80 @@ button.uwh-link {
   flex: 1 1 0;
   min-width: 0;
   min-height: 0;
+}
+
+/*
+ * LE COMPTEUR « AU FOND » (ADR 0042), en bas à droite des vues : le coin le
+ * plus libre, couché comme dressé — la plage côté Noirs, loin de l'arbitre
+ * de bord et des zones de remplacement. Une pastille par équipe, un petit
+ * pion à ses couleurs qui porte le nombre. Il ne prend aucun geste.
+ */
+.uwh-depth {
+  position: absolute;
+  right: var(--spacing-2);
+  bottom: var(--spacing-2);
+  z-index: var(--layer-floating);
+  display: flex;
+  align-items: center;
+  gap: var(--spacing-1);
+  margin: 0;
+  padding: var(--spacing-0-5) var(--spacing-0-5) var(--spacing-0-5)
+    var(--spacing-2);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-full);
+  background: var(--dwc-surface);
+  box-shadow: var(--shadow-low);
+  color: var(--dwc-text);
+  font-size: var(--text-supporting-size);
+  font-weight: var(--font-weight-semibold);
+  line-height: 1;
+  white-space: nowrap;
+  pointer-events: none;
+}
+
+.uwh-depth__team {
+  display: inline-grid;
+  place-items: center;
+  min-width: 1.25rem;
+  height: 1.25rem;
+  padding-inline: var(--spacing-1);
+  border: 1px solid var(--dwc-border-strong);
+  border-radius: var(--radius-full);
+  background: var(--uwh-team-blanc);
+  color: var(--uwh-team-noir);
+  font-variant-numeric: tabular-nums;
+}
+
+.uwh-depth__team[data-team='noir'] {
+  background: var(--uwh-team-noir);
+  color: var(--uwh-team-blanc);
+}
+
+/* Une barre posée en bas du terrain (gestes du jeton, consigne d'un outil) :
+   le compteur monte au-dessus d'elle plutôt que dessous. */
+.uwh-stage:has(> .uwh-stage__hint) .uwh-depth {
+  bottom: calc(var(--spacing-2) * 2 + 2rem);
+}
+
+.uwh-stage:has(> .uwh-selbar) .uwh-depth {
+  bottom: calc(var(--spacing-2) * 2 + var(--size-element-lg) + 0.75rem);
+}
+
+/*
+ * TÉLÉPHONE TENU DROIT : le terrain dressé se range à droite, sous
+ * « Calques » (`dockCorner`), et la place libre est à GAUCHE. En bas à
+ * droite, la pastille recouvrait les palmes des Noirs contre leur mur. Le
+ * joueur suivi a déjà ce coin : le compteur se pose alors au-dessus de lui.
+ */
+@media (orientation: portrait) and (max-width: 47.99rem) {
+  .uwh-depth {
+    right: auto;
+    left: var(--spacing-2);
+  }
+
+  .uwh-stage:has(> .uwh-stage__follow) .uwh-depth {
+    bottom: calc(var(--spacing-2) * 2 + var(--size-element-md));
+  }
 }
 
 .uwh-stage__hint {
@@ -1062,6 +1138,15 @@ button.uwh-link {
   flex: 1 1 12rem;
   color: var(--color-text-secondary);
   font-size: var(--text-supporting-size);
+}
+
+/* Pourquoi « Passe à… » est grisé (ADR 0041), juste après lui : deux lignes
+   au plus, dans la hauteur de la barre. */
+.uwh-simplebar__why {
+  max-width: 8rem;
+  color: var(--color-text-secondary);
+  font-size: var(--text-supporting-size);
+  line-height: var(--text-supporting-leading);
 }
 
 /*
@@ -1407,7 +1492,7 @@ button.uwh-link {
   color: var(--dwc-primary-contrast);
 }
 
-/* Une étape où l'apnée dépasse le seuil : un point, doublé par le nom. */
+/* Une étape alertée : un point, doublé par le nom qui dit la famille. */
 .uwh-timeline__step[data-warn]::after {
   content: '';
   position: absolute;
@@ -1474,6 +1559,21 @@ button.uwh-link {
   flex: 1 0 calc(100% - 2 * (2.75rem + var(--spacing-1)) - 1px);
 }
 
+/*
+ * AU TÉLÉPHONE, L'INDICATEUR « ALERTES » REJOINT LES PASTILLES qu'il
+ * explique, après « suivante » (ADR 0043) : au second rang, sept gestes de
+ * 44 px ne tiennent plus sur 343 px, et un troisième rang prenait 48 px au
+ * terrain. Les pastilles cèdent la place d'un bouton.
+ */
+.uwh-timeline[data-narrow]:not([data-labels]) > .uwh-alerts-pop {
+  order: -1;
+}
+
+.uwh-timeline[data-narrow]:not([data-labels]):has(> .uwh-alerts-pop)
+  > .uwh-timeline__steps {
+  flex-basis: calc(100% - 3 * (2.75rem + var(--spacing-1)) - 1px);
+}
+
 /* Le nom de la ligne prend la place qui reste au second rang, sans le
    faire déborder. */
 .uwh-timeline[data-narrow] > .uwh-lines:has(.uwh-lines__trigger) {
@@ -1484,15 +1584,6 @@ button.uwh-link {
 .uwh-timeline[data-narrow] .uwh-lines__trigger {
   width: 100%;
   max-width: none;
-}
-
-.uwh-timeline[data-narrow] .uwh-timeline__apnea-text {
-  position: absolute;
-  width: 1px;
-  height: 1px;
-  overflow: hidden;
-  clip-path: inset(50%);
-  white-space: nowrap;
 }
 
 /* Le bouton des lignes dit sur laquelle on est, sans pousser la frise. */
@@ -1783,22 +1874,6 @@ button.uwh-link {
 .uwh-panel__tab[aria-selected='true'] {
   border-bottom-color: var(--dwc-primary);
   color: var(--dwc-primary);
-}
-
-.uwh-panel__badge {
-  position: absolute;
-  top: 0.25rem;
-  right: 0.25rem;
-  display: inline-grid;
-  place-items: center;
-  min-width: 1.125rem;
-  height: 1.125rem;
-  padding-inline: 0.25rem;
-  border-radius: var(--radius-full);
-  background: var(--dwc-danger);
-  color: var(--dwc-surface);
-  font-size: var(--text-supporting-size);
-  line-height: 1;
 }
 
 .uwh-panel__body {
@@ -2845,20 +2920,30 @@ button.uwh-link {
 }
 
 /*
- * EN DIRECT (ADR 0025) : le rond se remplit, en rouge, tant qu'on enregistre
- * — le rouge d'un enregistreur, celui de l'erreur pour le contraste. Il
- * bat doucement, sauf sous `prefers-reduced-motion`.
+ * EN DIRECT (ADR 0025, ADR 0043) : le point rouge d'un enregistreur, plein
+ * dès le repos — un rond vide ne se lisait pas comme un bouton. Tant qu'on
+ * enregistre, le bouton entier passe au rouge (celui de l'erreur, pour le
+ * contraste) et le point bat doucement, sauf sous `prefers-reduced-motion`.
  */
-.uwh-record[aria-pressed='true'] {
-  color: var(--color-error);
+.uwh-record__dot {
+  width: 0.875rem;
+  height: 0.875rem;
+  border-radius: var(--radius-full);
+  background: var(--color-error);
 }
 
-.uwh-record[aria-pressed='true'] svg {
-  fill: currentColor;
+.uwh-record[aria-pressed='true'] {
+  border-color: var(--dwc-danger);
+  background: var(--dwc-danger);
+  color: var(--dwc-surface);
+}
+
+.uwh-record[aria-pressed='true'] .uwh-record__dot {
+  background: currentColor;
 }
 
 @media (prefers-reduced-motion: no-preference) {
-  .uwh-record[aria-pressed='true'] svg {
+  .uwh-record[aria-pressed='true'] .uwh-record__dot {
     animation: uwh-record-pulse calc(var(--duration-medium) * 4) ease-in-out
       infinite;
   }
@@ -2876,19 +2961,100 @@ button.uwh-link {
   font-variant-numeric: tabular-nums;
 }
 
-.uwh-timeline__apnea {
-  position: relative;
+/*
+ * LA BARRE DE LECTURE SE LIT (ADR 0043). Un libellé sous chaque icône quand
+ * la frise a la place (`data-labels`, que `StepTimeline` pose d'après sa
+ * propre largeur) ; sinon l'icône seule, et le libellé reste pour les
+ * lecteurs d'écran. Sous l'icône plutôt qu'à côté : la largeur est ce qui
+ * manque, la hauteur d'une cible de 44 px loge les deux.
+ */
+.uwh-timeline__label {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
 }
 
-@media (max-width: 47.99rem) {
-  .uwh-timeline__apnea-text {
-    position: absolute;
-    width: 1px;
-    height: 1px;
-    overflow: hidden;
-    clip-path: inset(50%);
-    white-space: nowrap;
-  }
+.uwh-timeline__icon {
+  position: relative;
+  display: inline-grid;
+  place-items: center;
+}
+
+/* Sans libellé, « Apnée » est une icône comme les autres : carrée. */
+.uwh-timeline:not([data-labels]) .uwh-timeline__apnea {
+  aspect-ratio: 1;
+  min-width: 2.75rem;
+  padding-inline: 0;
+}
+
+.uwh-timeline[data-labels] .uwh-timeline__tool {
+  flex-direction: column;
+  gap: var(--spacing-0-5);
+  aspect-ratio: auto;
+  min-width: 2.75rem;
+  padding: var(--spacing-0-5) var(--spacing-1-5);
+  line-height: 1;
+}
+
+.uwh-timeline[data-labels] .uwh-timeline__label {
+  position: static;
+  width: auto;
+  height: auto;
+  overflow: visible;
+  clip-path: none;
+  font-size: var(--text-supporting-size);
+  font-weight: 500;
+}
+
+/*
+ * L'INDICATEUR « ALERTES (N) » (ADR 0043) : le triangle au rouge de
+ * l'erreur, le nombre en pastille sur son coin. Il ne paraît que si
+ * l'étape en porte.
+ */
+.uwh-timeline__alerts .uwh-timeline__icon > svg {
+  color: var(--color-error);
+}
+
+.uwh-timeline__count::after {
+  content: attr(data-count);
+}
+
+.uwh-timeline__speed-value::after {
+  content: attr(data-value);
+}
+
+.uwh-timeline__count {
+  position: absolute;
+  top: -0.375rem;
+  right: -0.75rem;
+  display: inline-grid;
+  place-items: center;
+  min-width: 1.125rem;
+  height: 1.125rem;
+  padding-inline: 0.25rem;
+  border-radius: var(--radius-full);
+  background: var(--dwc-danger);
+  color: var(--dwc-surface);
+  font-size: var(--text-supporting-size);
+  font-variant-numeric: tabular-nums;
+  line-height: 1;
+}
+
+/* Les alertes, rangées par famille, dans l'onglet comme dans l'indicateur. */
+.uwh-alerts__groups {
+  display: flex;
+  flex-direction: column;
+  gap: var(--spacing-2);
+}
+
+.uwh-alerts__family {
+  margin: 0 0 var(--spacing-0-5);
+  color: var(--color-text-secondary);
+  font-size: var(--text-supporting-size);
+  font-weight: 600;
 }
 
 /* La frise d'apnée s'ouvre assez large pour une colonne par étape. */

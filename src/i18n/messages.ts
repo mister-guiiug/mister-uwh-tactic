@@ -77,7 +77,6 @@ const fr = {
     poolRemember: 'Retenir ce bassin pour les nouveaux schémas',
     poolRemembered: 'Ce bassin servira aux nouveaux schémas.',
     resetZoom: 'Vue entière',
-    stepChipWarn: 'Étape {step}, apnée au-delà du seuil',
     playback: 'Lecture',
     selectionNone: 'Aucun jeton sélectionné.',
     keyboard: 'Au clavier',
@@ -105,7 +104,7 @@ const fr = {
     unavailable3d:
       'La 3D n’est pas disponible sur cet appareil (WebGL inactif). Le tableau 2D reste utilisable.',
     pitch: 'Terrain de hockey subaquatique, vu de dessus',
-    help: 'Flèches : déplacer d’un demi-mètre (Maj : dix centimètres). Q et E : tourner. S : surface ou fond. Entrée : modifier. Échap : désélectionner.',
+    help: 'Flèches : déplacer d’un demi-mètre (Maj : dix centimètres). Q et E : tourner. S : plonger ou remonter. Entrée : modifier. Échap : désélectionner.',
     puck: 'Palet',
     puckSelected: 'Palet sélectionné : faites-le glisser.',
     whitePlayer: 'Blanc {number}',
@@ -130,6 +129,9 @@ const fr = {
     selectWhite: 'Sélectionner les Blancs',
     selectBlack: 'Sélectionner les Noirs',
     duration: 'Durée de l’étape {step} (s)',
+    durationHint:
+      'Le temps pour arriver à cette étape : chacun plonge ou remonte au début du trajet.',
+    durationHintFirst: 'Le temps de la position de départ.',
     ghosts: 'Fantôme de l’étape précédente',
     paths: 'Les nages de toute la phase',
     substituteWith: 'Remplacer par',
@@ -158,11 +160,11 @@ const fr = {
     sideCentre: 'C',
     sideRight: 'D',
     surface: 'en surface',
-    underwater: 'sous l’eau',
+    underwater: 'au fond',
     leftHanded: 'gaucher',
     leftHandedSwitch: 'Gaucher',
     depthSurface: 'En surface',
-    depthBottom: 'Sous l’eau',
+    depthBottom: 'Au fond',
     dive: 'Plonger',
     surfaceUp: 'Remonter',
     edit: 'Modifier',
@@ -270,6 +272,44 @@ const fr = {
       one: '{count} alerte',
       other: '{count} alertes',
     },
+  },
+  /**
+   * Les alertes de l'étape, hors du panneau (ADR 0043) : l'indicateur de la
+   * frise, la famille sur chaque puce, la phrase du mode simple.
+   */
+  alerts: {
+    open: 'Alertes ({count})',
+    short: 'Alertes',
+    families: {
+      apnea: 'Apnée',
+      speed: 'Vitesse',
+      referees: 'Arbitres',
+    },
+    chip: {
+      apnea: 'Étape {step}, apnée au-delà du seuil',
+      speed: 'Étape {step}, vitesse au-delà du maximum',
+      referees: 'Étape {step}, palet hors de vue des arbitres',
+      mixed: 'Étape {step}, {alerts}',
+    },
+    chipTitle: '{label} : {families}',
+    simple: {
+      apnea:
+        '{name} reste trop longtemps au fond : {seconds} s, pour {limit} au plus.',
+      fast: '{name} nage trop vite : {speed} m/s, pour {limit} au plus.',
+      blind: 'Aucun arbitre ne voit le palet.',
+      masked: '{player} cache le palet à {referee}.',
+      more: {
+        one: 'Et {count} autre alerte.',
+        other: 'Et {count} autres alertes.',
+      },
+    },
+  },
+  /** Les libellés de la barre de lecture, au bureau (ADR 0043). */
+  timeline: {
+    add: 'Étape',
+    variants: 'Variantes',
+    record: 'En direct',
+    speed: 'Vitesse',
   },
   lexique: {
     title: 'Lexique',
@@ -402,7 +442,7 @@ const fr = {
     forward: '{player} avance de {m} m.',
     back: '{player} recule de {m} m.',
     side: '{player} se décale de {m} m.',
-    dives: '{player} descend au fond.',
+    dives: '{player} plonge.',
     surfaces: '{player} remonte.',
     pass: '{from} passe à {to}.',
     flick: '{from} fait un flick vers {to}.',
@@ -420,7 +460,7 @@ const fr = {
   guide: {
     title: 'Votre première phase',
     progress: 'Votre première phase : geste {n} sur {total}',
-    dive: 'Touchez un joueur blanc, puis « Descendre au fond ».',
+    dive: 'Touchez un joueur blanc, puis « Plonger ».',
     puck: 'Toujours ce joueur choisi : « Donner le palet ».',
     step: 'Ajoutez une étape avec « + » sous le tableau, puis glissez le porteur vers l’avant.',
     play: 'Touchez « ▶ Lire » : les joueurs nagent d’une étape à l’autre.',
@@ -444,11 +484,10 @@ const fr = {
     title: 'Mode simple',
     hint: 'Touchez un joueur pour le régler ; glissez-le pour le déplacer.',
     allSettings: 'Tous les réglages',
-    dive: 'Descendre au fond',
+    dive: 'Plonger',
     surface: 'Remonter',
     pass: 'Passe à…',
     passPick: 'Touchez le joueur qui reçoit la passe.',
-    passDone: 'Passe de {from} à {to}.',
     cancel: 'Annuler',
     deselect: 'Ne plus choisir ce joueur',
     welcome:
@@ -489,6 +528,16 @@ const fr = {
     describe: '{kind}, {length}',
     remove: 'Supprimer la flèche {index}',
   },
+  /** LA PASSE QUI TRANSMET (ADR 0041), en mode simple comme complet. */
+  passing: {
+    done: 'Passe de {from} à {to} : il porte le palet à l’étape {step}.',
+    dived:
+      'Passe de {from} à {to}, qui plonge pour la recevoir : il porte le palet à l’étape {step}.',
+    needsBottom: 'Au fond pour passer',
+    needsPuck: 'Avec le palet pour passer',
+    refused:
+      'Pas de place pour cette passe : trente étapes, vingt flèches par étape au plus.',
+  },
   apnea: {
     title: 'Apnée',
     hint: 'Qui est au fond, qui respire, et depuis combien de temps — d’après la durée de chaque étape.',
@@ -501,6 +550,14 @@ const fr = {
     player: 'Joueur',
     surface: 'surface',
     warning: 'au-delà du seuil d’apnée',
+  },
+  depth: {
+    counter: 'Au fond',
+    layer: 'Le compteur « Au fond »',
+    title: 'Plonger ou remonter',
+    hint: 'Toute l’équipe dans l’eau, à l’étape {step}. Les remplaçants restent sur le banc ; un porteur qui remonte lâche le palet.',
+    teamDive: 'Toute l’équipe plonge',
+    teamUp: 'Toute l’équipe remonte',
   },
   situations: {
     title: 'Situations du règlement',

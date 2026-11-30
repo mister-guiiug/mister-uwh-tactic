@@ -68,7 +68,6 @@ export const nl: Messages = {
     poolRemember: 'Dit bad onthouden voor nieuwe tactieken',
     poolRemembered: 'Dit bad wordt gebruikt voor nieuwe tactieken.',
     resetZoom: 'Hele bad',
-    stepChipWarn: 'Stap {step}, apneu boven de grens',
     playback: 'Afspelen',
     selectionNone: 'Geen fiche geselecteerd.',
     keyboard: 'Met het toetsenbord',
@@ -97,7 +96,7 @@ export const nl: Messages = {
     unavailable3d:
       '3D is niet beschikbaar op dit apparaat (WebGL staat uit). Het 2D-bord blijft bruikbaar.',
     pitch: 'Onderwaterhockeyveld, van bovenaf gezien',
-    help: 'Pijltjestoetsen: een halve meter verplaatsen (Shift: tien centimeter). Q en E: draaien. S: oppervlakte of bodem. Enter: wijzigen. Esc: deselecteren.',
+    help: 'Pijltjestoetsen: een halve meter verplaatsen (Shift: tien centimeter). Q en E: draaien. S: duiken of naar boven. Enter: wijzigen. Esc: deselecteren.',
     puck: 'Puck',
     puckSelected: 'Puck geselecteerd: sleep hem.',
     whitePlayer: 'Wit {number}',
@@ -122,6 +121,9 @@ export const nl: Messages = {
     selectWhite: 'Wit selecteren',
     selectBlack: 'Zwart selecteren',
     duration: 'Duur van stap {step} (s)',
+    durationHint:
+      'De tijd om bij deze stap te komen: iedereen duikt of komt boven aan het begin van de tocht.',
+    durationHintFirst: 'De tijd van de beginopstelling.',
     ghosts: 'Schim van de vorige stap',
     paths: 'De zwemroutes van de hele tactiek',
     substituteWith: 'Vervangen door',
@@ -150,11 +152,11 @@ export const nl: Messages = {
     sideCentre: 'M',
     sideRight: 'R',
     surface: 'aan de oppervlakte',
-    underwater: 'onder water',
+    underwater: 'op de bodem',
     leftHanded: 'linkshandig',
     leftHandedSwitch: 'Linkshandig',
     depthSurface: 'Aan de oppervlakte',
-    depthBottom: 'Onder water',
+    depthBottom: 'Op de bodem',
     dive: 'Duiken',
     surfaceUp: 'Naar boven',
     edit: 'Wijzigen',
@@ -262,6 +264,39 @@ export const nl: Messages = {
       one: '{count} waarschuwing',
       other: '{count} waarschuwingen',
     },
+  },
+  alerts: {
+    open: 'Waarschuwingen ({count})',
+    short: 'Waarschuwingen',
+    families: {
+      apnea: 'Apneu',
+      speed: 'Snelheid',
+      referees: 'Scheidsrechters',
+    },
+    chip: {
+      apnea: 'Stap {step}, apneu boven de grens',
+      speed: 'Stap {step}, snelheid boven het maximum',
+      referees: 'Stap {step}, puck buiten zicht van de scheidsrechters',
+      mixed: 'Stap {step}, {alerts}',
+    },
+    chipTitle: '{label}: {families}',
+    simple: {
+      apnea:
+        '{name} blijft te lang op de bodem: {seconds} s, maximaal {limit}.',
+      fast: '{name} zwemt te snel: {speed} m/s, maximaal {limit}.',
+      blind: 'Geen enkele scheidsrechter ziet de puck.',
+      masked: '{player} verbergt de puck voor {referee}.',
+      more: {
+        one: 'En nog {count} waarschuwing.',
+        other: 'En nog {count} waarschuwingen.',
+      },
+    },
+  },
+  timeline: {
+    add: 'Stap',
+    variants: 'Varianten',
+    record: 'Live',
+    speed: 'Snelheid',
   },
   lexique: {
     title: 'Woordenlijst',
@@ -390,7 +425,7 @@ export const nl: Messages = {
     forward: '{player} zwemt {m} m naar voren.',
     back: '{player} zwemt {m} m terug.',
     side: '{player} schuift {m} m opzij.',
-    dives: '{player} duikt naar de bodem.',
+    dives: '{player} duikt.',
     surfaces: '{player} komt boven.',
     pass: '{from} passt naar {to}.',
     flick: '{from} flickt naar {to}.',
@@ -408,7 +443,7 @@ export const nl: Messages = {
   guide: {
     title: 'Je eerste tactiek',
     progress: 'Je eerste tactiek: handeling {n} van {total}',
-    dive: 'Tik op een witte speler en dan op ‘Naar de bodem’.',
+    dive: 'Tik op een witte speler en dan op ‘Duiken’.',
     puck: 'Met diezelfde speler gekozen: ‘Puck geven’.',
     step: 'Voeg een stap toe met ‘+’ onder het bord en sleep de puckdrager naar voren.',
     play: 'Tik op ‘▶ Afspelen’: de spelers zwemmen van de ene stap naar de volgende.',
@@ -432,11 +467,10 @@ export const nl: Messages = {
     title: 'Eenvoudige modus',
     hint: 'Tik op een speler om hem in te stellen; sleep hem om hem te verplaatsen.',
     allSettings: 'Alle instellingen',
-    dive: 'Naar de bodem',
+    dive: 'Duiken',
     surface: 'Naar boven',
     pass: 'Pass naar…',
     passPick: 'Tik op de speler die de pass ontvangt.',
-    passDone: 'Pass van {from} naar {to}.',
     cancel: 'Annuleren',
     deselect: 'Deze speler niet meer kiezen',
     welcome:
@@ -477,6 +511,15 @@ export const nl: Messages = {
     describe: '{kind}, {length}',
     remove: 'Pijl {index} verwijderen',
   },
+  passing: {
+    done: 'Pass van {from} naar {to}: hij heeft de puck bij stap {step}.',
+    dived:
+      'Pass van {from} naar {to}, die duikt om hem aan te nemen: hij heeft de puck bij stap {step}.',
+    needsBottom: 'Op de bodem om te passen',
+    needsPuck: 'Met de puck om te passen',
+    refused:
+      'Geen ruimte voor deze pass: hoogstens dertig stappen en twintig pijlen per stap.',
+  },
   apnea: {
     title: 'Apneu',
     hint: 'Wie er op de bodem is, wie ademhaalt, en hoe lang al — op basis van de duur van elke stap.',
@@ -489,6 +532,14 @@ export const nl: Messages = {
     player: 'Speler',
     surface: 'oppervlakte',
     warning: 'boven de apneugrens',
+  },
+  depth: {
+    counter: 'Op de bodem',
+    layer: 'De teller ‘Op de bodem’',
+    title: 'Duiken of naar boven',
+    hint: 'Het hele team in het water, bij stap {step}. Wisselspelers blijven op de bank; een drager die bovenkomt, laat de puck los.',
+    teamDive: 'Het hele team duikt',
+    teamUp: 'Het hele team komt boven',
   },
   situations: {
     title: 'Spelsituaties uit het reglement',

@@ -24,7 +24,7 @@ function phase(): Tactic {
 const monter = (simple: boolean) =>
   render(
     <I18nProvider>
-      <StepTimeline warned={new Set()} simple={simple} canRecord />
+      <StepTimeline alerted={new Map()} simple={simple} canRecord />
     </I18nProvider>
   );
 

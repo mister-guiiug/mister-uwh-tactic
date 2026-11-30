@@ -238,6 +238,11 @@ export const displaySchema = z.object({
    * résumée en une image. Facultatif : ni migration ni version.
    */
   paths: z.boolean().optional(),
+  /**
+   * Le compteur « Au fond » posé sur le terrain (ADR 0042) ; absent, il se
+   * voit. Facultatif, comme les nages : ni migration ni version.
+   */
+  bottomCount: z.boolean().optional(),
 });
 export type Display = z.infer<typeof displaySchema>;
 
@@ -348,7 +353,7 @@ export const DEFAULT_APNEA_LIMIT = 10;
  * signalé, en mètres par seconde. AUCUN document ne la chiffre : c'est un
  * réglage du schéma (`display.maxSpeed`), à caler sur son équipe.
  */
-export const DEFAULT_MAX_SPEED = 2;
+export const DEFAULT_MAX_SPEED = 2.5;
 
 /**
  * LES ZONES DE REMPLACEMENT : le long du bord `y = 0`, dans le mètre de

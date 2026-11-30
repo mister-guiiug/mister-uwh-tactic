@@ -68,7 +68,6 @@ export const es: Messages = {
     poolRemember: 'Recordar esta piscina para las jugadas nuevas',
     poolRemembered: 'Esta piscina se usará en las jugadas nuevas.',
     resetZoom: 'Vista completa',
-    stepChipWarn: 'Paso {step}, apnea por encima del límite',
     playback: 'Reproducción',
     selectionNone: 'Ninguna ficha seleccionada.',
     keyboard: 'Con el teclado',
@@ -96,7 +95,7 @@ export const es: Messages = {
     unavailable3d:
       'La 3D no está disponible en este dispositivo (WebGL inactivo). La pizarra 2D sigue funcionando.',
     pitch: 'Campo de hockey subacuático, visto desde arriba',
-    help: 'Flechas: mover medio metro (Mayús: diez centímetros). Q y E: girar. S: superficie o fondo. Enter: modificar. Esc: deseleccionar.',
+    help: 'Flechas: mover medio metro (Mayús: diez centímetros). Q y E: girar. S: sumergirse o subir. Enter: modificar. Esc: deseleccionar.',
     puck: 'Disco',
     puckSelected: 'Disco seleccionado: arrástralo.',
     whitePlayer: 'Blanco {number}',
@@ -121,6 +120,9 @@ export const es: Messages = {
     selectWhite: 'Seleccionar a los Blancos',
     selectBlack: 'Seleccionar a los Negros',
     duration: 'Duración del paso {step} (s)',
+    durationHint:
+      'El tiempo para llegar a este paso: cada uno se sumerge o sube al principio del trayecto.',
+    durationHintFirst: 'El tiempo de la posición de salida.',
     ghosts: 'Fantasma del paso anterior',
     paths: 'Los recorridos de toda la jugada',
     substituteWith: 'Sustituir por',
@@ -149,11 +151,11 @@ export const es: Messages = {
     sideCentre: 'C',
     sideRight: 'D',
     surface: 'en la superficie',
-    underwater: 'bajo el agua',
+    underwater: 'en el fondo',
     leftHanded: 'zurdo',
     leftHandedSwitch: 'Zurdo',
     depthSurface: 'En la superficie',
-    depthBottom: 'Bajo el agua',
+    depthBottom: 'En el fondo',
     dive: 'Sumergirse',
     surfaceUp: 'Subir',
     edit: 'Modificar',
@@ -261,6 +263,39 @@ export const es: Messages = {
       one: '{count} alerta',
       other: '{count} alertas',
     },
+  },
+  alerts: {
+    open: 'Alertas ({count})',
+    short: 'Alertas',
+    families: {
+      apnea: 'Apnea',
+      speed: 'Velocidad',
+      referees: 'Árbitros',
+    },
+    chip: {
+      apnea: 'Paso {step}, apnea por encima del límite',
+      speed: 'Paso {step}, velocidad por encima del máximo',
+      referees: 'Paso {step}, disco fuera de la vista de los árbitros',
+      mixed: 'Paso {step}, {alerts}',
+    },
+    chipTitle: '{label}: {families}',
+    simple: {
+      apnea:
+        '{name} se queda demasiado tiempo en el fondo: {seconds} s, {limit} como máximo.',
+      fast: '{name} nada demasiado rápido: {speed} m/s, {limit} como máximo.',
+      blind: 'Ningún árbitro ve el disco.',
+      masked: '{player} le tapa el disco a {referee}.',
+      more: {
+        one: 'Y {count} alerta más.',
+        other: 'Y {count} alertas más.',
+      },
+    },
+  },
+  timeline: {
+    add: 'Paso',
+    variants: 'Variantes',
+    record: 'En vivo',
+    speed: 'Velocidad',
   },
   lexique: {
     title: 'Glosario',
@@ -389,7 +424,7 @@ export const es: Messages = {
     forward: '{player} avanza {m} m.',
     back: '{player} retrocede {m} m.',
     side: '{player} se desplaza {m} m de lado.',
-    dives: '{player} baja al fondo.',
+    dives: '{player} se sumerge.',
     surfaces: '{player} sube a la superficie.',
     pass: '{from} pasa a {to}.',
     flick: '{from} hace un flick hacia {to}.',
@@ -407,7 +442,7 @@ export const es: Messages = {
   guide: {
     title: 'Tu primera jugada',
     progress: 'Tu primera jugada: gesto {n} de {total}',
-    dive: 'Toca un jugador blanco y luego «Bajar al fondo».',
+    dive: 'Toca un jugador blanco y luego «Sumergirse».',
     puck: 'Con ese mismo jugador elegido: «Dar el disco».',
     step: 'Añade un paso con «+» bajo la pizarra y arrastra al portador hacia delante.',
     play: 'Toca «▶ Reproducir»: los jugadores nadan de un paso al siguiente.',
@@ -431,11 +466,10 @@ export const es: Messages = {
     title: 'Modo simple',
     hint: 'Toca un jugador para ajustarlo; arrástralo para moverlo.',
     allSettings: 'Todos los ajustes',
-    dive: 'Bajar al fondo',
+    dive: 'Sumergirse',
     surface: 'Subir',
     pass: 'Pase a…',
     passPick: 'Toca al jugador que recibe el pase.',
-    passDone: 'Pase de {from} a {to}.',
     cancel: 'Cancelar',
     deselect: 'Dejar de elegir a este jugador',
     welcome:
@@ -476,6 +510,15 @@ export const es: Messages = {
     describe: '{kind}, {length}',
     remove: 'Eliminar la flecha {index}',
   },
+  passing: {
+    done: 'Pase de {from} a {to}: lleva el disco en el paso {step}.',
+    dived:
+      'Pase de {from} a {to}, que se sumerge para recibirlo: lleva el disco en el paso {step}.',
+    needsBottom: 'En el fondo para pasar',
+    needsPuck: 'Con el disco para pasar',
+    refused:
+      'No cabe este pase: treinta pasos y veinte flechas por paso como máximo.',
+  },
   apnea: {
     title: 'Apnea',
     hint: 'Quién está en el fondo, quién respira, y desde hace cuánto, según la duración de cada paso.',
@@ -488,6 +531,14 @@ export const es: Messages = {
     player: 'Jugador',
     surface: 'superficie',
     warning: 'por encima del límite de apnea',
+  },
+  depth: {
+    counter: 'En el fondo',
+    layer: 'El contador «En el fondo»',
+    title: 'Sumergirse o subir',
+    hint: 'Todo el equipo en el agua, en el paso {step}. Los suplentes se quedan en el banquillo; un portador que sube suelta el disco.',
+    teamDive: 'Todo el equipo se sumerge',
+    teamUp: 'Todo el equipo sube',
   },
   situations: {
     title: 'Situaciones del reglamento',

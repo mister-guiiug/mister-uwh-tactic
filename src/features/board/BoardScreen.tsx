@@ -26,14 +26,20 @@ import { useSchemas } from '../schemas/store.ts';
 import { Board2D } from './Board2D.tsx';
 import { PrintSheet } from './PrintSheet.tsx';
 import { apneaTable, overLimit } from './apnea.ts';
-import { alertedSteps, stepAlerts } from './checks.ts';
+import { alertsByStep } from './checks.ts';
 import { playerTitle, useBoardLabels } from './labels.ts';
-import { kickoffStep, type Decision, type ZoneShape } from './model.ts';
+import {
+  isSubstitute,
+  kickoffStep,
+  visiblePlayers,
+  type Decision,
+  type ZoneShape,
+} from './model.ts';
 import { useUiMode } from './mode.ts';
 import { useSaveState } from './saveState.ts';
 import { boardRequest } from './request.ts';
 import { decodeShared, sharedCodeFromHash } from './share.ts';
-import { boardStore, useBoard } from './store.ts';
+import { boardStore, useBoard, type PassOutcome } from './store.ts';
 import type { CameraPreset } from './scene3d.ts';
 import {
   BoardToolbar,
@@ -54,6 +60,7 @@ import { SimpleFeedback } from './workspace/SimpleFeedback.tsx';
 import { GUIDE_KEY, SimpleGuide } from './workspace/SimpleGuide.tsx';
 import { useGuideProgress } from './workspace/guide.ts';
 import { StepTimeline } from './workspace/StepTimeline.tsx';
+import { DepthCounter } from './workspace/DepthCounter.tsx';
 import { WorkspaceBar } from './workspace/WorkspaceBar.tsx';
 import { StepPanel } from './panels/StepPanel.tsx';
 import { offerEffectif, useEffectifOffer } from '../effectif/offer.ts';
@@ -189,7 +196,7 @@ export function BoardScreen({
   aside?: ReactNode;
   notice?: ReactNode;
 }) {
-  const { t, fmt, m } = useI18n();
+  const { t, fmt } = useI18n();
   const toast = useToast();
   const tactic = useBoard(s => s.tactic);
   const step = useBoard(s => s.step);
@@ -480,11 +487,9 @@ export function BoardScreen({
     [apnea, step, playing]
   );
   // LES ALERTES : l'apnée, la vitesse, et ce que voient les arbitres
-  // (`checks.ts`) — la frise marque les étapes, l'onglet les compte.
-  const warnedSteps = useMemo(
-    () => alertedSteps(tactic, apnea),
-    [tactic, apnea]
-  );
+  // (`checks.ts`) — la frise marque les étapes et nomme leur famille ; son
+  // indicateur « Alertes » et l'onglet les disent (ADR 0043).
+  const alerted = useMemo(() => alertsByStep(tactic, apnea), [tactic, apnea]);
   const current = tactic.steps[step]!;
   const carrier = current.carrier
     ? tactic.roster.players.find(p => p.id === current.carrier)
@@ -509,7 +514,6 @@ export function BoardScreen({
             decision.team === 'noir' ? 'board.teamBlack' : 'board.teamWhite'
           ),
         });
-  const alerts = playing ? 0 : stepAlerts(tactic, apnea, step).count;
 
   const save = async () => {
     const name =
@@ -604,34 +608,51 @@ export function BoardScreen({
   }, []);
 
   /*
+   * UNE PASSE A TRANSMIS LE PALET (ADR 0041), en mode simple comme à l'outil
+   * du mode complet : qui l'a passé, à qui, à quelle étape il le porte — et
+   * s'il a plongé pour le recevoir.
+   */
+  const announcePass = (pass: PassOutcome) => {
+    const { roster } = boardStore.getState().tactic;
+    const passer = roster.players.find(p => p.id === pass.passer);
+    const receiver = roster.players.find(p => p.id === pass.receiver);
+    noteUsage('pass');
+    if (!passer || !receiver) return;
+    toast.show(
+      t(pass.dived ? 'passing.dived' : 'passing.done', {
+        from: playerTitle(t, passer),
+        to: playerTitle(t, receiver),
+        step: pass.step + 1,
+      }),
+      { tone: 'success' }
+    );
+  };
+
+  /*
    * « PASSE À… », EN MODE SIMPLE : le passeur choisi, on touche le receveur.
-   * La passe part du palet si le passeur le porte, sinon de lui. Toucher un
-   * arbitre ou le palet ne fait rien : on attend un joueur.
+   * Le passeur porte le palet : la barre ne propose la passe qu'à lui. Elle
+   * part du palet, et le receveur le porte à l'étape suivante, au fond
+   * (ADR 0041). Toucher un arbitre, un remplaçant ou le palet ne fait rien :
+   * on attend un joueur dans l'eau.
    */
   const pickReceiver = (id: string) => {
     if (!passFrom) return false;
     const state = boardStore.getState();
-    const now = state.tactic.steps[state.step]!;
-    const receiver = state.tactic.roster.players.find(p => p.id === id);
-    const passer = state.tactic.roster.players.find(p => p.id === passFrom);
-    const to = now.poses[id];
-    const at = now.poses[passFrom];
-    if (!receiver || !passer || !to || !at || id === passFrom) return true;
-    const from = now.carrier === passFrom ? now.puck : at;
-    actions.addArrow({
-      kind: 'pass',
-      from: { x: from.x, y: from.y },
-      to: { x: to.x, y: to.y },
-    });
-    toast.show(
-      t('simple.passDone', {
-        from: playerTitle(t, passer),
-        to: playerTitle(t, receiver),
-      }),
-      { tone: 'success' }
+    const receiver = visiblePlayers(state.tactic).find(
+      p => p.id === id && !isSubstitute(p)
     );
-    trackEvent('passe', { issue: 'tracee' });
+    if (!receiver || id === passFrom) return true;
+    const carries = state.tactic.steps[state.step]?.carrier === passFrom;
+    const pass = actions.passTo(passFrom, id);
     setPassFrom(null);
+    if (!pass) {
+      toast.show(t(carries ? 'passing.refused' : 'passing.needsPuck'), {
+        tone: 'info',
+      });
+      return true;
+    }
+    announcePass(pass);
+    trackEvent('passe', { issue: 'tracee' });
     return true;
   };
 
@@ -788,7 +809,7 @@ export function BoardScreen({
                       <SeanceNav />
                     </Suspense>
                   ) : null}
-                  <StepTimeline warned={warnedSteps} big />
+                  <StepTimeline alerted={alerted} big />
                   <Button
                     variant="ghost"
                     iconOnly
@@ -843,6 +864,7 @@ export function BoardScreen({
                     warnings={warnings}
                     variant={simple ? 'pawns' : 'swimmers'}
                     onPick={simple ? pickReceiver : undefined}
+                    onPass={announcePass}
                     whichLabel={t('board.whichToken')}
                     highlight={guiding ? guide.target?.token : undefined}
                     dockCorner={compact && !presenting}
@@ -869,6 +891,9 @@ export function BoardScreen({
                 {presenting && marking ? (
                   <PresentMarker clearKey={`${step}-${clears}`} />
                 ) : null}
+                {/* QUI EST AU FOND (ADR 0042), sur la 2D comme sur la 3D, en
+                    présentation aussi : l'information tactique première. */}
+                <DepthCounter />
               </div>
               {hint && !presenting ? (
                 <p className="uwh-stage__hint" role="status">
@@ -954,15 +979,11 @@ export function BoardScreen({
               />
             ) : null}
             <StepTimeline
-              warned={warnedSteps}
+              alerted={alerted}
               simple={simple}
               canRecord={canRecord}
               linesRequest={linesRequest}
               onApnea={simple ? undefined : () => setApneaOpen(true)}
-              alerts={{
-                count: alerts,
-                label: fmt.plural(alerts, m.panel.alerts, { count: alerts }),
-              }}
             />
           </div>
 

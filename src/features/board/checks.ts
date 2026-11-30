@@ -103,7 +103,9 @@ export interface StepAlerts {
 
 /**
  * LES VITESSES : la distance parcourue depuis l'étape précédente, rapportée
- * à sa durée. Joueurs dans l'eau et arbitres de l'eau ; un remplaçant, ou un
+ * à la durée de CETTE étape — le temps pour y arriver (ADR 0044). Ce que
+ * montrent ses flèches, ce que dit sa consigne et ce que mesure le contrôle
+ * sont la même nage. Joueurs dans l'eau et arbitres de l'eau ; un remplaçant, ou un
  * jeton qui entre dans la zone de remplacement, ne compte pas. Une nage
  * courbe compte sa longueur, pas sa corde (`curve.ts`) : contourner un
  * adversaire, c'est nager plus.
@@ -126,7 +128,7 @@ function fastAt(tactic: Tactic, index: number): Fast[] {
     const a = before.poses[id];
     const b = now.poses[id];
     if (!a || !b || !inPitch(a, tactic) || !inPitch(b, tactic)) continue;
-    const speed = pathLength(a, b, now.curves?.[id]) / before.duration;
+    const speed = pathLength(a, b, now.curves?.[id]) / now.duration;
     if (speed > limit) fast.push({ id, speed });
   }
   return fast;
@@ -180,11 +182,33 @@ export function stepAlerts(
   };
 }
 
-/** Les étapes qui portent au moins une alerte, pour la frise. */
-export function alertedSteps(tactic: Tactic, apnea: ApneaTable): Set<number> {
-  const steps = new Set<number>();
+/**
+ * LES TROIS FAMILLES D'ALERTES, dans l'ordre où on les lit (ADR 0043) :
+ * l'apnée, la vitesse, ce que voient les arbitres. La frise nomme la famille
+ * d'une étape ; l'indicateur « Alertes » les range ainsi.
+ */
+export const ALERT_FAMILIES = ['apnea', 'speed', 'referees'] as const;
+export type AlertFamily = (typeof ALERT_FAMILIES)[number];
+
+/** Les familles présentes dans les alertes d'une étape, dans l'ordre. */
+export function alertFamilies(alerts: StepAlerts): AlertFamily[] {
+  const present: Record<AlertFamily, boolean> = {
+    apnea: alerts.apnea.length > 0,
+    speed: alerts.fast.length > 0,
+    referees: alerts.blind || alerts.masked.length > 0,
+  };
+  return ALERT_FAMILIES.filter(family => present[family]);
+}
+
+/** Les alertes de chaque étape qui en porte au moins une, pour la frise. */
+export function alertsByStep(
+  tactic: Tactic,
+  apnea: ApneaTable
+): Map<number, StepAlerts> {
+  const steps = new Map<number, StepAlerts>();
   tactic.steps.forEach((_, i) => {
-    if (stepAlerts(tactic, apnea, i).count > 0) steps.add(i);
+    const alerts = stepAlerts(tactic, apnea, i);
+    if (alerts.count > 0) steps.set(i, alerts);
   });
   return steps;
 }

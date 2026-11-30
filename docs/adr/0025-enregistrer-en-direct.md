@@ -48,3 +48,9 @@ dès son début : il ne fige pas la pause pour toujours.
 - **Un enregistrement continu**, chaque position échantillonnée : une phase
   de jeu se lit en étapes, avec une consigne par étape, et l'apnée se compte
   par étape.
+
+## Suivi
+
+- **30/11/2026** — Le rond vide ne se lisait pas comme un bouton
+  d'enregistrement : c'est un point rouge plein, avec « En direct » dessous au
+  bureau. En direct, le bouton entier passe au rouge (ADR 0043).

@@ -76,11 +76,16 @@ function poseOf(step: Step, id: string): Pose {
 }
 
 /**
- * LA PLONGÉE EN TROIS TEMPS, en secondes : le canard au DÉBUT de l'étape,
+ * LA PLONGÉE ET LA REMONTÉE, AU DÉBUT DU TRAJET, en secondes. Le canard est
  * presque vertical (« les jambes en l'air, leur poids enfonce le corps »,
- * manuel de la WUHA), puis la nage au fond ; la remontée à la FIN. Un
- * passage linéaire faisait traverser l'eau en diagonale pendant toute
- * l'étape.
+ * manuel de la WUHA), puis la nage au fond. Celui qui va respirer remonte
+ * d'abord, puis nage en surface. Un passage linéaire faisait traverser l'eau
+ * en diagonale pendant toute l'étape.
+ *
+ * AU DÉBUT, LES DEUX, depuis l'ADR 0044 : pendant la durée d'une étape — le
+ * temps pour y arriver —, chaque joueur est dans l'état de CETTE étape. C'est
+ * ce que compte l'apnée (`apnea.ts`) ; la remontée à la fin, d'avant,
+ * laissait au fond un joueur que l'apnée croyait déjà en train de respirer.
  */
 export const DIVE_SECONDS = 1;
 export const ASCENT_SECONDS = 1;
@@ -97,14 +102,10 @@ export function surfacenessAt(
 ): number {
   if (fromSurface === toSurface) return fromSurface ? 1 : 0;
   const elapsed = t * duration;
-  if (fromSurface) {
-    // Le canard : de la surface au fond dès le départ.
-    const span = Math.min(DIVE_SECONDS, duration);
-    return 1 - Math.min(1, elapsed / span);
-  }
-  // La remontée : le joueur reste au fond, puis remonte à la fin.
-  const span = Math.min(ASCENT_SECONDS, duration);
-  return Math.max(0, Math.min(1, (elapsed - (duration - span)) / span));
+  const span = Math.min(fromSurface ? DIVE_SECONDS : ASCENT_SECONDS, duration);
+  const done = span > 0 ? Math.min(1, elapsed / span) : 1;
+  // Le canard, ou la remontée, dès le départ du trajet.
+  return fromSurface ? 1 - done : done;
 }
 
 /** Les deux étapes qui encadrent `playhead`, et l'avancement entre elles. */
@@ -213,7 +214,7 @@ export function frameAt(tactic: Tactic, playhead: number): Frame {
         a.surface !== false,
         b.surface !== false,
         t,
-        from.duration
+        to.duration
       ),
       substitute: isSubstitute(identity),
     };

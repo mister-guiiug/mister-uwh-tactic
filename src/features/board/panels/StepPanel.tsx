@@ -115,6 +115,7 @@ export function StepPanel({ formatDistance }: Props) {
         min={STEP_DURATION.min}
         max={STEP_DURATION.max}
         value={current.duration}
+        hint={t(step === 0 ? 'board.durationHintFirst' : 'board.durationHint')}
         onChange={event => {
           if (event.target.value !== '') {
             actions.setDuration(Number(event.target.value));

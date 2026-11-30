@@ -77,6 +77,7 @@ const PAR_LANGUE: Record<Exclude<Locale, 'fr'>, Record<string, string>> = {
     'board.sideCentre': 'C de « centro »',
     'board.sideRight': 'D de « derecha »',
     'variants.unnamed': 'le même mot',
+    'timeline.variants': 'le même mot',
   },
   nl: {
     'board.cameraStand': 'le même mot',

@@ -8,7 +8,7 @@ import {
 
 /**
  * LES MOTS D'UNE DESCRIPTION, fournis par l'écran dans sa langue : ce module
- * ne connaît que le schéma. Une phrase par fait — « Blanc 3 descend au fond.
+ * ne connaît que le schéma. Une phrase par fait — « Blanc 3 plonge.
  * Blanc 3 avance de 4 m. » —, plutôt qu'une phrase composée que chaque
  * langue accorderait autrement.
  */

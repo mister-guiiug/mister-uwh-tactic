@@ -32,7 +32,7 @@ const isField = (id: string) => !id.startsWith('arbitre') && id !== 'palet';
  * guide en phrases : passé dès le premier geste. Une phrase demande de
  * trouver le joueur et le bouton qu'elle nomme ; un anneau les montre.
  *
- * - descendre : un joueur blanc à toucher, puis « Descendre au fond » ;
+ * - descendre : un joueur blanc à toucher, puis « Plonger » ;
  * - le palet : le joueur choisi (ou celui qui est au fond), puis « Donner le
  *   palet » ;
  * - une étape : « + » ; lire : « Lire ».

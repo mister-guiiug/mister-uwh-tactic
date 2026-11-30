@@ -12,7 +12,9 @@ import {
  * respire, et depuis combien de temps. Une phase qui laisse un joueur vingt
  * secondes au fond est une phase qui ne marchera pas.
  *
- * Chaque étape a une DURÉE en jeu réel. Pour chaque joueur dans l'eau, on
+ * Chaque étape a une DURÉE en jeu réel : le temps pour Y ARRIVER (ADR 0044).
+ * Pendant ce temps, chaque joueur est dans l'état de l'étape — il plonge ou
+ * remonte au début du trajet (`frame.ts`). Pour chaque joueur dans l'eau, on
  * cumule les secondes passées au fond d'affilée. Au-delà de SON seuil (le
  * sien, `apnea`, sinon celui du schéma, `display.apneaLimit`), le joueur est
  * signalé. Les remplaçants, hors du jeu, ne comptent pas.

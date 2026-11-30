@@ -42,7 +42,8 @@ suivante. Une consigne vide s'écrit d'un geste à partir du tableau, qui racont
 l'étape — et la dit au lecteur d'écran. Le fantôme de l'étape précédente montre qui a
 bougé ; « Suivre sa nage » dessine le chemin d'un joueur sur toute la phase, et
 « Calques » toutes les nages d'un coup ; des flèches disent un déplacement, une passe ou un flick — qui fait
-décoller le palet en 3D. Un déplacement se courbe : une poignée au milieu du
+décoller le palet en 3D. Une passe part du palet, donc du fond : tracée jusqu'à un joueur, elle lui
+transmet le palet à l'étape suivante, et il plonge pour la recevoir (ADR 0041). Un déplacement se courbe : une poignée au milieu du
 chemin du joueur choisi le fait contourner, deux touchers le redressent ; la
 lecture, la 3D et la vidéo suivent la courbe, le palet porté reste au bout
 de la crosse, et la vitesse se mesure sur la longueur nagée (ADR 0019).

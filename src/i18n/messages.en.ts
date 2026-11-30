@@ -64,7 +64,6 @@ export const en: Messages = {
     poolRemember: 'Use this pool for new plays',
     poolRemembered: 'This pool will be used for new plays.',
     resetZoom: 'Whole pool',
-    stepChipWarn: 'Step {step}, breath-hold over the limit',
     playback: 'Playback',
     selectionNone: 'No token selected.',
     keyboard: 'Keyboard',
@@ -92,7 +91,7 @@ export const en: Messages = {
     unavailable3d:
       '3D is not available on this device (WebGL is off). The 2D board still works.',
     pitch: 'Underwater hockey pitch, seen from above',
-    help: 'Arrows: move by half a metre (Shift: ten centimetres). Q and E: rotate. S: surface or bottom. Enter: edit. Escape: deselect.',
+    help: 'Arrows: move by half a metre (Shift: ten centimetres). Q and E: rotate. S: dive or surface. Enter: edit. Escape: deselect.',
     puck: 'Puck',
     puckSelected: 'Puck selected: drag it.',
     whitePlayer: 'White {number}',
@@ -117,6 +116,9 @@ export const en: Messages = {
     selectWhite: 'Select White',
     selectBlack: 'Select Black',
     duration: 'Step {step} duration (s)',
+    durationHint:
+      'The time to reach this step: each player dives or surfaces at the start of the swim.',
+    durationHintFirst: 'The time of the starting position.',
     ghosts: 'Ghost of the previous step',
     paths: 'Swims of the whole play',
     substituteWith: 'Replace with',
@@ -145,11 +147,11 @@ export const en: Messages = {
     sideCentre: 'C',
     sideRight: 'R',
     surface: 'at the surface',
-    underwater: 'underwater',
+    underwater: 'on the bottom',
     leftHanded: 'left-handed',
     leftHandedSwitch: 'Left-handed',
     depthSurface: 'At the surface',
-    depthBottom: 'Underwater',
+    depthBottom: 'On the bottom',
     dive: 'Dive',
     surfaceUp: 'Surface',
     edit: 'Edit',
@@ -255,6 +257,39 @@ export const en: Messages = {
       one: '{count} alert',
       other: '{count} alerts',
     },
+  },
+  alerts: {
+    open: 'Alerts ({count})',
+    short: 'Alerts',
+    families: {
+      apnea: 'Breath-hold',
+      speed: 'Speed',
+      referees: 'Referees',
+    },
+    chip: {
+      apnea: 'Step {step}, breath-hold over the limit',
+      speed: 'Step {step}, speed over the maximum',
+      referees: 'Step {step}, puck out of the referees’ sight',
+      mixed: 'Step {step}, {alerts}',
+    },
+    chipTitle: '{label}: {families}',
+    simple: {
+      apnea:
+        '{name} stays at the bottom too long: {seconds} s, {limit} at most.',
+      fast: '{name} swims too fast: {speed} m/s, {limit} at most.',
+      blind: 'No referee can see the puck.',
+      masked: '{player} hides the puck from {referee}.',
+      more: {
+        one: 'And {count} more alert.',
+        other: 'And {count} more alerts.',
+      },
+    },
+  },
+  timeline: {
+    add: 'Step',
+    variants: 'Variants',
+    record: 'Live',
+    speed: 'Speed',
   },
   lexique: {
     title: 'Glossary',
@@ -381,7 +416,7 @@ export const en: Messages = {
     forward: '{player} moves forward {m} m.',
     back: '{player} moves back {m} m.',
     side: '{player} moves {m} m sideways.',
-    dives: '{player} dives to the bottom.',
+    dives: '{player} dives.',
     surfaces: '{player} surfaces.',
     pass: '{from} passes to {to}.',
     flick: '{from} flicks to {to}.',
@@ -398,7 +433,7 @@ export const en: Messages = {
   guide: {
     title: 'Your first play',
     progress: 'Your first play: gesture {n} of {total}',
-    dive: 'Tap a white player, then “Dive to the bottom”.',
+    dive: 'Tap a white player, then “Dive”.',
     puck: 'With that player still selected: “Give the puck”.',
     step: 'Add a step with “+” under the board, then drag the carrier forward.',
     play: 'Tap “▶ Play”: the players swim from one step to the next.',
@@ -422,11 +457,10 @@ export const en: Messages = {
     title: 'Simple mode',
     hint: 'Tap a player to adjust; drag to move.',
     allSettings: 'All settings',
-    dive: 'Dive to the bottom',
+    dive: 'Dive',
     surface: 'Surface',
     pass: 'Pass to…',
     passPick: 'Tap the player who receives the pass.',
-    passDone: 'Pass from {from} to {to}.',
     cancel: 'Cancel',
     deselect: 'Deselect this player',
     welcome:
@@ -467,6 +501,15 @@ export const en: Messages = {
     describe: '{kind}, {length}',
     remove: 'Delete arrow {index}',
   },
+  passing: {
+    done: 'Pass from {from} to {to}: he carries the puck at step {step}.',
+    dived:
+      'Pass from {from} to {to}, who dives to receive it: he carries the puck at step {step}.',
+    needsBottom: 'On the bottom to pass',
+    needsPuck: 'With the puck to pass',
+    refused:
+      'No room for this pass: thirty steps, twenty arrows per step at most.',
+  },
   apnea: {
     title: 'Breath-hold',
     hint: 'Who is on the bottom, who is breathing, and for how long — from each step’s duration.',
@@ -479,6 +522,14 @@ export const en: Messages = {
     player: 'Player',
     surface: 'surface',
     warning: 'beyond the breath-hold limit',
+  },
+  depth: {
+    counter: 'On the bottom',
+    layer: 'The “On the bottom” counter',
+    title: 'Dive or surface',
+    hint: 'The whole team in the water, at step {step}. Substitutes stay on the bench; a carrier who surfaces releases the puck.',
+    teamDive: 'Whole team dives',
+    teamUp: 'Whole team surfaces',
   },
   situations: {
     title: 'Rule situations',

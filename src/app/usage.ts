@@ -41,6 +41,8 @@ export const USAGE = {
   curve: [CREATION, { objet: 'nage_courbe' }],
   variant: [CREATION, { objet: 'variante' }],
   word: [CREATION, { objet: 'mot' }],
+  // Une passe qui transmet le palet (ADR 0041), en mode simple ou complet.
+  pass: [CREATION, { objet: 'passe' }],
   tag: [CREATION, { objet: 'etiquette' }],
   pen: [CREATION, { objet: 'trait_feutre' }],
   recording: [OPERATION, { nom: 'enregistrement_direct', etape: 'lancee' }],
