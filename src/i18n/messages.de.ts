@@ -534,6 +534,14 @@ export const de: Messages = {
     surface: 'Oberfläche',
     warning: 'über der Apnoe-Grenze',
   },
+  depth: {
+    counter: 'Am Boden',
+    layer: 'Der Zähler „Am Boden“',
+    title: 'Abtauchen oder auftauchen',
+    hint: 'Das ganze Team im Wasser, in Schritt {step}. Wechselspieler bleiben auf der Bank; ein Träger, der auftaucht, lässt den Puck los.',
+    teamDive: 'Ganzes Team taucht ab',
+    teamUp: 'Ganzes Team taucht auf',
+  },
   situations: {
     title: 'Situationen aus dem Regelwerk',
     hint: 'Stellt den aktuellen Schritt nach den internationalen Regeln auf (CMAS, 12. Ausgabe).',

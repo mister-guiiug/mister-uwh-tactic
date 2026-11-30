@@ -16,6 +16,7 @@ import { boardStore, useBoard } from '../store.ts';
 import { Switch } from '../workspace/Switch.tsx';
 import { EffectifSection } from '../../effectif/EffectifSection.tsx';
 import { DefenseSection } from './DefenseSection.tsx';
+import { TeamDepthSection } from './TeamDepthSection.tsx';
 
 const options = (max: number) =>
   Array.from({ length: max + 1 }, (_, n) => (
@@ -122,6 +123,9 @@ export function TeamsPanel() {
 
       {/* L'AUTRE ÉQUIPE RÉAGIT (ADR 0032), une fois la sienne placée. */}
       <DefenseSection />
+
+      {/* PLONGER OU REMONTER TOUTE UNE ÉQUIPE (ADR 0042), sur l'étape. */}
+      <TeamDepthSection />
 
       <section className="uwh-stack uwh-stack--tight">
         <h3 className="uwh-subtitle">{t('board.squad')}</h3>

@@ -551,6 +551,14 @@ const fr = {
     surface: 'surface',
     warning: 'au-delà du seuil d’apnée',
   },
+  depth: {
+    counter: 'Au fond',
+    layer: 'Le compteur « Au fond »',
+    title: 'Plonger ou remonter',
+    hint: 'Toute l’équipe dans l’eau, à l’étape {step}. Les remplaçants restent sur le banc ; un porteur qui remonte lâche le palet.',
+    teamDive: 'Toute l’équipe plonge',
+    teamUp: 'Toute l’équipe remonte',
+  },
   situations: {
     title: 'Situations du règlement',
     hint: 'Replace l’étape en cours selon le règlement international (CMAS, 12ᵉ édition).',

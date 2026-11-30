@@ -523,6 +523,14 @@ export const en: Messages = {
     surface: 'surface',
     warning: 'beyond the breath-hold limit',
   },
+  depth: {
+    counter: 'On the bottom',
+    layer: 'The “On the bottom” counter',
+    title: 'Dive or surface',
+    hint: 'The whole team in the water, at step {step}. Substitutes stay on the bench; a carrier who surfaces releases the puck.',
+    teamDive: 'Whole team dives',
+    teamUp: 'Whole team surfaces',
+  },
   situations: {
     title: 'Rule situations',
     hint: 'Repositions the current step according to the international rules (CMAS, 12th edition).',

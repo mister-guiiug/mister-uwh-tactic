@@ -6,6 +6,7 @@ import { frameAt } from '../frame.ts';
 import { playerTitle, refereeTitle } from '../labels.ts';
 import { PUCK_ID } from '../model.ts';
 import { boardStore, useBoard } from '../store.ts';
+import { GroupDepthButton } from './GroupDepthButton.tsx';
 
 interface Props {
   /** Mène à l'inspecteur, sous le tableau sur un téléphone. */
@@ -88,6 +89,9 @@ export function SelectionBar({ onDetails }: Props) {
           <Waves size={20} aria-hidden="true" />
         </Button>
       ) : null}
+      {/* À PLUSIEURS (ADR 0042) : le geste en toutes lettres, « Plonger »
+          ou « Remonter », que le bouton seul ne dirait pas. */}
+      {group ? <GroupDepthButton variant="ghost" /> : null}
       {group ? null : (
         <Button
           variant="ghost"

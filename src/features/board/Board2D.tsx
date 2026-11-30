@@ -60,6 +60,7 @@ import { useBoardZoom } from './boardZoom.ts';
 import { boardFrame, MARGIN } from './boardFrame.ts';
 import {
   ARROW,
+  DEPTH,
   GEAR,
   GOAL,
   MARK,
@@ -407,6 +408,115 @@ const FIN_PATH = outlinePath(finOutline());
 const FEET_X = -1.12;
 
 /**
+ * AU FOND OU EN SURFACE, D'UN COUP D'ŒIL (ADR 0042). L'accent va au fond,
+ * là où le jeu se passe : le jeton y est plein, posé sur une ombre douce. En
+ * surface, il s'éclaircit et une onde l'entoure — sauf le remplaçant, hors
+ * du jeu, que rien ne signale. `surfaceness` va de 0 (au fond) à 1 (en
+ * surface) : pendant un canard, l'ombre et l'onde se fondent l'une dans
+ * l'autre au lieu de basculer d'un coup.
+ */
+const bodyOpacity = (surfaceness: number) =>
+  surfaceness > 0 ? 1 - (1 - DEPTH.surfaceOpacity) * surfaceness : undefined;
+
+/** Les crans de l'ombre, du plus large au plus serré : superposés, ils fondent. */
+const SHADOW_STEPS = [1, 0.92, 0.84, 0.76, 0.68, 0.6] as const;
+
+/**
+ * L'OMBRE D'UN JOUEUR AU FOND : la lumière vient de la surface, l'ombre est
+ * dessous, plus large que lui et fondue au bord. Des ellipses superposées
+ * plutôt qu'un filtre ou un dégradé : ni identifiant à rendre unique, ni
+ * flou à recalculer à chaque image de la vidéo (`stepImage.tsx`).
+ */
+function DepthShadow({
+  cx = 0,
+  rx,
+  ry,
+  opacity,
+}: {
+  cx?: number;
+  rx: number;
+  ry: number;
+  opacity: number;
+}) {
+  return (
+    <g
+      data-depth-shadow=""
+      fill={DEPTH.shadow}
+      fillOpacity={DEPTH.shadowOpacity}
+      opacity={opacity < 1 ? opacity : undefined}
+      pointerEvents="none"
+    >
+      {SHADOW_STEPS.map(k => (
+        <ellipse key={k} cx={cx} rx={rx * k} ry={ry * k} />
+      ))}
+    </g>
+  );
+}
+
+/**
+ * L'ONDE : deux ronds dans l'eau, le second plus pâle, comme autour d'une
+ * tête qui vient de sortir. Le pion : le premier frôle le corps (0,62 m), le
+ * second mord à peine sur ses voisins à l'engagement, à 1,6 m les uns des
+ * autres. Le nageur : autour de ses bras écartés, sous l'anneau de la
+ * sélection (1,15 m).
+ */
+const RIPPLE = {
+  pawn: { radii: [0.76, 0.92], width: 0.06 },
+  swimmer: { radii: [0.9, 1.05], width: 0.05 },
+} as const;
+
+function Ripple({
+  radii,
+  width,
+  surfaceness,
+}: {
+  radii: readonly [number, number];
+  width: number;
+  surfaceness: number;
+}) {
+  const opacity = DEPTH.rippleOpacity * surfaceness;
+  return (
+    <g
+      data-depth-ripple=""
+      fill="none"
+      stroke={DEPTH.ripple}
+      strokeWidth={width}
+      pointerEvents="none"
+    >
+      <circle r={radii[0]} strokeOpacity={opacity} />
+      <circle r={radii[1]} strokeOpacity={opacity / 2} />
+    </g>
+  );
+}
+
+/**
+ * LE PION DU MODE SIMPLE : un rond à la couleur de l'équipe, son numéro en
+ * gros, une encoche pour la direction. Lisible au doigt sur un téléphone,
+ * là où le nageur détaillé fait 20 px — le pion en fait 24.
+ */
+export function Pawn({ player }: { player: FramePlayer }) {
+  const s = player.surfaceness;
+  const colors = TEAM[player.team];
+  return (
+    <g>
+      {s < 1 ? <DepthShadow rx={0.95} ry={0.95} opacity={1 - s} /> : null}
+      {s > 0 && !player.substitute ? (
+        <Ripple {...RIPPLE.pawn} surfaceness={s} />
+      ) : null}
+      <g data-depth-body="" opacity={bodyOpacity(s)}>
+        <path d="M 0.58 -0.24 L 0.92 0 L 0.58 0.24 Z" fill={colors.outline} />
+        <circle
+          r={0.62}
+          fill={colors.body}
+          stroke={colors.outline}
+          strokeWidth={0.07}
+        />
+      </g>
+    </g>
+  );
+}
+
+/**
  * UN NAGEUR VU DE DESSUS, tête vers les x croissants, origine au thorax.
  *
  * Le corps garde la teinte de l'équipe — c'est un tableau, on doit lire
@@ -415,44 +525,14 @@ const FEET_X = -1.12;
  * gant bleu ciel, les palmes noires de 50 cm (`equipment.ts`, que la 3D lit
  * aussi).
  *
- * Sous l'eau, il est allongé, bras tendus, la crosse devant lui ; en surface,
- * bras écartés, et une onde autour de lui. La main de la crosse est la droite
- * (côté `y` positif, vu de dessus) — la gauche pour un gaucher, dont la
- * crosse est le miroir.
+ * Sous l'eau, il est allongé, bras tendus, la crosse devant lui, posé sur
+ * son ombre ; en surface, bras écartés, éclairci, et une onde autour de lui.
+ * La main de la crosse est la droite (côté `y` positif, vu de dessus) — la
+ * gauche pour un gaucher, dont la crosse est le miroir.
  */
-/**
- * LE PION DU MODE SIMPLE : un rond à la couleur de l'équipe, son numéro en
- * gros, une encoche pour la direction. Lisible au doigt sur un téléphone,
- * là où le nageur détaillé fait 20 px. En surface, une onde l'entoure.
- */
-export function Pawn({ player }: { player: FramePlayer }) {
-  const surface = player.surfaceness >= 0.5;
-  const colors = TEAM[player.team];
-  return (
-    <g>
-      {surface ? (
-        <circle
-          r={0.95}
-          fill="none"
-          stroke={SIGNAL.light}
-          strokeOpacity={0.9}
-          strokeWidth={0.06}
-          strokeDasharray="0.16 0.12"
-        />
-      ) : null}
-      <path d="M 0.58 -0.24 L 0.92 0 L 0.58 0.24 Z" fill={colors.outline} />
-      <circle
-        r={0.62}
-        fill={colors.body}
-        stroke={colors.outline}
-        strokeWidth={0.07}
-      />
-    </g>
-  );
-}
-
 function Swimmer({ player }: { player: FramePlayer }) {
-  const surface = player.surfaceness >= 0.5;
+  const s = player.surfaceness;
+  const surface = s >= 0.5;
   const gear = TEAM_GEAR[player.team];
   const colors = TEAM[player.team];
   const fill = colors.body;
@@ -466,92 +546,95 @@ function Swimmer({ player }: { player: FramePlayer }) {
     : { x1: 0.22, y1: -0.16 * side, x2: 0.7, y2: -0.2 * side };
   return (
     <g>
-      {surface ? (
-        <circle
-          r={1.05}
-          fill="none"
-          stroke={SIGNAL.light}
-          strokeOpacity={0.9}
-          strokeWidth={0.04}
-          strokeDasharray="0.14 0.12"
-        />
+      {s < 1 ? (
+        <DepthShadow cx={-0.32} rx={1.38} ry={0.44} opacity={1 - s} />
       ) : null}
-      {/* Les palmes, chaussées au bout des jambes. */}
-      {[-0.12, 0.12].map(y => (
-        <path
-          key={y}
-          d={FIN_PATH}
-          transform={`translate(${FEET_X + 0.04} ${y})`}
-          fill={FIN_COLOR}
-          stroke={colors.finOutline}
-          strokeWidth={0.02}
-        />
-      ))}
-      <g fill={fill} stroke={stroke} strokeWidth={0.035} strokeLinejoin="round">
-        <rect x={FEET_X} y={-0.18} width={0.84} height={0.11} rx={0.05} />
-        <rect x={FEET_X} y={0.07} width={0.84} height={0.11} rx={0.05} />
-        <ellipse cx={0.03} cy={0} rx={0.36} ry={0.21} />
-      </g>
-      <g stroke={fill} strokeWidth={0.09} strokeLinecap="round">
-        <line {...stickArm} />
-        <line {...freeArm} />
-      </g>
-      <g stroke={stroke} strokeWidth={0.02} strokeLinecap="round" fill="none">
-        <line {...stickArm} />
-        <line {...freeArm} />
-      </g>
-      {/* La crosse, talon dans le gant, crochet vers l'intérieur, À LA
+      {s > 0 && !player.substitute ? (
+        <Ripple {...RIPPLE.swimmer} surfaceness={s} />
+      ) : null}
+      <g data-depth-body="" opacity={bodyOpacity(s)}>
+        {/* Les palmes, chaussées au bout des jambes. */}
+        {[-0.12, 0.12].map(y => (
+          <path
+            key={y}
+            d={FIN_PATH}
+            transform={`translate(${FEET_X + 0.04} ${y})`}
+            fill={FIN_COLOR}
+            stroke={colors.finOutline}
+            strokeWidth={0.02}
+          />
+        ))}
+        <g
+          fill={fill}
+          stroke={stroke}
+          strokeWidth={0.035}
+          strokeLinejoin="round"
+        >
+          <rect x={FEET_X} y={-0.18} width={0.84} height={0.11} rx={0.05} />
+          <rect x={FEET_X} y={0.07} width={0.84} height={0.11} rx={0.05} />
+          <ellipse cx={0.03} cy={0} rx={0.36} ry={0.21} />
+        </g>
+        <g stroke={fill} strokeWidth={0.09} strokeLinecap="round">
+          <line {...stickArm} />
+          <line {...freeArm} />
+        </g>
+        <g stroke={stroke} strokeWidth={0.02} strokeLinecap="round" fill="none">
+          <line {...stickArm} />
+          <line {...freeArm} />
+        </g>
+        {/* La crosse, talon dans le gant, crochet vers l'intérieur, À LA
           COULEUR DE L'ÉQUIPE. Un liseré la détache de l'eau. */}
-      <path
-        d={side === 1 ? STICK_PATH.right : STICK_PATH.left}
-        transform={`translate(${stickArm.x2 - 0.02} ${stickArm.y2})`}
-        fill={gear.stick}
-        stroke={stroke}
-        strokeWidth={0.018}
-        strokeLinejoin="round"
-      />
-      <ellipse
-        cx={stickArm.x2}
-        cy={stickArm.y2}
-        rx={0.08}
-        ry={0.055}
-        fill={GLOVE.silicone}
-        stroke={TEAM.blanc.outline}
-        strokeWidth={0.015}
-      />
-      {/* La tête sous son bonnet de water-polo, protège-oreilles compris. */}
-      <circle
-        cx={0.5}
-        cy={-0.13}
-        r={0.05}
-        fill={gear.cap}
-        stroke={stroke}
-        strokeWidth={0.015}
-      />
-      <circle
-        cx={0.5}
-        cy={0.13}
-        r={0.05}
-        fill={gear.cap}
-        stroke={stroke}
-        strokeWidth={0.015}
-      />
-      <circle
-        cx={0.5}
-        cy={0}
-        r={0.14}
-        fill={gear.cap}
-        stroke={stroke}
-        strokeWidth={0.035}
-      />
-      <rect
-        x={0.56}
-        y={-0.1}
-        width={0.08}
-        height={0.2}
-        rx={0.03}
-        fill={GEAR.mask}
-      />
+        <path
+          d={side === 1 ? STICK_PATH.right : STICK_PATH.left}
+          transform={`translate(${stickArm.x2 - 0.02} ${stickArm.y2})`}
+          fill={gear.stick}
+          stroke={stroke}
+          strokeWidth={0.018}
+          strokeLinejoin="round"
+        />
+        <ellipse
+          cx={stickArm.x2}
+          cy={stickArm.y2}
+          rx={0.08}
+          ry={0.055}
+          fill={GLOVE.silicone}
+          stroke={TEAM.blanc.outline}
+          strokeWidth={0.015}
+        />
+        {/* La tête sous son bonnet de water-polo, protège-oreilles compris. */}
+        <circle
+          cx={0.5}
+          cy={-0.13}
+          r={0.05}
+          fill={gear.cap}
+          stroke={stroke}
+          strokeWidth={0.015}
+        />
+        <circle
+          cx={0.5}
+          cy={0.13}
+          r={0.05}
+          fill={gear.cap}
+          stroke={stroke}
+          strokeWidth={0.015}
+        />
+        <circle
+          cx={0.5}
+          cy={0}
+          r={0.14}
+          fill={gear.cap}
+          stroke={stroke}
+          strokeWidth={0.035}
+        />
+        <rect
+          x={0.56}
+          y={-0.1}
+          width={0.08}
+          height={0.2}
+          rx={0.03}
+          fill={GEAR.mask}
+        />
+      </g>
     </g>
   );
 }
@@ -1616,6 +1699,7 @@ export function Board2D({
             <g
               key={p.id}
               {...tokenProps(p.id, labels.player(p))}
+              data-depth={p.surfaceness >= 0.5 ? 'surface' : 'bottom'}
               opacity={following && p.id !== following ? 0.35 : undefined}
             >
               <g transform={`translate(${p.x} ${p.y}) rotate(${p.angle})`}>

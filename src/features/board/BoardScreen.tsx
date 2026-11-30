@@ -60,6 +60,7 @@ import { SimpleFeedback } from './workspace/SimpleFeedback.tsx';
 import { GUIDE_KEY, SimpleGuide } from './workspace/SimpleGuide.tsx';
 import { useGuideProgress } from './workspace/guide.ts';
 import { StepTimeline } from './workspace/StepTimeline.tsx';
+import { DepthCounter } from './workspace/DepthCounter.tsx';
 import { WorkspaceBar } from './workspace/WorkspaceBar.tsx';
 import { StepPanel } from './panels/StepPanel.tsx';
 import { offerEffectif, useEffectifOffer } from '../effectif/offer.ts';
@@ -890,6 +891,9 @@ export function BoardScreen({
                 {presenting && marking ? (
                   <PresentMarker clearKey={`${step}-${clears}`} />
                 ) : null}
+                {/* QUI EST AU FOND (ADR 0042), sur la 2D comme sur la 3D, en
+                    présentation aussi : l'information tactique première. */}
+                <DepthCounter />
               </div>
               {hint && !presenting ? (
                 <p className="uwh-stage__hint" role="status">

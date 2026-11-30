@@ -171,6 +171,28 @@ export const MARK = {
   ink: '#4c1d95',
 } as const;
 
+/**
+ * LA PROFONDEUR SUR LE TABLEAU (ADR 0042) : au fond, là où le jeu se passe,
+ * le jeton est plein et posé sur son ombre ; en surface, il s'éclaircit et
+ * une onde l'entoure. L'ombre et l'onde sont à l'encre du bassin : l'eau ne
+ * change pas avec le thème, et le blanc de l'ancienne onde pointillée n'y
+ * faisait que 1,4:1.
+ */
+export const DEPTH = {
+  /** L'ombre d'un joueur au fond, soutenue au pied du jeton, fondue au bord. */
+  shadow: POOL.ink,
+  shadowOpacity: 0.11,
+  /** L'onde d'un joueur en surface : 3:1 sur l'eau du terrain. */
+  ripple: POOL.line,
+  rippleOpacity: 0.6,
+  /**
+   * Le corps d'un joueur en surface. À cette opacité, le numéro blanc des
+   * Noirs garde 5,9:1 sur l'eau (4,3:1 à 0,5) ; le corps blanc s'éclaircit
+   * en bleu pâle, cerné de son liseré.
+   */
+  surfaceOpacity: 0.6,
+} as const;
+
 /** Les signaux posés par-dessus le jeu. */
 export const SIGNAL = {
   /** Un joueur resté trop longtemps au fond. */

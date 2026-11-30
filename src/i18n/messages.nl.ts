@@ -533,6 +533,14 @@ export const nl: Messages = {
     surface: 'oppervlakte',
     warning: 'boven de apneugrens',
   },
+  depth: {
+    counter: 'Op de bodem',
+    layer: 'De teller ‘Op de bodem’',
+    title: 'Duiken of naar boven',
+    hint: 'Het hele team in het water, bij stap {step}. Wisselspelers blijven op de bank; een drager die bovenkomt, laat de puck los.',
+    teamDive: 'Het hele team duikt',
+    teamUp: 'Het hele team komt boven',
+  },
   situations: {
     title: 'Spelsituaties uit het reglement',
     hint: 'Zet de huidige stap neer volgens het internationale reglement (CMAS, 12e editie).',

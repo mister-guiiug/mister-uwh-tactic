@@ -238,6 +238,11 @@ export const displaySchema = z.object({
    * résumée en une image. Facultatif : ni migration ni version.
    */
   paths: z.boolean().optional(),
+  /**
+   * Le compteur « Au fond » posé sur le terrain (ADR 0042) ; absent, il se
+   * voit. Facultatif, comme les nages : ni migration ni version.
+   */
+  bottomCount: z.boolean().optional(),
 });
 export type Display = z.infer<typeof displaySchema>;
 

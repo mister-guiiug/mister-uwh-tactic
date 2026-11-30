@@ -27,6 +27,7 @@ import {
 } from '../model.ts';
 import { boardStore, useBoard } from '../store.ts';
 import { Switch } from '../workspace/Switch.tsx';
+import { GroupDepthButton } from '../workspace/GroupDepthButton.tsx';
 
 /** Le champ de nom, que le double-clic sur un jeton vient chercher. */
 import { INSPECTOR_NAME_ID } from '../workspace/panelTabs.ts';
@@ -107,6 +108,8 @@ export function Inspector() {
           >
             <RotateCw size={20} aria-hidden="true" />
           </Button>
+          {/* Plonger ou remonter la sélection d'un geste (ADR 0042). */}
+          <GroupDepthButton variant="outline" />
           <Button variant="ghost" onClick={() => actions.select(null)}>
             {t('board.deselect')}
           </Button>

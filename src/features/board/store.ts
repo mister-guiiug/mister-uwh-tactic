@@ -7,6 +7,7 @@ import { defenseStep } from './defense.ts';
 import { situationStep, type Situation } from './situations.ts';
 import { PASS, receiverAt, receivingStep } from './carry.ts';
 import { mapCurves } from './curve.ts';
+import { divers } from './depth.ts';
 import { cleanTags } from './tags.ts';
 import {
   clampZone,
@@ -162,6 +163,14 @@ export interface BoardState {
   /** Tourne toute la sélection autour de son centre, de `delta` degrés. */
   rotateSelection: (delta: number) => void;
   setSurface: (id: string, surface: boolean) => void;
+  /**
+   * PLONGER OU REMONTER À PLUSIEURS (ADR 0042) : la sélection, ou toute une
+   * équipe, d'un geste — un seul pas à défaire. Les remplaçants, les
+   * arbitres et le palet sont ignorés (`depth.ts`) ; un porteur qui remonte
+   * lâche le palet, comme seul (`carry.ts`). Rien à changer : rien ne se
+   * passe, et l'historique ne bouge pas.
+   */
+  setSurfaces: (ids: readonly string[], surface: boolean) => void;
   /**
    * Donne le palet à un joueur, qui descend au fond s'il n'y est pas ; `null`
    * le lâche. Le palet suit ensuite sa crosse (`carry.ts`).
@@ -727,6 +736,22 @@ export function createBoardStore(
             pose.surface === undefined ? pose : { ...pose, surface }
           ),
         })),
+
+      setSurfaces: (ids, surface) =>
+        edit(`surfaces:${surface}:${ids.join()}`, ({ tactic, step }) => {
+          const poses = tactic.steps[step]!.poses;
+          const targets = divers(tactic, step, ids).filter(
+            id => (poses[id]!.surface !== false) !== surface
+          );
+          if (targets.length === 0) return {};
+          return {
+            tactic: editStep(tactic, step, s => {
+              const next = { ...s.poses };
+              for (const id of targets) next[id] = { ...next[id]!, surface };
+              return { ...s, poses: next };
+            }),
+          };
+        }),
 
       setCarrier: id =>
         edit(`carrier:${id ?? 'aucun'}`, ({ tactic, step }) => ({

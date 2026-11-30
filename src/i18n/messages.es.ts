@@ -532,6 +532,14 @@ export const es: Messages = {
     surface: 'superficie',
     warning: 'por encima del límite de apnea',
   },
+  depth: {
+    counter: 'En el fondo',
+    layer: 'El contador «En el fondo»',
+    title: 'Sumergirse o subir',
+    hint: 'Todo el equipo en el agua, en el paso {step}. Los suplentes se quedan en el banquillo; un portador que sube suelta el disco.',
+    teamDive: 'Todo el equipo se sumerge',
+    teamUp: 'Todo el equipo sube',
+  },
   situations: {
     title: 'Situaciones del reglamento',
     hint: 'Recoloca el paso actual según el reglamento internacional (CMAS, 12.ª edición).',

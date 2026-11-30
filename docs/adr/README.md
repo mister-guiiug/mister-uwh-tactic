@@ -60,6 +60,7 @@ personne à la rediscuter.
 | [0039](./0039-quoi-de-neuf.md)                   | « Quoi de neuf » : une carte pour qui revient, une fois par lot         |
 | [0040](./0040-lien-joueurs-dune-seance.md)       | Le lien « pour les joueurs » d'une séance : présentée, pas rangée       |
 | [0041](./0041-passe-du-fond-au-fond.md)          | Une passe part du fond et y arrive : le palet change de mains           |
+| [0042](./0042-qui-est-au-fond.md)                | Qui est au fond, d'un coup d'œil : l'ombre, l'onde, le compte           |
 | [0043](./0043-alertes-et-barre-de-lecture.md)    | Les alertes ont leur entrée, la barre de lecture se lit                 |
 | [0044](./0044-duree-dune-etape.md)               | La durée d'une étape est le temps pour y arriver                        |
 

@@ -60,6 +60,12 @@ export function LayersPopover({ eco, onEco }: Props) {
               actions.setDisplay({ paths: value });
             }}
           />
+          {/* QUI EST AU FOND (ADR 0042) : le compteur posé sur le terrain. */}
+          <Switch
+            label={t('depth.layer')}
+            checked={display.bottomCount !== false}
+            onChange={value => actions.setDisplay({ bottomCount: value })}
+          />
           <Switch
             label={t('board.eco')}
             hint={t('board.ecoHint')}
