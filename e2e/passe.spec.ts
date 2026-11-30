@@ -77,7 +77,7 @@ test.describe('@critical la passe, en mode complet', () => {
     await expect(
       page.getByRole('button', { name: 'Palet, porté par Blanc 3' })
     ).toBeVisible();
-    await expect(tokens(page, /^Blanc 3, sous l’eau/)).toBeVisible();
+    await expect(tokens(page, /^Blanc 3, au fond/)).toBeVisible();
   });
 });
 
@@ -109,7 +109,7 @@ test.describe('@critical la passe, en mode simple', () => {
     // En surface, puis au fond sans le palet : grisé, et il dit pourquoi.
     await expect(pass).toBeDisabled();
     await expect(page.getByText('Au fond pour passer')).toBeVisible();
-    await page.getByRole('button', { name: 'Descendre au fond' }).click();
+    await page.getByRole('button', { name: 'Plonger', exact: true }).click();
     await expect(pass).toBeDisabled();
     await expect(page.getByText('Avec le palet pour passer')).toBeVisible();
     await page.getByRole('button', { name: 'Donner le palet' }).click();

@@ -116,7 +116,7 @@ describe('les alertes sur la frise', () => {
     await userEvent.click(puce);
     expect(
       await screen.findByText(
-        'Blanc 2 nage trop vite : 3,3 m/s, pour 2 au plus. Et 1 autre alerte.'
+        'Blanc 2 nage trop vite : 3,3 m/s, pour 2,5 au plus. Et 1 autre alerte.'
       )
     ).toBeTruthy();
   });

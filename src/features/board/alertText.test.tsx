@@ -65,7 +65,7 @@ describe('les mots des alertes', () => {
       {
         family: 'speed',
         lines: [
-          'Blanc 2 : 3,3 m/s pour rejoindre cette étape, au-delà de 2 m/s.',
+          'Blanc 2 : 3,3 m/s pour rejoindre cette étape, au-delà de 2,5 m/s.',
         ],
       },
     ]);
@@ -73,7 +73,7 @@ describe('les mots des alertes', () => {
 
   it('le mode simple dit l’alerte la plus parlante, et combien il en reste', () => {
     expect(alertSentence(context(speedOnly(), 1))).toBe(
-      'Blanc 2 nage trop vite : 3,3 m/s, pour 2 au plus. Et 1 autre alerte.'
+      'Blanc 2 nage trop vite : 3,3 m/s, pour 2,5 au plus. Et 1 autre alerte.'
     );
     expect(alertSentence(context(apneaOnly(), 1))).toBe(
       'Blanc 1 reste trop longtemps au fond : 12 s, pour 10 au plus.'

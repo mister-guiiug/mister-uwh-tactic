@@ -126,8 +126,8 @@ export function alertGroups(ctx: AlertContext): AlertGroup[] {
 /**
  * L'ALERTE EN UNE PHRASE, POUR LE MODE SIMPLE (ADR 0043) : la plus parlante
  * d'abord — l'apnée, puis le nageur le plus rapide, puis les arbitres —, et
- * combien il en reste. « AC nage trop vite : 3,7 m/s, pour 2 au plus. Et 4
- * autres alertes. » Rien si l'étape n'en porte pas.
+ * combien il en reste. « Blanc 2 nage trop vite : 3,3 m/s, pour 2,5 au plus. Et 1
+ * autre alerte. » Rien si l'étape n'en porte pas.
  */
 export function alertSentence(ctx: AlertContext): string | null {
   const { t, fmt, m, tactic, apnea, step, alerts } = ctx;
