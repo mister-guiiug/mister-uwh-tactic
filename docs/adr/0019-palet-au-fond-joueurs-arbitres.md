@@ -180,3 +180,10 @@ L'ADR 0044 fixe le sens de la durée d'une étape : le temps pour y arriver. La
 remontée se fait désormais au **début** du trajet, comme le canard, et non
 plus dans sa dernière seconde. Le seuil de vitesse par défaut passe de 2 à
 2,5 m/s.
+
+## Suivi du 30/11/2026 — les alertes ont leur entrée
+
+Le compteur d'alertes était resté sur « Apnée », et chaque puce disait
+« apnée au-delà du seuil » quelle que soit l'alerte. Un indicateur
+« Alertes (N) » a désormais sa place dans la frise, et chaque puce nomme sa
+famille : apnée, vitesse ou arbitres (ADR 0043).

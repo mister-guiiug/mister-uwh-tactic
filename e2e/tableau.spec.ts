@@ -347,10 +347,14 @@ test.describe('@critical le tableau tactique', () => {
       .first()
       .click();
     await page.getByLabel(/Durée de l’étape/).fill('10');
-    // La frise des étapes le signale (ADR 0017), puis la frise d'apnée,
-    // ouverte de là, le montre.
-    const apnee = page.getByRole('button', { name: /^Apnée/ });
-    await expect(apnee).toContainText('1');
+    // La frise des étapes le signale (ADR 0017), son indicateur « Alertes »
+    // le compte — « Apnée » ne compte plus rien (ADR 0043) —, puis la frise
+    // d'apnée, ouverte de là, le montre.
+    await expect(
+      page.getByRole('button', { name: 'Alertes (1)', exact: true })
+    ).toBeVisible();
+    const apnee = page.getByRole('button', { name: 'Apnée', exact: true });
+    await expect(apnee).not.toContainText('1');
     await apnee.click();
     await expect(page.locator('.uwh-apnea td[data-state="over"]')).toHaveCount(
       1

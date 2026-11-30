@@ -77,7 +77,6 @@ const fr = {
     poolRemember: 'Retenir ce bassin pour les nouveaux schémas',
     poolRemembered: 'Ce bassin servira aux nouveaux schémas.',
     resetZoom: 'Vue entière',
-    stepChipWarn: 'Étape {step}, apnée au-delà du seuil',
     playback: 'Lecture',
     selectionNone: 'Aucun jeton sélectionné.',
     keyboard: 'Au clavier',
@@ -273,6 +272,44 @@ const fr = {
       one: '{count} alerte',
       other: '{count} alertes',
     },
+  },
+  /**
+   * Les alertes de l'étape, hors du panneau (ADR 0043) : l'indicateur de la
+   * frise, la famille sur chaque puce, la phrase du mode simple.
+   */
+  alerts: {
+    open: 'Alertes ({count})',
+    short: 'Alertes',
+    families: {
+      apnea: 'Apnée',
+      speed: 'Vitesse',
+      referees: 'Arbitres',
+    },
+    chip: {
+      apnea: 'Étape {step}, apnée au-delà du seuil',
+      speed: 'Étape {step}, vitesse au-delà du maximum',
+      referees: 'Étape {step}, palet hors de vue des arbitres',
+      mixed: 'Étape {step}, {alerts}',
+    },
+    chipTitle: '{label} : {families}',
+    simple: {
+      apnea:
+        '{name} reste trop longtemps au fond : {seconds} s, pour {limit} au plus.',
+      fast: '{name} nage trop vite : {speed} m/s, pour {limit} au plus.',
+      blind: 'Aucun arbitre ne voit le palet.',
+      masked: '{player} cache le palet à {referee}.',
+      more: {
+        one: 'Et {count} autre alerte.',
+        other: 'Et {count} autres alertes.',
+      },
+    },
+  },
+  /** Les libellés de la barre de lecture, au bureau (ADR 0043). */
+  timeline: {
+    add: 'Étape',
+    variants: 'Variantes',
+    record: 'En direct',
+    speed: 'Vitesse',
   },
   lexique: {
     title: 'Lexique',

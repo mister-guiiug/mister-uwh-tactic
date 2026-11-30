@@ -26,7 +26,7 @@ import { useSchemas } from '../schemas/store.ts';
 import { Board2D } from './Board2D.tsx';
 import { PrintSheet } from './PrintSheet.tsx';
 import { apneaTable, overLimit } from './apnea.ts';
-import { alertedSteps, stepAlerts } from './checks.ts';
+import { alertsByStep } from './checks.ts';
 import { playerTitle, useBoardLabels } from './labels.ts';
 import {
   isSubstitute,
@@ -195,7 +195,7 @@ export function BoardScreen({
   aside?: ReactNode;
   notice?: ReactNode;
 }) {
-  const { t, fmt, m } = useI18n();
+  const { t, fmt } = useI18n();
   const toast = useToast();
   const tactic = useBoard(s => s.tactic);
   const step = useBoard(s => s.step);
@@ -486,11 +486,9 @@ export function BoardScreen({
     [apnea, step, playing]
   );
   // LES ALERTES : l'apnée, la vitesse, et ce que voient les arbitres
-  // (`checks.ts`) — la frise marque les étapes, l'onglet les compte.
-  const warnedSteps = useMemo(
-    () => alertedSteps(tactic, apnea),
-    [tactic, apnea]
-  );
+  // (`checks.ts`) — la frise marque les étapes et nomme leur famille ; son
+  // indicateur « Alertes » et l'onglet les disent (ADR 0043).
+  const alerted = useMemo(() => alertsByStep(tactic, apnea), [tactic, apnea]);
   const current = tactic.steps[step]!;
   const carrier = current.carrier
     ? tactic.roster.players.find(p => p.id === current.carrier)
@@ -515,7 +513,6 @@ export function BoardScreen({
             decision.team === 'noir' ? 'board.teamBlack' : 'board.teamWhite'
           ),
         });
-  const alerts = playing ? 0 : stepAlerts(tactic, apnea, step).count;
 
   const save = async () => {
     const name =
@@ -811,7 +808,7 @@ export function BoardScreen({
                       <SeanceNav />
                     </Suspense>
                   ) : null}
-                  <StepTimeline warned={warnedSteps} big />
+                  <StepTimeline alerted={alerted} big />
                   <Button
                     variant="ghost"
                     iconOnly
@@ -978,15 +975,11 @@ export function BoardScreen({
               />
             ) : null}
             <StepTimeline
-              warned={warnedSteps}
+              alerted={alerted}
               simple={simple}
               canRecord={canRecord}
               linesRequest={linesRequest}
               onApnea={simple ? undefined : () => setApneaOpen(true)}
-              alerts={{
-                count: alerts,
-                label: fmt.plural(alerts, m.panel.alerts, { count: alerts }),
-              }}
             />
           </div>
 

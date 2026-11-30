@@ -68,7 +68,6 @@ export const nl: Messages = {
     poolRemember: 'Dit bad onthouden voor nieuwe tactieken',
     poolRemembered: 'Dit bad wordt gebruikt voor nieuwe tactieken.',
     resetZoom: 'Hele bad',
-    stepChipWarn: 'Stap {step}, apneu boven de grens',
     playback: 'Afspelen',
     selectionNone: 'Geen fiche geselecteerd.',
     keyboard: 'Met het toetsenbord',
@@ -265,6 +264,39 @@ export const nl: Messages = {
       one: '{count} waarschuwing',
       other: '{count} waarschuwingen',
     },
+  },
+  alerts: {
+    open: 'Waarschuwingen ({count})',
+    short: 'Waarschuwingen',
+    families: {
+      apnea: 'Apneu',
+      speed: 'Snelheid',
+      referees: 'Scheidsrechters',
+    },
+    chip: {
+      apnea: 'Stap {step}, apneu boven de grens',
+      speed: 'Stap {step}, snelheid boven het maximum',
+      referees: 'Stap {step}, puck buiten zicht van de scheidsrechters',
+      mixed: 'Stap {step}, {alerts}',
+    },
+    chipTitle: '{label}: {families}',
+    simple: {
+      apnea:
+        '{name} blijft te lang op de bodem: {seconds} s, maximaal {limit}.',
+      fast: '{name} zwemt te snel: {speed} m/s, maximaal {limit}.',
+      blind: 'Geen enkele scheidsrechter ziet de puck.',
+      masked: '{player} verbergt de puck voor {referee}.',
+      more: {
+        one: 'En nog {count} waarschuwing.',
+        other: 'En nog {count} waarschuwingen.',
+      },
+    },
+  },
+  timeline: {
+    add: 'Stap',
+    variants: 'Varianten',
+    record: 'Live',
+    speed: 'Snelheid',
   },
   lexique: {
     title: 'Woordenlijst',

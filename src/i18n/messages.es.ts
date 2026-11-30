@@ -68,7 +68,6 @@ export const es: Messages = {
     poolRemember: 'Recordar esta piscina para las jugadas nuevas',
     poolRemembered: 'Esta piscina se usará en las jugadas nuevas.',
     resetZoom: 'Vista completa',
-    stepChipWarn: 'Paso {step}, apnea por encima del límite',
     playback: 'Reproducción',
     selectionNone: 'Ninguna ficha seleccionada.',
     keyboard: 'Con el teclado',
@@ -264,6 +263,39 @@ export const es: Messages = {
       one: '{count} alerta',
       other: '{count} alertas',
     },
+  },
+  alerts: {
+    open: 'Alertas ({count})',
+    short: 'Alertas',
+    families: {
+      apnea: 'Apnea',
+      speed: 'Velocidad',
+      referees: 'Árbitros',
+    },
+    chip: {
+      apnea: 'Paso {step}, apnea por encima del límite',
+      speed: 'Paso {step}, velocidad por encima del máximo',
+      referees: 'Paso {step}, disco fuera de la vista de los árbitros',
+      mixed: 'Paso {step}, {alerts}',
+    },
+    chipTitle: '{label}: {families}',
+    simple: {
+      apnea:
+        '{name} se queda demasiado tiempo en el fondo: {seconds} s, {limit} como máximo.',
+      fast: '{name} nada demasiado rápido: {speed} m/s, {limit} como máximo.',
+      blind: 'Ningún árbitro ve el disco.',
+      masked: '{player} le tapa el disco a {referee}.',
+      more: {
+        one: 'Y {count} alerta más.',
+        other: 'Y {count} alertas más.',
+      },
+    },
+  },
+  timeline: {
+    add: 'Paso',
+    variants: 'Variantes',
+    record: 'En vivo',
+    speed: 'Velocidad',
   },
   lexique: {
     title: 'Glosario',

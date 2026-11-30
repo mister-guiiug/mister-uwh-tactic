@@ -69,7 +69,6 @@ export const de: Messages = {
     poolRemember: 'Dieses Becken für neue Spielzüge merken',
     poolRemembered: 'Dieses Becken wird für neue Spielzüge verwendet.',
     resetZoom: 'Ganzes Becken',
-    stepChipWarn: 'Schritt {step}, Apnoe über der Grenze',
     playback: 'Wiedergabe',
     selectionNone: 'Kein Spielstein ausgewählt.',
     keyboard: 'Mit der Tastatur',
@@ -267,6 +266,38 @@ export const de: Messages = {
       one: '{count} Warnung',
       other: '{count} Warnungen',
     },
+  },
+  alerts: {
+    open: 'Warnungen ({count})',
+    short: 'Warnungen',
+    families: {
+      apnea: 'Apnoe',
+      speed: 'Tempo',
+      referees: 'Schiedsrichter',
+    },
+    chip: {
+      apnea: 'Schritt {step}, Apnoe über der Grenze',
+      speed: 'Schritt {step}, Tempo über dem Maximum',
+      referees: 'Schritt {step}, Puck außer Sicht der Schiedsrichter',
+      mixed: 'Schritt {step}, {alerts}',
+    },
+    chipTitle: '{label}: {families}',
+    simple: {
+      apnea: '{name} bleibt zu lange am Boden: {seconds} s, höchstens {limit}.',
+      fast: '{name} schwimmt zu schnell: {speed} m/s, höchstens {limit}.',
+      blind: 'Kein Schiedsrichter sieht den Puck.',
+      masked: '{player} verdeckt {referee} den Puck.',
+      more: {
+        one: 'Und {count} weitere Warnung.',
+        other: 'Und {count} weitere Warnungen.',
+      },
+    },
+  },
+  timeline: {
+    add: 'Schritt',
+    variants: 'Varianten',
+    record: 'Live',
+    speed: 'Tempo',
   },
   lexique: {
     title: 'Glossar',

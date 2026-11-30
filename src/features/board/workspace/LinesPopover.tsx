@@ -90,11 +90,16 @@ export function LinesPopover({ readOnly = false, openRequest }: Props) {
           <Button
             variant="ghost"
             iconOnly
+            className="uwh-timeline__tool"
             aria-label={t('variants.open')}
             title={t('variants.open')}
             {...props}
           >
             <GitBranch size={20} aria-hidden="true" />
+            {/* Sous l'icône quand la frise a la place (ADR 0043). */}
+            <span className="uwh-timeline__label">
+              {t('timeline.variants')}
+            </span>
           </Button>
         )
       }

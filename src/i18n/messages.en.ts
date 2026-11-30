@@ -64,7 +64,6 @@ export const en: Messages = {
     poolRemember: 'Use this pool for new plays',
     poolRemembered: 'This pool will be used for new plays.',
     resetZoom: 'Whole pool',
-    stepChipWarn: 'Step {step}, breath-hold over the limit',
     playback: 'Playback',
     selectionNone: 'No token selected.',
     keyboard: 'Keyboard',
@@ -258,6 +257,39 @@ export const en: Messages = {
       one: '{count} alert',
       other: '{count} alerts',
     },
+  },
+  alerts: {
+    open: 'Alerts ({count})',
+    short: 'Alerts',
+    families: {
+      apnea: 'Breath-hold',
+      speed: 'Speed',
+      referees: 'Referees',
+    },
+    chip: {
+      apnea: 'Step {step}, breath-hold over the limit',
+      speed: 'Step {step}, speed over the maximum',
+      referees: 'Step {step}, puck out of the referees’ sight',
+      mixed: 'Step {step}, {alerts}',
+    },
+    chipTitle: '{label}: {families}',
+    simple: {
+      apnea:
+        '{name} stays at the bottom too long: {seconds} s, {limit} at most.',
+      fast: '{name} swims too fast: {speed} m/s, {limit} at most.',
+      blind: 'No referee can see the puck.',
+      masked: '{player} hides the puck from {referee}.',
+      more: {
+        one: 'And {count} more alert.',
+        other: 'And {count} more alerts.',
+      },
+    },
+  },
+  timeline: {
+    add: 'Step',
+    variants: 'Variants',
+    record: 'Live',
+    speed: 'Speed',
   },
   lexique: {
     title: 'Glossary',

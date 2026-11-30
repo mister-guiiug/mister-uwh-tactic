@@ -68,7 +68,7 @@ const GAP = 4;
  * Non modal, à dessein : le terrain reste visible et utilisable autour. Il se
  * referme par Échap — le focus revient au bouton —, par un clic au-dehors,
  * quand le focus le quitte, ou après un choix. Le premier contrôle du
- * panneau prend le focus à l'ouverture.
+ * panneau prend le focus à l'ouverture ; sans contrôle, le panneau lui-même.
  *
  * Le socle n'en a pas : sa `Sheet` est une boîte modale. S'il en faut un
  * ailleurs dans la famille, c'est ce fichier qui monte.
@@ -151,11 +151,15 @@ export function Popover({
 
   useEffect(() => {
     if (!open) return;
-    panel.current
-      ?.querySelector<HTMLElement>(
+    // Un panneau qui ne fait que dire (les alertes de l'étape, ADR 0043)
+    // prend le focus lui-même : rendu au bout de la page, il serait sinon
+    // hors d'atteinte d'un lecteur d'écran, loin de son bouton.
+    const box = panel.current;
+    (
+      box?.querySelector<HTMLElement>(
         'button:not([disabled]), [href], input, select, [tabindex="0"]'
-      )
-      ?.focus({ preventScroll: true });
+      ) ?? box
+    )?.focus({ preventScroll: true });
     const inside = (target: EventTarget | null) =>
       target instanceof Node &&
       (!!root.current?.contains(target) || !!panel.current?.contains(target));
@@ -219,6 +223,7 @@ export function Popover({
               id={id}
               role="dialog"
               aria-label={label}
+              tabIndex={-1}
               className={[
                 'uwh-popover__panel',
                 className && `${className}__panel`,
