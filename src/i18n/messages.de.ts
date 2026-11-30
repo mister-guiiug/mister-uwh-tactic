@@ -440,7 +440,6 @@ export const de: Messages = {
     surface: 'Auftauchen',
     pass: 'Pass zu…',
     passPick: 'Tippe den Spieler an, der den Pass bekommt.',
-    passDone: 'Pass von {from} zu {to}.',
     cancel: 'Abbrechen',
     deselect: 'Diesen Spieler abwählen',
     welcome:
@@ -480,6 +479,15 @@ export const de: Messages = {
     listTitle: 'Pfeile in Schritt {step}',
     describe: '{kind}, {length}',
     remove: 'Pfeil {index} löschen',
+  },
+  passing: {
+    done: 'Pass von {from} zu {to}: Er führt den Puck in Schritt {step}.',
+    dived:
+      'Pass von {from} zu {to}, der abtaucht, um ihn anzunehmen: Er führt den Puck in Schritt {step}.',
+    needsBottom: 'Am Boden, um zu passen',
+    needsPuck: 'Mit dem Puck, um zu passen',
+    refused:
+      'Kein Platz für diesen Pass: höchstens dreißig Schritte und zwanzig Pfeile pro Schritt.',
   },
   apnea: {
     title: 'Apnoe',

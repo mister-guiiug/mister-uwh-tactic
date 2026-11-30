@@ -58,7 +58,12 @@ test.describe('@critical le mode simple', () => {
       page.getByText('Touchez le joueur qui reçoit la passe.')
     ).toBeVisible();
     await tokens(page, /^Blanc 3,/).click();
-    await expect(page.getByText('Passe de Blanc 1 à Blanc 3.')).toBeVisible();
+    // Le palet change de mains (ADR 0041) : Blanc 3 le porte à l'étape 2.
+    await expect(
+      page.getByText(
+        'Passe de Blanc 1 à Blanc 3, qui plonge pour la recevoir : il porte le palet à l’étape 2.'
+      )
+    ).toBeVisible();
   });
 
   test('la première phase guidée avance à chaque geste, puis s’efface', async ({

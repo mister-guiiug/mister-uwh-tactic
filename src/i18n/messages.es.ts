@@ -438,7 +438,6 @@ export const es: Messages = {
     surface: 'Subir',
     pass: 'Pase a…',
     passPick: 'Toca al jugador que recibe el pase.',
-    passDone: 'Pase de {from} a {to}.',
     cancel: 'Cancelar',
     deselect: 'Dejar de elegir a este jugador',
     welcome:
@@ -478,6 +477,15 @@ export const es: Messages = {
     listTitle: 'Flechas del paso {step}',
     describe: '{kind}, {length}',
     remove: 'Eliminar la flecha {index}',
+  },
+  passing: {
+    done: 'Pase de {from} a {to}: lleva el disco en el paso {step}.',
+    dived:
+      'Pase de {from} a {to}, que se sumerge para recibirlo: lleva el disco en el paso {step}.',
+    needsBottom: 'En el fondo para pasar',
+    needsPuck: 'Con el disco para pasar',
+    refused:
+      'No cabe este pase: treinta pasos y veinte flechas por paso como máximo.',
   },
   apnea: {
     title: 'Apnea',

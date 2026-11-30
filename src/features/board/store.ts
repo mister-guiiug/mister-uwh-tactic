@@ -5,6 +5,7 @@ import { createUuid } from '@mister-guiiug/dev-pwa-config/id';
 import { formationSlots, type Formation } from './formations.ts';
 import { defenseStep } from './defense.ts';
 import { situationStep, type Situation } from './situations.ts';
+import { PASS, receiverAt, receivingStep } from './carry.ts';
 import { mapCurves } from './curve.ts';
 import { cleanTags } from './tags.ts';
 import {
@@ -98,6 +99,18 @@ export const RECORD_PAUSE_MS = 1200;
 export interface BoardSnapshot {
   doc: Tactic;
   line: LineId;
+}
+
+/** Ce qu'a fait une passe qui transmet (ADR 0041), pour le dire. */
+export interface PassOutcome {
+  passer: string;
+  receiver: string;
+  /** L'étape où le receveur porte le palet : celle qui suit la passe. */
+  step: number;
+  /** Il était en surface à cette étape : il plonge pour la recevoir. */
+  dived: boolean;
+  /** Cette étape a été créée : la passe partait de la dernière. */
+  created: boolean;
 }
 
 export interface BoardState {
@@ -199,7 +212,20 @@ export interface BoardState {
   placeDefense: (team: Team) => void;
   /** Un remplaçant prend la place d'un joueur, qui part dans la zone. */
   substitute: (fieldId: string, substituteId: string) => void;
-  addArrow: (arrow: Arrow) => void;
+  /**
+   * Trace une flèche sur l'étape courante. Une passe ou un flick tracé près
+   * du palet en part. Si l'étape a un porteur et que la flèche arrive sur un
+   * joueur, la passe TRANSMET le palet (ADR 0041) : rend ce qu'elle a fait.
+   * `null` sinon — la flèche reste un dessin.
+   */
+  addArrow: (arrow: Arrow) => PassOutcome | null;
+  /**
+   * « PASSE À… » (ADR 0041) : `passer`, porteur de l'étape courante, passe
+   * à `receiver`. Le receveur porte le palet à l'étape suivante, créée si
+   * besoin, et y descend au fond. Un seul geste à défaire. `null` si elle
+   * ne peut pas se faire : rien n'a changé.
+   */
+  passTo: (passer: string, receiver: string) => PassOutcome | null;
   removeArrow: (index: number) => void;
   /**
    * Courbe la nage d'un joueur depuis l'étape précédente jusqu'à l'étape
@@ -392,8 +418,17 @@ function liteIf(lite: boolean, tactic: Tactic): Tactic {
   };
 }
 
-/** Une passe ou un flick tracé à moins de ce rayon du palet en part. */
-const PUCK_SNAP = 1.5;
+/**
+ * UNE ÉTAPE QUI NAÎT DE LA COURANTE : sa copie, sans consigne ni flèches.
+ * Les flèches partent d'où sont les joueurs, et mentiraient une fois qu'ils
+ * ont bougé.
+ */
+function nextStepOf(step: Step): Step {
+  const copy = structuredClone(step);
+  copy.note = '';
+  copy.arrows = [];
+  return copy;
+}
 
 /**
  * L'écart des arbitres de l'eau au palet, quand ils le suivent : assez près
@@ -404,6 +439,63 @@ export const REFEREE_GAP = 3.5;
 /** Où est un jeton (joueur, arbitre ou palet) à une étape. */
 function pointOf(step: Step, id: string): Point | undefined {
   return id === PUCK_ID ? step.puck : step.poses[id];
+}
+
+/**
+ * LA PASSE QUI TRANSMET (ADR 0041). Elle part du palet, au bout de la crosse
+ * du porteur de l'étape courante, et finit là où le palet arrive : au bout
+ * de la crosse du receveur, à l'étape suivante. Le receveur y porte le
+ * palet, au fond. Cette étape est celle qui suit dans la ligne affichée, ou
+ * une copie de la courante, insérée à sa place dans le document
+ * (`insertStep`) si la passe part de la dernière.
+ *
+ * Rend le changement à confier à `edit` (un seul geste à défaire) et ce
+ * qu'il a fait, ou `null` : pas de porteur, un receveur qui ne joue pas le
+ * palet, une étape pleine de flèches, une ligne déjà longue de trente.
+ */
+function transfer(
+  state: BoardState,
+  kind: 'pass' | 'flick',
+  receiver: string
+): { change: Partial<BoardState>; outcome: PassOutcome } | null {
+  const { doc, line, tactic, step } = state;
+  const current = tactic.steps[step]!;
+  const passer = current.carrier;
+  if (!passer || passer === receiver) return null;
+  if (current.arrows.length >= MAX_ARROWS) return null;
+  const eligible = visiblePlayers(tactic).some(
+    p => p.id === receiver && !isSubstitute(p)
+  );
+  if (!eligible) return null;
+  const next = tactic.steps[step + 1];
+  const base = next ?? nextStepOf(current);
+  const receiving = receivingStep(tactic, base, receiver);
+  if (!receiving) return null;
+  const arrow: Arrow = {
+    kind,
+    from: { ...current.puck },
+    to: { ...receiving.puck },
+  };
+  const outcome: PassOutcome = {
+    passer,
+    receiver,
+    step: step + 1,
+    dived: base.poses[receiver]?.surface !== false,
+    created: !next,
+  };
+  const steps = tactic.steps.map((s, i) => {
+    if (i === step) return { ...s, arrows: [...s.arrows, arrow] };
+    return i === step + 1 ? receiving : s;
+  });
+  const passed = { ...tactic, updatedAt: now(), steps };
+  if (next) return { change: { tactic: passed }, outcome };
+  const grown = insertStep(
+    writeLine(doc, line, passed),
+    line,
+    step + 1,
+    receiving
+  );
+  return grown ? { change: { doc: grown }, outcome } : null;
 }
 
 export interface BoardStoreOptions {
@@ -885,17 +977,31 @@ export function createBoardStore(
           };
         }),
 
-      addArrow: arrow =>
-        edit(`arrow:${Date.now()}`, ({ tactic, step }) => {
+      // Le résultat de la passe sort de `edit` par une variable : `set`
+      // appelle le changement sur-le-champ, elle est remplie au retour.
+      addArrow: arrow => {
+        let outcome = null as PassOutcome | null;
+        edit(`arrow:${Date.now()}`, state => {
+          const { tactic, step } = state;
           const current = tactic.steps[step]!;
           if (current.arrows.length >= MAX_ARROWS) return {};
           const clampArrow = (p: Point) => clampFor('', p, tactic.pitch);
           // UNE PASSE OU UN FLICK PART DU PALET — donc de la crosse de son
-          // porteur — quand on la trace tout près de lui.
+          // porteur — quand on la trace tout près de lui. Arrivée sur un
+          // joueur, elle lui transmet le palet (ADR 0041). Loin du palet,
+          // elle reste un dessin libre, comme avant.
           if (
             arrow.kind !== 'move' &&
-            distance(arrow.from, current.puck) < PUCK_SNAP
+            distance(arrow.from, current.puck) < PASS.snap
           ) {
+            const receiver = receiverAt(tactic, current, arrow.to);
+            const pass = receiver
+              ? transfer(state, arrow.kind, receiver)
+              : null;
+            if (pass) {
+              outcome = pass.outcome;
+              return pass.change;
+            }
             arrow = { ...arrow, from: current.puck };
           }
           return {
@@ -911,7 +1017,22 @@ export function createBoardStore(
               ],
             })),
           };
-        }),
+        });
+        return outcome;
+      },
+
+      passTo: (passer, receiver) => {
+        let outcome = null as PassOutcome | null;
+        edit(`pass:${Date.now()}`, state => {
+          const current = state.tactic.steps[state.step]!;
+          if (current.carrier !== passer) return {};
+          const pass = transfer(state, 'pass', receiver);
+          if (!pass) return {};
+          outcome = pass.outcome;
+          return pass.change;
+        });
+        return outcome;
+      },
 
       removeArrow: index =>
         edit(`arrow-remove:${Date.now()}`, ({ tactic, step }) => ({
@@ -1184,14 +1305,11 @@ export function createBoardStore(
       addStep: () =>
         edit(`step-add:${Date.now()}`, ({ doc, line, tactic, step }) => {
           if (tactic.steps.length >= MAX_STEPS) return {};
-          const copy = structuredClone(tactic.steps[step]!);
-          copy.note = '';
-          copy.arrows = [];
           const next = insertStep(
             { ...doc, updatedAt: now() },
             line,
             step + 1,
-            copy
+            nextStepOf(tactic.steps[step]!)
           );
           if (!next) return {};
           return { doc: next, step: step + 1, playhead: step + 1 };

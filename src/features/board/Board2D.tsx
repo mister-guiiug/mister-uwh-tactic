@@ -34,6 +34,7 @@ import {
   type FrameReferee,
   type Swim,
 } from './frame.ts';
+import { PASS } from './carry.ts';
 import { controlThrough, pathMiddle } from './curve.ts';
 import { marksAt, zoneCentre, zoneFromCorners } from './marks.ts';
 import {
@@ -54,7 +55,7 @@ import {
   type ZoneShape,
 } from './model.ts';
 import { FOV_APERTURE, FOV_RANGE } from './checks.ts';
-import { useBoard } from './store.ts';
+import { useBoard, type PassOutcome } from './store.ts';
 import { useBoardZoom } from './boardZoom.ts';
 import { boardFrame, MARGIN } from './boardFrame.ts';
 import {
@@ -139,6 +140,11 @@ interface Props {
    * mode « Passe à… » y désigne le receveur.
    */
   onPick?: (id: string) => boolean;
+  /**
+   * Une passe ou un flick tracé à l'outil a transmis le palet (ADR 0041) :
+   * l'écran le dit.
+   */
+  onPass?: (pass: PassOutcome) => void;
   /** Le libellé du choix entre jetons superposés. */
   whichLabel?: string;
   /**
@@ -737,8 +743,9 @@ type Drag =
 /**
  * LE RAYON OÙ UN TOUCHER ATTEINT UN JETON, en mètres : celui de sa zone de
  * focus. Un toucher qui en atteint plusieurs ne devine pas — il demande.
+ * Une passe qui arrive dans la zone d'un joueur le désigne (ADR 0041).
  */
-const HIT = { player: 1.15, referee: 0.75, puck: 0.55 } as const;
+const HIT = { player: PASS.reach, referee: 0.75, puck: 0.55 } as const;
 /** Au-delà, en mètres, le geste est un glisser et non un toucher. */
 const TAP_SLOP = 0.25;
 /**
@@ -785,6 +792,7 @@ export function Board2D({
   warnings,
   variant = 'swimmers',
   onPick,
+  onPass,
   whichLabel = '',
   dockCorner = false,
   highlight,
@@ -992,12 +1000,19 @@ export function Board2D({
     if (tool === 'word') {
       drag.current = { kind: 'word', start: from, moved: false };
     } else {
+      // Une passe ou un flick parti près du palet s'y accroche dès le
+      // premier point (ADR 0041) : le trait qui suit le doigt le montre.
+      const start =
+        (tool === 'pass' || tool === 'flick') &&
+        distance(from, frame.puck) < PASS.snap
+          ? { x: frame.puck.x, y: frame.puck.y }
+          : from;
       drag.current = {
         kind: tool === 'zone' ? 'zone' : 'arrow',
-        from,
-        to: from,
+        from: start,
+        to: start,
       };
-      setPreview({ from, to: from });
+      setPreview({ from: start, to: start });
     }
     capture(event);
   };
@@ -1180,9 +1195,11 @@ export function Board2D({
     event.currentTarget.releasePointerCapture?.(event.pointerId);
     if (d.kind === 'arrow') {
       setPreview(null);
-      // Un simple clic ne fait pas une flèche.
+      // Un simple clic ne fait pas une flèche. Une passe arrivée sur un
+      // joueur lui transmet le palet : le magasin en décide (ADR 0041).
       if (isArrowTool(tool) && distance(d.from, d.to) > 0.5) {
-        addArrow({ kind: tool, from: d.from, to: d.to });
+        const pass = addArrow({ kind: tool, from: d.from, to: d.to });
+        if (pass) onPass?.(pass);
       }
       return;
     }

@@ -439,7 +439,6 @@ export const nl: Messages = {
     surface: 'Naar boven',
     pass: 'Pass naar…',
     passPick: 'Tik op de speler die de pass ontvangt.',
-    passDone: 'Pass van {from} naar {to}.',
     cancel: 'Annuleren',
     deselect: 'Deze speler niet meer kiezen',
     welcome:
@@ -479,6 +478,15 @@ export const nl: Messages = {
     listTitle: 'Pijlen bij stap {step}',
     describe: '{kind}, {length}',
     remove: 'Pijl {index} verwijderen',
+  },
+  passing: {
+    done: 'Pass van {from} naar {to}: hij heeft de puck bij stap {step}.',
+    dived:
+      'Pass van {from} naar {to}, die duikt om hem aan te nemen: hij heeft de puck bij stap {step}.',
+    needsBottom: 'Op de bodem om te passen',
+    needsPuck: 'Met de puck om te passen',
+    refused:
+      'Geen ruimte voor deze pass: hoogstens dertig stappen en twintig pijlen per stap.',
   },
   apnea: {
     title: 'Apneu',

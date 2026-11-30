@@ -451,7 +451,6 @@ const fr = {
     surface: 'Remonter',
     pass: 'Passe à…',
     passPick: 'Touchez le joueur qui reçoit la passe.',
-    passDone: 'Passe de {from} à {to}.',
     cancel: 'Annuler',
     deselect: 'Ne plus choisir ce joueur',
     welcome:
@@ -491,6 +490,16 @@ const fr = {
     listTitle: 'Flèches de l’étape {step}',
     describe: '{kind}, {length}',
     remove: 'Supprimer la flèche {index}',
+  },
+  /** LA PASSE QUI TRANSMET (ADR 0041), en mode simple comme complet. */
+  passing: {
+    done: 'Passe de {from} à {to} : il porte le palet à l’étape {step}.',
+    dived:
+      'Passe de {from} à {to}, qui plonge pour la recevoir : il porte le palet à l’étape {step}.',
+    needsBottom: 'Au fond pour passer',
+    needsPuck: 'Avec le palet pour passer',
+    refused:
+      'Pas de place pour cette passe : trente étapes, vingt flèches par étape au plus.',
   },
   apnea: {
     title: 'Apnée',

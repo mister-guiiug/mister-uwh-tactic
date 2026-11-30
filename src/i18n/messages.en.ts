@@ -429,7 +429,6 @@ export const en: Messages = {
     surface: 'Surface',
     pass: 'Pass to…',
     passPick: 'Tap the player who receives the pass.',
-    passDone: 'Pass from {from} to {to}.',
     cancel: 'Cancel',
     deselect: 'Deselect this player',
     welcome:
@@ -469,6 +468,15 @@ export const en: Messages = {
     listTitle: 'Arrows of step {step}',
     describe: '{kind}, {length}',
     remove: 'Delete arrow {index}',
+  },
+  passing: {
+    done: 'Pass from {from} to {to}: he carries the puck at step {step}.',
+    dived:
+      'Pass from {from} to {to}, who dives to receive it: he carries the puck at step {step}.',
+    needsBottom: 'On the bottom to pass',
+    needsPuck: 'With the puck to pass',
+    refused:
+      'No room for this pass: thirty steps, twenty arrows per step at most.',
   },
   apnea: {
     title: 'Breath-hold',

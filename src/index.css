@@ -1064,6 +1064,15 @@ button.uwh-link {
   font-size: var(--text-supporting-size);
 }
 
+/* Pourquoi « Passe à… » est grisé (ADR 0041), juste après lui : deux lignes
+   au plus, dans la hauteur de la barre. */
+.uwh-simplebar__why {
+  max-width: 8rem;
+  color: var(--color-text-secondary);
+  font-size: var(--text-supporting-size);
+  line-height: var(--text-supporting-leading);
+}
+
 /*
  * TÉLÉPHONE TENU DROIT, MODE SIMPLE : LA BARRE NE CHANGE PLUS DE HAUTEUR
  * (21/11/2026). Toucher un joueur la faisait passer de 66 à 138 px : le
