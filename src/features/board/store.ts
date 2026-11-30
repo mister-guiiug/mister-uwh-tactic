@@ -483,9 +483,20 @@ function transfer(
     dived: base.poses[receiver]?.surface !== false,
     created: !next,
   };
+  // LE PALET RESTE DANS SES NOUVELLES MAINS : les étapes d'après qui le
+  // donnaient encore au passeur, d'un seul tenant — des copies faites avant
+  // la passe —, le donnent au receveur. Sans quoi le palet revenait au
+  // passeur deux étapes plus tard. La suite s'arrête au premier autre porteur.
+  let held = true;
   const steps = tactic.steps.map((s, i) => {
     if (i === step) return { ...s, arrows: [...s.arrows, arrow] };
-    return i === step + 1 ? receiving : s;
+    if (i === step + 1) return receiving;
+    if (i < step + 1 || !held) return s;
+    if (s.carrier !== passer) {
+      held = false;
+      return s;
+    }
+    return receivingStep(tactic, s, receiver) ?? s;
   });
   const passed = { ...tactic, updatedAt: now(), steps };
   if (next) return { change: { tactic: passed }, outcome };

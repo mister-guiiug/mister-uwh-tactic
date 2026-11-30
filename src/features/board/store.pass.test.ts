@@ -5,6 +5,7 @@ import { createBoardStore, MAX_STEPS } from './store.ts';
 import { createTactic, distance, playerId, type Step } from './model.ts';
 
 const W1 = playerId('blanc', 1);
+const W2 = playerId('blanc', 2);
 const W3 = playerId('blanc', 3);
 const W7 = playerId('blanc', 7);
 
@@ -61,6 +62,26 @@ describe('« Passe à… » : le palet change de mains', () => {
     expect(now.arrows).toEqual([
       { kind: 'pass', from: before.puck, to: next.puck },
     ]);
+  });
+
+  it('les étapes d’après, copiées avant la passe, gardent le nouveau porteur', () => {
+    const s = store();
+    // Trois copies faites AVANT la passe : toutes donnent le palet à Blanc 1.
+    s.getState().addStep();
+    s.getState().addStep();
+    s.getState().addStep();
+    s.getState().goTo(0);
+    // La dernière a un autre porteur : la suite s'arrête là.
+    s.getState().goTo(3);
+    s.getState().setCarrier(W2);
+    s.getState().goTo(0);
+    s.getState().passTo(W1, W3);
+    expect([1, 2, 3].map(i => at(s, i).carrier)).toEqual([W3, W3, W2]);
+    // Le palet suit sa crosse, au fond, à chaque étape qu'il porte.
+    for (const i of [1, 2]) {
+      expect(at(s, i).poses[W3]!.surface).toBe(false);
+      expect(distance(at(s, i).puck, tipOf(at(s, i), W3))).toBeLessThan(1e-6);
+    }
   });
 
   it('un seul geste à défaire, et à rétablir', () => {

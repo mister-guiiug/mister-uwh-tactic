@@ -120,10 +120,13 @@ l'entonnoir du mode simple, pas l'usage.
 
 ## Conséquences
 
-- **Les étapes d'après la suivante gardent leur porteur.** Dans une phase
-  faite d'étapes copiées où Blanc 1 porte partout, une passe à l'étape 1
-  donne le palet à Blanc 3 à l'étape 2, et Blanc 1 le reprend à l'étape 3.
-  La règle vise l'étape suivante ; propager effacerait des porteurs voulus.
+- **Le palet reste dans ses nouvelles mains** (revu à l'intégration, le
+  30/11/2026). Dans une phase faite d'étapes copiées où Blanc 1 porte
+  partout, une passe à l'étape 1 donnait le palet à Blanc 3 à l'étape 2, puis
+  Blanc 1 le reprenait à l'étape 3 : le palet revenait au passeur sans que
+  personne le lui rende. Désormais, les étapes d'après qui donnaient encore
+  le palet au passeur, d'un seul tenant, le donnent au receveur, au fond. La
+  suite s'arrête au premier autre porteur, qui reste voulu.
 - **Deux passes depuis la même étape**, hors embranchement : la dernière
   transmet, la première reste un dessin. « Annuler » corrige.
 - **Une passe dans le vide**, arrivée sur personne, ne déplace pas le palet
