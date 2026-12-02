@@ -143,9 +143,9 @@ test.describe('@critical le cadre', () => {
     await expect(titre).toHaveText('Séances');
 
     /*
-     * Notes, effectif, lexique, réglages, compte et à propos : au pied du
-     * rail sur grand écran (ADR 0017), sous « Plus » au téléphone (ADR 0016,
-     * 0018).
+     * Notes, effectif, lexique, réglages, compte et à propos : sur le rail
+     * du grand écran (ADR 0017), sous « Plus » au téléphone (ADR 0016, 0018),
+     * dans le même rangement (ADR 0047).
      */
     const rare = async (nom: RegExp) => {
       const direct = barre.getByRole('link', { name: nom });

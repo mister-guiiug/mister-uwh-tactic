@@ -11,7 +11,11 @@ import { E2E_ORIGIN } from './origin.ts';
  */
 const ORIGIN = E2E_ORIGIN;
 
-/** Le mode complet, comme toute la suite, et ce qu'on y ajoute. */
+/**
+ * Le mode complet, comme toute la suite, et ce qu'on y ajoute. Un mode
+ * retenu, c'est aussi pas d'accueil du premier lancement (ADR 0047), qui
+ * passerait devant la carte : il a sa suite, `premier-lancement.spec.ts`.
+ */
 const appareil = (...items: { name: string; value: string }[]) => ({
   cookies: [],
   origins: [
@@ -64,6 +68,10 @@ test.describe('@critical quoi de neuf', () => {
     }) => {
       await accueil(page);
       await expect(carte(page)).toHaveCount(0);
+      // Ni l'accueil du premier lancement : le mode est retenu d'avance.
+      await expect(
+        page.getByRole('region', { name: 'Bienvenue', exact: true })
+      ).toHaveCount(0);
       // Une phase écrite et enregistrée depuis : ce sont des traces d'usage,
       // mais d'après le lot. Il n'avait rien à retrouver, et n'a toujours
       // rien à retrouver.

@@ -319,8 +319,15 @@ export const de: Messages = {
   },
   plus: {
     title: 'Mehr',
+    groups: {
+      pool: 'Am Beckenrand',
+      club: 'Mein Verein',
+      app: 'Anwendung',
+    },
     settingsHint: 'Darstellung, Sprache, deine Daten, Synchronisierung.',
-    accountHint: 'Anmeldung, wenn eine Synchronisierung eingerichtet ist.',
+    accountHintOn:
+      'Finde deine Spielzüge, Trainings und Notizen auf jedem Gerät wieder.',
+    accountHintOff: 'Konten sind in dieser Installation nicht aktiviert.',
     aboutHint: 'Was die App macht, und ihre Schwestern aus der Familie.',
     lexiqueHint: 'Die Wörter des Spiels, in fünf Sprachen.',
     notesHint: 'Deine Trainingsnotizen, Einheit für Einheit.',
@@ -463,6 +470,15 @@ export const de: Messages = {
     issueTitle: 'Einfacher Modus: was hakt',
     mailIntro: 'Was an der Tafel schwierig ist, und auf welchem Gerät:',
   },
+  welcome: {
+    title: 'Willkommen',
+    intro:
+      'Bereite eine Spielphase vor, zeige sie am Beckenrand, schicke sie deinen Spielern.',
+    allExamples: 'Alle Beispiele',
+    blank: 'Mit einer leeren Tafel beginnen',
+    modeSimple: 'Einfacher Modus. Der vollständige Modus steht unter „⋯“.',
+    modeAdvanced: 'Vollständiger Modus. Der einfache Modus steht unter „⋯“.',
+  },
   simple: {
     title: 'Einfacher Modus',
     hint: 'Tippe einen Spieler an, um ihn einzustellen; zieh ihn, um ihn zu bewegen.',
@@ -476,9 +492,6 @@ export const de: Messages = {
     passPick: 'Tippe den Spieler an, der den Pass bekommt.',
     cancel: 'Abbrechen',
     deselect: 'Diesen Spieler abwählen',
-    welcome:
-      'Einfacher Modus: sechs gegen sechs, Spielsteine, das Wichtigste unter dem Finger. Der vollständige Modus behält alles andere.',
-    keep: 'Einfachen Modus behalten',
     toAdvanced: 'Vollständiger Modus',
     toSimple: 'Einfacher Modus',
     modeHint:

@@ -205,3 +205,12 @@ suivant, et le nouveau venu d'aujourd'hui aussi.
   simple, qui n'a pas d'onglets, et au téléphone, où la feuille est fermée.
 - **Les vingt fonctions**, ou une page des nouveautés : une liste qu'on ne
   lit pas, et un écran de plus à tenir dans cinq langues.
+
+## Suivi
+
+- **02/12/2026** — **La file des cartes change de tête**
+  ([ADR 0047](./0047-premier-lancement-par-lexemple.md)). La carte du choix
+  du mode n'existe plus : l'accueil du premier lancement passe en premier,
+  puis le guide, puis celle-ci. Le verdict « nouveau venu » a désormais un
+  destinataire (`newcomer` de `useNews`) : c'est lui qui voit cet accueil.
+  Le mode retenu reste hors des traces d'usage.

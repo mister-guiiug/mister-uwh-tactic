@@ -317,8 +317,15 @@ export const es: Messages = {
   },
   plus: {
     title: 'Más',
+    groups: {
+      pool: 'Al borde de la piscina',
+      club: 'Mi club',
+      app: 'Aplicación',
+    },
     settingsHint: 'Apariencia, idioma, tus datos, sincronización.',
-    accountHint: 'Inicio de sesión, cuando hay una sincronización configurada.',
+    accountHintOn:
+      'Encuentra tus jugadas, sesiones y notas en cada dispositivo.',
+    accountHintOff: 'Las cuentas no están activadas en esta instalación.',
     aboutHint: 'Lo que hace la aplicación, y sus hermanas de la familia.',
     lexiqueHint: 'Las palabras del juego, en cinco idiomas.',
     notesHint: 'Tus notas de entrenamiento, sesión tras sesión.',
@@ -462,6 +469,15 @@ export const es: Messages = {
     issueTitle: 'Modo simple: lo que frena',
     mailIntro: 'Lo que es difícil en la pizarra, y en qué dispositivo:',
   },
+  welcome: {
+    title: 'Bienvenida',
+    intro:
+      'Prepara una fase de juego, muéstrala al borde de la piscina, envíasela a tus jugadores.',
+    allExamples: 'Todos los ejemplos',
+    blank: 'Empezar con una pizarra vacía',
+    modeSimple: 'Modo simple. El modo completo está en «⋯».',
+    modeAdvanced: 'Modo completo. El modo simple está en «⋯».',
+  },
   simple: {
     title: 'Modo simple',
     hint: 'Toca un jugador para ajustarlo; arrástralo para moverlo.',
@@ -475,9 +491,6 @@ export const es: Messages = {
     passPick: 'Toca al jugador que recibe el pase.',
     cancel: 'Cancelar',
     deselect: 'Dejar de elegir a este jugador',
-    welcome:
-      'Modo simple: seis contra seis, fichas, lo esencial al alcance del dedo. El modo completo guarda todo lo demás.',
-    keep: 'Mantener el modo simple',
     toAdvanced: 'Modo completo',
     toSimple: 'Modo simple',
     modeHint:

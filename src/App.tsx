@@ -149,9 +149,15 @@ export function Shell() {
    * QUATRE ENTRÉES AU TÉLÉPHONE (ADR 0016). Trois servent à chaque
    * entraînement — le tableau, la bibliothèque, les séances (ADR 0018, à la
    * place des notes du squelette) ; la quatrième, « Plus », range ce qu'on
-   * ouvre moins : notes, effectif, match, lexique, réglages, compte, à
-   * propos. Sur
-   * grand écran, ceux-là descendent au pied du rail (ADR 0017).
+   * ouvre moins, par usage (ADR 0047) : le match, l'effectif et les notes,
+   * puis l'application — réglages, compte, lexique, à propos.
+   *
+   * SUR GRAND ÉCRAN, LE RAIL LES MONTRE DANS LE MÊME RANGEMENT. Le match,
+   * l'effectif et les notes suivent les trois premières : ce sont des outils
+   * de l'entraîneur. LE PIED DU RAIL (ADR 0017) GARDE SA SÉPARATION, et elle
+   * dit maintenant quelque chose : au-dessus, ce avec quoi on travaille ;
+   * dessous, l'application elle-même. Il commençait aux notes, et rangeait
+   * le chrono de match avec « À propos ».
    */
   const daily = [
     {
@@ -175,11 +181,9 @@ export function Shell() {
     ? [
         ...daily,
         {
-          href: '/notes',
-          label: t('nav.notes'),
-          icon: <NotebookPen aria-hidden="true" />,
-          // Le premier du pied : `margin-block-start: auto` dans le rail.
-          className: 'uwh-nav-foot',
+          href: '/match',
+          label: t('match.title'),
+          icon: <Timer aria-hidden="true" />,
         },
         {
           href: '/effectif',
@@ -187,14 +191,16 @@ export function Shell() {
           icon: <Users aria-hidden="true" />,
         },
         {
-          href: '/match',
-          label: t('match.title'),
-          icon: <Timer aria-hidden="true" />,
+          href: '/notes',
+          label: t('nav.notes'),
+          icon: <NotebookPen aria-hidden="true" />,
         },
         {
           href: '/lexique',
           label: t('lexique.title'),
           icon: <BookOpen aria-hidden="true" />,
+          // Le premier du pied : `margin-block-start: auto` dans le rail.
+          className: 'uwh-nav-foot',
         },
         {
           href: '/reglages',

@@ -18,11 +18,11 @@ import { useSchemas } from './store.ts';
 
 const fr = frMessages.schemas;
 
-function rendre() {
+function rendre(state?: unknown) {
   render(
     <I18nProvider>
       <ToastProvider>
-        <MemoryRouter>
+        <MemoryRouter initialEntries={[{ pathname: '/schemas', state }]}>
           <SchemasScreen />
         </MemoryRouter>
       </ToastProvider>
@@ -111,5 +111,24 @@ describe('les exemples de la bibliothèque', () => {
     // Il s'ouvre sur la ligne principale (ADR 0027).
     expect(line).toBeNull();
     expect(tactic.steps[0]!.note).toBe(fr.examples.freePuck.note1);
+  });
+
+  it('demandé en arrivant, le choix s’ouvre tout seul (ADR 0047)', async () => {
+    // « Tous les exemples », à l'accueil du premier lancement.
+    rendre({ examples: true });
+    const panel = await screen.findByRole('dialog', { name: fr.examplePick });
+    expect(within(panel).getAllByRole('button')).toHaveLength(
+      PLAY_IDS.length + DRILL_IDS.length
+    );
+    // Le bouton dit que son panneau est ouvert, comme après un toucher.
+    expect(screen.getByRole('button', { name: fr.example })).toHaveAttribute(
+      'aria-expanded',
+      'true'
+    );
+  });
+
+  it('sans demande, il reste fermé', () => {
+    rendre();
+    expect(screen.queryByRole('dialog', { name: fr.examplePick })).toBeNull();
   });
 });

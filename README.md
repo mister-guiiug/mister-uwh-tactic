@@ -145,8 +145,8 @@ d'exemple font un lien de 1,7 Ko ; au-delà de 4 096 caractères, la feuille
 prévient que certaines messageries le couperaient. « Imprimer » en fait un livret, une phase par page,
 la vue d'ensemble de ses nages en tête (ADR 0037).
 
-**Mon effectif.** Les prénoms du club, tapés une fois : sous « Plus » (au
-pied du rail sur grand écran), un numéro par ligne, Blancs et Noirs,
+**Mon effectif.** Les prénoms du club, tapés une fois : sous « Plus », dans
+« Mon club » (sur le rail, sur grand écran), un numéro par ligne, Blancs et Noirs,
 remplaçants compris, avec la main de la crosse et l'apnée de chacun. Il est
 gardé sur l'appareil, pas au compte. Dans un schéma, l'onglet Équipes
 l'applique d'un geste, qu'« Annuler » défait, ou garde comme effectif les
@@ -154,8 +154,8 @@ prénoms d'un schéma déjà nommé. À l'ouverture d'un exemple, d'un schéma r
 ou d'un schéma neuf, une carte le propose, sans rien imposer
 ([ADR 0028](./docs/adr/0028-mon-effectif.md)).
 
-**Le chrono de match.** Sous « Plus » (au pied du rail sur grand écran),
-pour les matchs d'entraînement : deux mi-temps et une pause aux durées
+**Le chrono de match.** Sous « Plus », « Au bord du bassin » (sur le rail,
+sur grand écran), pour les matchs d'entraînement : deux mi-temps et une pause aux durées
 réglables, le temps qui reste en très grand, « Pause », « Reprendre » et
 « Fin de mi-temps », le score des Blancs et des Noirs, un temps mort par
 équipe qui arrête le chrono une minute, et les exclusions — un numéro, une
@@ -201,6 +201,16 @@ variante Supabase.
 - **Sans perte** : le mode se change dans « ⋯ » ou dans Réglages, et un schéma passe de l'un à l'autre sans rien perdre.
 - **Couché**, le téléphone donne tout l'écran au tableau.
 
+**Le premier lancement** ([ADR 0047](./docs/adr/0047-premier-lancement-par-lexemple.md)).
+Une carte sur le tableau dit ce que fait l'application, et propose « Ouvrir
+un exemple » ou « Commencer sur un tableau vide ». Trois exemples sont à un
+toucher — l'engagement en 3-2-1, le changement d'aile, le deux contre un —,
+et « Tous les exemples » mène au choix de la bibliothèque. Le mode n'est pas
+demandé : une ligne dit lequel est en cours, et qu'il se change dans « ⋯ ».
+Qui a déjà utilisé l'application ne voit jamais cette carte. Sur un exemple,
+le guide du mode simple attend : il ne reste que son anneau, sur « Lire » ;
+ses quatre gestes reviennent au premier tableau vide.
+
 L'accueil est un espace de travail qui tient dans l'écran, sans défiler
 (ADR 0016, 0017) : une seule barre (le fil « Schémas › », le nom du schéma
 et son état, annuler, rétablir, partager, enregistrer, « ⋯ »), le tableau et
@@ -208,10 +218,11 @@ ses outils étiquetés, « Calques » posé dessus, la frise des étapes avec la
 lecture, sa vitesse et l'apnée, et un panneau à cinq onglets — Étape, Jeton,
 Équipes, Règles, Bassin. À côté du tableau dès 768 px ; au téléphone, une
 feuille du bas à crans dont les onglets restent visibles. La navigation a
-quatre entrées au téléphone : Tableau, Schémas, Séances, et « Plus » pour
-les notes, l'effectif, le match, le lexique, les réglages, le compte et
-« À propos » ;
-sur grand écran, un rail à gauche, ceux-là en pied.
+quatre entrées au téléphone : Tableau, Schémas, Séances, et « Plus », rangé
+par usage en trois groupes titrés (ADR 0047) : « Au bord du bassin » (le
+match), « Mon club » (l'effectif, les notes), « Application » (les réglages,
+le compte, le lexique, « À propos ») ; sur grand écran, un rail à gauche
+dans le même rangement, l'application en pied.
 
 L'interface parle la grammaire du design system Astryx (Meta) : six tailles
 de texte, un espacement au pas de 4 px, des rayons, des ombres et des durées

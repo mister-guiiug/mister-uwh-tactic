@@ -60,6 +60,27 @@ export const USAGE = {
   seancePlayerLink: [EXPORT, { format: 'lien', objet: 'joueurs_seance' }],
   matchStarted: [PARTIE, { objet: 'match', etape: 'demarree' }],
   matchEnded: [PARTIE, { objet: 'match', etape: 'terminee' }],
+  // L'ACCUEIL DU PREMIER LANCEMENT (ADR 0047) : ce qu'on y choisit. Un exemple
+  // en vedette, par son identifiant fixe ; les autres, par la bibliothèque ;
+  // ou le tableau vide. C'est ce qui dira si l'exemple fait mieux que la
+  // question du mode, et lesquels des trois méritent leur place.
+  welcomeKickoff: [
+    CONSULTATION,
+    { objet: 'accueil', choix: 'exemple', exemple: 'kickoff' },
+  ],
+  welcomeWingSwitch: [
+    CONSULTATION,
+    { objet: 'accueil', choix: 'exemple', exemple: 'wing_switch' },
+  ],
+  welcomeTwoOnOne: [
+    CONSULTATION,
+    { objet: 'accueil', choix: 'exemple', exemple: 'two_on_one' },
+  ],
+  welcomeAllExamples: [
+    CONSULTATION,
+    { objet: 'accueil', choix: 'tous_les_exemples' },
+  ],
+  welcomeBlank: [CONSULTATION, { objet: 'accueil', choix: 'tableau_vide' }],
 } as const satisfies Record<
   string,
   readonly [Geste, Readonly<Record<string, string>>]

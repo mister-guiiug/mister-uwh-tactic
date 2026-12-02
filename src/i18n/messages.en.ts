@@ -311,8 +311,14 @@ export const en: Messages = {
   },
   plus: {
     title: 'More',
+    groups: {
+      pool: 'At the poolside',
+      club: 'My club',
+      app: 'The app',
+    },
     settingsHint: 'Appearance, language, your data, sync.',
-    accountHint: 'Sign-in, when a sync backend is configured.',
+    accountHintOn: 'Find your plays, sessions and notes on every device.',
+    accountHintOff: 'Accounts are not enabled on this installation.',
     aboutHint: 'What the app does, and its sister apps.',
     lexiqueHint: 'The words of the game, in five languages.',
     notesHint: 'Your training notes, session after session.',
@@ -453,6 +459,15 @@ export const en: Messages = {
     issueTitle: 'Simple mode: what gets in the way',
     mailIntro: 'What is hard on the board, and on which device:',
   },
+  welcome: {
+    title: 'Welcome',
+    intro:
+      'Prepare a phase of play, show it at the poolside, send it to your players.',
+    allExamples: 'All examples',
+    blank: 'Start on an empty board',
+    modeSimple: 'Simple mode. Full mode is in “⋯”.',
+    modeAdvanced: 'Full mode. Simple mode is in “⋯”.',
+  },
   simple: {
     title: 'Simple mode',
     hint: 'Tap a player to adjust; drag to move.',
@@ -466,9 +481,6 @@ export const en: Messages = {
     passPick: 'Tap the player who receives the pass.',
     cancel: 'Cancel',
     deselect: 'Deselect this player',
-    welcome:
-      'Simple mode: six against six, pawns, the essentials at your fingertips. Full mode keeps everything else.',
-    keep: 'Keep simple mode',
     toAdvanced: 'Full mode',
     toSimple: 'Simple mode',
     modeHint:

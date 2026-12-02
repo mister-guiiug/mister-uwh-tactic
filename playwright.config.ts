@@ -53,6 +53,10 @@ export default defineConfig({
      * téléphone part en mode simple : les tests mobile-chrome verraient un
      * autre écran que ceux qu'ils décrivent. `e2e/mode-simple.spec.ts` teste
      * le mode simple, en le choisissant lui-même.
+     *
+     * ET SANS MODE RETENU, L'ACCUEIL DU PREMIER LANCEMENT (ADR 0047) SE POSE
+     * AU-DESSUS DU TERRAIN : un mode retenu dit qu'un appareil a déjà eu le
+     * sien. `e2e/premier-lancement.spec.ts` part d'un appareil vide.
      */
     storageState: {
       cookies: [],

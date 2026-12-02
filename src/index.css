@@ -1262,7 +1262,8 @@ button.uwh-link {
   margin: 0;
 }
 
-/* Le premier lancement en mode simple : une carte, rien de bloquant. */
+/* Les cartes posées au-dessus du terrain (le guide, l'avis sur le mode
+   simple) : une surface, rien de bloquant. */
 .uwh-modecard {
   display: flex;
   flex-direction: column;
@@ -1272,6 +1273,70 @@ button.uwh-link {
   border-radius: var(--radius-container);
   background: var(--color-background-surface);
   font-size: var(--text-supporting-size);
+}
+
+/*
+ * L'ACCUEIL DU PREMIER LANCEMENT (ADR 0047) : une phrase, deux gestes, une
+ * ligne discrète sur le mode. Au téléphone, une colonne ; dès 48 rem, la
+ * phrase à gauche et les gestes à droite, sur une rangée : le tableau se
+ * règle sur la hauteur, et chaque rangée de la carte lui en prend.
+ */
+.uwh-welcome {
+  display: flex;
+  flex: none;
+  flex-direction: column;
+  gap: var(--spacing-2);
+  padding: var(--spacing-3);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-container);
+  background: var(--color-background-surface);
+}
+
+.uwh-welcome__intro {
+  margin: 0;
+  font-weight: var(--font-weight-semibold);
+}
+
+.uwh-welcome__actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--spacing-2);
+}
+
+.uwh-welcome__mode {
+  margin: 0;
+  color: var(--color-text-secondary);
+  font-size: var(--text-supporting-size);
+}
+
+/* « Tous les exemples », sous les trois en vedette : un trait les sépare. */
+.uwh-welcome__all {
+  margin-top: var(--spacing-1);
+  padding-top: var(--spacing-1);
+  border-top: 1px solid var(--color-border);
+}
+
+.uwh-welcome__all .uwh-menu__item {
+  color: var(--color-text-accent);
+  font-weight: var(--font-weight-semibold);
+  text-decoration: none;
+}
+
+@media (min-width: 48rem) {
+  .uwh-welcome {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    align-items: center;
+    column-gap: var(--spacing-4);
+    row-gap: var(--spacing-1);
+    padding: var(--spacing-3) var(--spacing-4);
+  }
+
+  .uwh-welcome__actions {
+    grid-row: 1 / span 2;
+    grid-column: 2;
+  }
 }
 
 /* Sans panneau, le pied de page de la famille suit le tableau. */
@@ -2223,6 +2288,22 @@ button.uwh-link {
 }
 
 /* ── « Plus » ───────────────────────────────────────────────────────────── */
+
+/* Trois groupes titrés, rangés par usage (ADR 0047). */
+.uwh-entries-groups {
+  display: flex;
+  flex-direction: column;
+  gap: var(--spacing-5);
+}
+
+.uwh-entries-group__title {
+  margin: 0 0 var(--spacing-2);
+  padding-inline: var(--spacing-1);
+  color: var(--color-text-secondary);
+  font-size: var(--text-label-size);
+  font-weight: var(--font-weight-semibold);
+  line-height: var(--text-label-leading);
+}
 
 .uwh-entries {
   display: flex;

@@ -4,6 +4,11 @@ import { E2E_ORIGIN } from './origin.ts';
 /**
  * LE MODE SIMPLE (ADR 0020), choisi par le test lui-même : la suite tourne
  * en mode complet par défaut (`playwright.config.ts`).
+ *
+ * UN MODE RETENU, C'EST AUSSI UN APPAREIL QUI A EU SON PREMIER LANCEMENT
+ * (ADR 0047) : pas d'accueil ici, le guide de la première phase est là
+ * d'emblée. Le premier lancement lui-même, sans mode retenu, est dans
+ * `premier-lancement.spec.ts`.
  */
 test.use({
   storageState: {

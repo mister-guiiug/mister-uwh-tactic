@@ -28,6 +28,7 @@ import {
   playerId,
   tacticSchema,
   visiblePlayers,
+  visibleReferees,
   type Point,
   type Tactic,
 } from './model.ts';
@@ -499,5 +500,55 @@ describe('les exemples ne portent aucune alerte', () => {
         });
       });
     }
+  });
+});
+
+/*
+ * EN MODE SIMPLE, UN EXEMPLE S'OUVRE EN SIX CONTRE SIX (ADR 0047), comme un
+ * schéma neuf (ADR 0020) : ni remplaçants, ni arbitres, et la même phase.
+ */
+describe('un exemple en six contre six', () => {
+  const story = { name: 'Phase', notes: ['a', 'b', 'c', 'd', 'e', 'f', 'g'] };
+
+  it.each(EXAMPLE_IDS)('%s : ni banc, ni arbitres, la même phase', id => {
+    const entier = buildExample(id, story, {
+      id: `e-${id}`,
+      now: '2026-12-02',
+    });
+    const lite = buildExample(id, story, {
+      id: `l-${id}`,
+      now: '2026-12-02',
+      lite: true,
+    });
+    expect(() => tacticSchema.parse(lite)).not.toThrow();
+    expect(lite.counts.substitutes).toEqual({ blanc: 0, noir: 0 });
+    expect(visibleReferees(lite)).toEqual([]);
+    // Les joueurs à l'eau sont les mêmes, aux mêmes endroits, à chaque étape
+    // de chaque ligne ; le palet et les flèches aussi.
+    const joueurs = visiblePlayers(lite).map(p => p.id);
+    expect(joueurs).toEqual(
+      visiblePlayers(entier)
+        .filter(p => p.number <= 6)
+        .map(p => p.id)
+    );
+    const phase = (doc: Tactic) =>
+      linesOfDoc(doc).map(line =>
+        line.steps.map(step => ({
+          poses: joueurs.map(j => step.poses[j]),
+          puck: step.puck,
+          carrier: step.carrier,
+          arrows: step.arrows,
+          note: step.note,
+        }))
+      );
+    expect(phase(lite)).toEqual(phase(entier));
+  });
+
+  it('l’exemple d’ouverture aussi', () => {
+    const lite = exampleTactic(texts, { id: 'exemple', lite: true });
+    expect(() => tacticSchema.parse(lite)).not.toThrow();
+    expect(lite.counts.substitutes).toEqual({ blanc: 0, noir: 0 });
+    expect(visibleReferees(lite)).toEqual([]);
+    expect(lite.steps).toHaveLength(3);
   });
 });

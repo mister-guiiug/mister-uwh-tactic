@@ -331,8 +331,15 @@ const fr = {
   },
   plus: {
     title: 'Plus',
+    groups: {
+      pool: 'Au bord du bassin',
+      club: 'Mon club',
+      app: 'Application',
+    },
     settingsHint: 'Apparence, langue, vos données, synchronisation.',
-    accountHint: 'Connexion, quand une synchronisation est configurée.',
+    accountHintOn:
+      'Retrouvez vos schémas, vos séances et vos notes sur chaque appareil.',
+    accountHintOff: 'Les comptes ne sont pas activés sur cette installation.',
     aboutHint: 'Ce que fait l’application, et ses sœurs de la famille.',
     lexiqueHint: 'Les mots du jeu, en cinq langues.',
     notesHint: 'Vos notes d’entraînement, au fil des séances.',
@@ -480,6 +487,16 @@ const fr = {
     issueTitle: 'Mode simple : ce qui bloque',
     mailIntro: 'Ce qui est difficile sur le tableau, et sur quel appareil :',
   },
+  /** L’accueil du premier lancement (ADR 0047). */
+  welcome: {
+    title: 'Bienvenue',
+    intro:
+      'Préparez une phase de jeu, montrez-la au bord du bassin, envoyez-la à vos joueurs.',
+    allExamples: 'Tous les exemples',
+    blank: 'Commencer sur un tableau vide',
+    modeSimple: 'Mode simple. Le mode complet est dans « ⋯ ».',
+    modeAdvanced: 'Mode complet. Le mode simple est dans « ⋯ ».',
+  },
   simple: {
     title: 'Mode simple',
     hint: 'Touchez un joueur pour le régler ; glissez-le pour le déplacer.',
@@ -493,9 +510,6 @@ const fr = {
     passPick: 'Touchez le joueur qui reçoit la passe.',
     cancel: 'Annuler',
     deselect: 'Ne plus choisir ce joueur',
-    welcome:
-      'Mode simple : six contre six, des pions, l’essentiel au doigt. Le mode complet garde tout le reste.',
-    keep: 'Garder le mode simple',
     toAdvanced: 'Mode complet',
     toSimple: 'Mode simple',
     modeHint:

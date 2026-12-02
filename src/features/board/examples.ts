@@ -23,11 +23,12 @@ export interface ExampleTexts {
  */
 export function exampleTactic(
   texts: ExampleTexts,
-  options: { id: string; now?: string }
+  options: ExampleOptions
 ): Tactic {
   const store = createBoardStore(
     createTactic({ id: options.id, name: texts.name, now: options.now })
   );
+  if (options.lite) clearBench(store);
   const s = () => store.getState();
   const at = (id: string) => {
     const pose = s().tactic.steps[s().step]!.poses[id]!;
@@ -210,6 +211,28 @@ export function storyOf(texts: Record<string, string>): ExampleStory {
 }
 
 type Store = ReturnType<typeof createBoardStore>;
+
+export interface ExampleOptions {
+  id: string;
+  now?: string;
+  /**
+   * SIX CONTRE SIX ET LE PALET : ni remplaçants, ni arbitres. C'est le
+   * départ d'un schéma neuf en mode simple (ADR 0020), et un exemple qu'on
+   * y ouvre en est un : au téléphone, l'engagement arrivait avec huit
+   * remplaçants et quatre arbitres, l'écran trop chargé que ce mode évite
+   * (ADR 0047). Ils existent toujours dans le schéma, masqués.
+   */
+  lite?: boolean;
+}
+
+/** Ni remplaçants, ni arbitres : un exercice, ou le départ du mode simple. */
+function clearBench(store: Store) {
+  const s = () => store.getState();
+  s().setSubstitutes('blanc', 0);
+  s().setSubstitutes('noir', 0);
+  s().setCount('referees', 0);
+  s().setDeckReferee(false);
+}
 
 /** Les petits gestes partagés par les exemples : placer, nager, passer. */
 function director(store: Store) {
@@ -710,10 +733,7 @@ function drillSquad(store: Store, whites: number, blacks: number) {
   const s = () => store.getState();
   s().setCount('blanc', whites);
   s().setCount('noir', blacks);
-  s().setSubstitutes('blanc', 0);
-  s().setSubstitutes('noir', 0);
-  s().setCount('referees', 0);
-  s().setDeckReferee(false);
+  clearBench(store);
 }
 
 /**
@@ -900,7 +920,7 @@ const BUILDERS: Record<Exclude<ExampleId, 'neutral'>, typeof kickoff> = {
 export function buildExample(
   id: ExampleId,
   story: ExampleStory,
-  options: { id: string; now?: string }
+  options: ExampleOptions
 ): Tactic {
   const tags = [...EXAMPLE_TAGS[id]];
   if (id === 'neutral') {
@@ -913,6 +933,7 @@ export function buildExample(
   const store = createBoardStore(
     createTactic({ id: options.id, name: story.name, now: options.now })
   );
+  if (options.lite) clearBench(store);
   BUILDERS[id](store, story);
   return { ...store.getState().doc, tags };
 }

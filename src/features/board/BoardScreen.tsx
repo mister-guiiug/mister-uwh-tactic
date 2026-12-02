@@ -184,16 +184,19 @@ const typing = (target: EventTarget | null) =>
  * rangent au bas du panneau, pour que l'accueil tienne dans l'écran sans
  * défiler (ADR 0017).
  *
- * `notice` est une carte que l'accueil pose au-dessus du terrain — « Quoi de
- * neuf » (ADR 0039). Une carte à la fois : elle attend que le choix du mode
- * et le guide de la première phase soient passés, et l'avis sur le mode
- * simple attend qu'elle soit fermée.
+ * `welcome` et `notice` sont deux cartes que l'accueil pose au-dessus du
+ * terrain : celle du premier lancement (ADR 0047), et « Quoi de neuf »
+ * (ADR 0039). UNE CARTE À LA FOIS, dans cet ordre : l'accueil du premier
+ * lancement, le guide de la première phase, « Quoi de neuf », puis l'avis sur
+ * le mode simple. Chacune attend que la précédente soit passée.
  */
 export function BoardScreen({
   aside,
+  welcome,
   notice,
 }: {
   aside?: ReactNode;
+  welcome?: ReactNode;
   notice?: ReactNode;
 }) {
   const { t, fmt } = useI18n();
@@ -211,16 +214,23 @@ export function BoardScreen({
    * LE MODE SIMPLE (ADR 0020) : des pions, des gestes, une frise courte, ni
    * outils ni onglets. Il cache, il n'efface rien.
    */
-  const { mode, chosen, choose } = useUiMode();
+  const { mode, choose } = useUiMode();
   const simple = mode === 'simple';
   /** « Passe à… » : le passeur, en attendant qu'on touche le receveur. */
   const [passFrom, setPassFrom] = useState<string | null>(null);
   const [guided, setGuided] = useLocalStorage<boolean>(GUIDE_KEY, false);
   const guide = useGuideProgress();
-  const guiding = simple && chosen && !guided;
   // Une carte à la fois au-dessus du terrain : au téléphone, deux cartes
   // empilées ne laissaient presque rien au bassin (21/11/2026).
-  const noticeShown = !!notice && !(simple && !chosen) && !guiding;
+  const welcoming = !!welcome;
+  /*
+   * LE GUIDE EST CELUI D'UNE PREMIÈRE PHASE (ADR 0047) : il passe après
+   * l'accueil, et attend sur une phase arrivée déjà écrite — un exemple, un
+   * schéma ouvert. Il n'en reste alors que le doigt, sur « Lire ».
+   */
+  const guideOwed = simple && !welcoming && !guided;
+  const guiding = guideOwed && !guide.waiting;
+  const noticeShown = !!notice && !welcoming && !guiding;
   const [view, setView] = useState<View>('2d');
   const [camera, setCamera] = useState<CameraPreset>('tribune');
   const [tool, setTool] = useState<Tool>('select');
@@ -716,7 +726,7 @@ export function BoardScreen({
           simple ? 'uwh-workspace uwh-workspace--simple' : 'uwh-workspace'
         }
         // LE DOIGT DU GUIDE : le bouton du geste en cours porte un anneau.
-        data-guide={guiding ? guide.target?.control : undefined}
+        data-guide={guideOwed ? guide.target?.control : undefined}
       >
         <h2 className="sr-only">{t('board.title')}</h2>
         <WorkspaceBar
@@ -727,42 +737,21 @@ export function BoardScreen({
             setMenu(true);
           }}
         />
-        {/* LE PREMIER LANCEMENT EN MODE SIMPLE le dit, sans rien bloquer : on
-          le garde, ou on passe en complet. Une fois choisi, plus rien. */}
-        {simple && !chosen ? (
-          <div
-            className="uwh-modecard"
-            role="region"
-            aria-label={t('simple.title')}
-          >
-            <p className="m-0">{t('simple.welcome')}</p>
-            <div className="uwh-row">
-              <Button
-                size="sm"
-                variant="primary"
-                onClick={() => choose('simple', 'accueil')}
-              >
-                {t('simple.keep')}
-              </Button>
-              <Button
-                size="sm"
-                variant="ghost"
-                onClick={() => choose('advanced', 'accueil')}
-              >
-                {t('simple.toAdvanced')}
-              </Button>
-            </div>
-          </div>
-        ) : null}
-        {/* Une fois le mode choisi, après quelques ouvertures : un avis. */}
+        {/* LE PREMIER LANCEMENT (ADR 0047) : ce que fait l'application, un
+          exemple ou un tableau vide. Sans rien bloquer, et sans demander de
+          mode : le téléphone part en simple, et la carte le dit. */}
+        {welcome}
         {/* Puis la première phase guidée ; l'avis ne vient qu'après elle. */}
         {guiding ? (
           <SimpleGuide progress={guide} onDone={() => setGuided(true)} />
         ) : null}
-        {/* « Quoi de neuf » (ADR 0039), le choix du mode et le guide passés ;
-          l'avis attend qu'elle soit fermée. */}
+        {/* « Quoi de neuf » (ADR 0039), l'accueil et le guide passés ; l'avis
+          sur le mode simple, après quelques ouvertures, attend qu'elle soit
+          fermée. */}
         {noticeShown ? notice : null}
-        {simple && chosen && guided && !noticeShown ? <SimpleFeedback /> : null}
+        {simple && guided && !welcoming && !noticeShown ? (
+          <SimpleFeedback />
+        ) : null}
         {/* Un schéma vient d'arriver : ses prénoms d'un geste, ou rien. */}
         {effectifOffered ? (
           <Suspense fallback={null}>

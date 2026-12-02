@@ -3,6 +3,7 @@ import {
   lazy,
   Suspense,
   useEffect,
+  useEffectEvent,
   useMemo,
   useRef,
   useState,
@@ -48,15 +49,7 @@ import { shareOrCopy } from '@mister-guiiug/dev-pwa-config/share';
 import { useI18n } from '../../i18n/index.ts';
 import { usePrinting } from '../../app/usePrinting.ts';
 import { Board2D } from '../board/Board2D.tsx';
-import {
-  buildExample,
-  EXAMPLE_GROUPS,
-  lineAt,
-  resolveExample,
-  storyOf,
-  type ExampleId,
-  type ExampleStory,
-} from '../board/examples.ts';
+import { EXAMPLE_GROUPS } from '../board/examples.ts';
 import { useBoardLabels } from '../board/labels.ts';
 import type { Tactic } from '../board/model.ts';
 import { useReplaceDraft } from '../board/replaceDraft.tsx';
@@ -68,10 +61,13 @@ import { Popover } from '../../ui/Popover.tsx';
 import { arrivalFrom } from '../carnet/link.ts';
 import { offerEffectif } from '../effectif/offer.ts';
 import { arrange, copyNameFor, tagsIn, type Sort } from './arrange.ts';
+import { ExampleItem } from './ExampleItem.tsx';
 import { parseTacticFiles, toLibraryFile, toTacticFile } from './file.ts';
+import { schemasRequest } from './request.ts';
 import type { Picked } from './selection.ts';
 import { useSchemas } from './store.ts';
 import { TagFilter } from './TagFilter.tsx';
+import { useOpenExample } from './useOpenExample.ts';
 import { noteUsage } from '../../app/usage.ts';
 
 const appBase = () => `${window.location.origin}${import.meta.env.BASE_URL}`;
@@ -201,44 +197,24 @@ export function SchemasScreen() {
       void navigate('/');
     });
 
-  /**
-   * Le nom, les consignes, les noms des lignes et les étiquettes d'un
-   * exemple, dans la langue de l'écran.
-   */
-  const exampleStory = (id: ExampleId): ExampleStory => {
-    const story = storyOf(m.schemas.examples[id] as Record<string, string>);
-    return id === 'neutral'
-      ? {
-          ...story,
-          notes: [
-            t('schemas.exampleNote1'),
-            t('schemas.exampleNote2'),
-            t('schemas.exampleNote3'),
-          ],
-        }
-      : story;
-  };
+  // Le même geste qu'à l'accueil du premier lancement (ADR 0047).
+  const openExample = useOpenExample();
 
-  /**
-   * Un exemple s'ouvre sur sa ligne principale ; un identifiant d'avant
-   * (`resolveExample`) sur la ligne qu'il ouvrait — le coup franc « par
-   * l'arrière » sur la variante de l'arrière.
+  /*
+   * « TOUS LES EXEMPLES », DEMANDÉ EN ARRIVANT (ADR 0047) : l'accueil du
+   * premier lancement en montre trois, et mène ici pour les autres. Le même
+   * chemin que les demandes faites au tableau (`board/request.ts`) : la
+   * demande quitte l'historique, puis le choix s'ouvre.
    */
-  const openExample = (requested: string) => {
-    const ref = resolveExample(requested);
-    if (!ref) return;
-    replaceDraft(() => {
-      const example = buildExample(ref.id, exampleStory(ref.id), {
-        id: createUuid(),
-      });
-      boardStore.getState().load(example);
-      const line = lineAt(example, ref.line);
-      if (line !== null) boardStore.getState().setLine(line);
-      offerEffectif(example.id);
-      toast.show(t('schemas.exampleOpened'), { tone: 'success' });
-      void navigate('/');
-    });
-  };
+  const [examplesRequest, setExamplesRequest] = useState(0);
+  const examplesRequested = schemasRequest(location.state).examples === true;
+  const onExamplesRequest = useEffectEvent(() => {
+    void navigate(location.pathname, { replace: true, state: null });
+    setExamplesRequest(n => n + 1);
+  });
+  useEffect(() => {
+    if (examplesRequested) queueMicrotask(onExamplesRequest);
+  }, [examplesRequested]);
 
   /*
    * LES EXEMPLES, PAR LEUR NOM ET CE QU'ILS MONTRENT, EN DEUX GROUPES : les
@@ -252,6 +228,7 @@ export function SchemasScreen() {
       label={t('schemas.examplePick')}
       align="start"
       className="uwh-examples"
+      openRequest={examplesRequest}
       trigger={props => (
         <Button variant={variant} {...props}>
           <Sparkles size={18} aria-hidden="true" />
@@ -270,29 +247,14 @@ export function SchemasScreen() {
               aria-labelledby={`uwh-examples-${group.id}`}
             >
               {group.ids.map(id => (
-                <li key={id}>
-                  <button
-                    type="button"
-                    // Le nom au-dessus de l'aide : la colonne de
-                    // `uwh-menu__text`, portée par le bouton lui-même.
-                    className="uwh-menu__item uwh-menu__item--stacked"
-                    // LE NOM ACCESSIBLE EST CE QUI SE LIT : le nom, puis
-                    // l'aide. Un `aria-label` réduit au nom contredisait le
-                    // texte visible (WCAG 2.5.3, axe
-                    // `label-content-name-mismatch`) — comme le menu « ⋯ ».
-                    onClick={() => {
-                      close();
-                      openExample(id);
-                    }}
-                  >
-                    <span className="uwh-menu__name">
-                      {m.schemas.examples[id].name}
-                    </span>
-                    <span className="uwh-menu__hint">
-                      {m.schemas.examples[id].hint}
-                    </span>
-                  </button>
-                </li>
+                <ExampleItem
+                  key={id}
+                  id={id}
+                  onPick={picked => {
+                    close();
+                    openExample(picked);
+                  }}
+                />
               ))}
             </ul>
           </Fragment>

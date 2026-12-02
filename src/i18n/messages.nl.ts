@@ -318,8 +318,15 @@ export const nl: Messages = {
   },
   plus: {
     title: 'Meer',
+    groups: {
+      pool: 'Aan de badrand',
+      club: 'Mijn club',
+      app: 'Applicatie',
+    },
     settingsHint: 'Uiterlijk, taal, je gegevens, synchronisatie.',
-    accountHint: 'Inloggen, als er een synchronisatie is ingesteld.',
+    accountHintOn:
+      'Vind je tactieken, trainingen en notities terug op elk apparaat.',
+    accountHintOff: 'Accounts zijn niet ingeschakeld in deze installatie.',
     aboutHint: 'Wat de app doet, en haar zusters uit de familie.',
     lexiqueHint: 'De woorden van het spel, in vijf talen.',
     notesHint: 'Je trainingsnotities, training na training.',
@@ -463,6 +470,15 @@ export const nl: Messages = {
     issueTitle: 'Eenvoudige modus: wat er hapert',
     mailIntro: 'Wat er moeilijk is aan het bord, en op welk apparaat:',
   },
+  welcome: {
+    title: 'Welkom',
+    intro:
+      'Bereid een spelfase voor, laat ze zien aan de badrand, stuur ze naar je spelers.',
+    allExamples: 'Alle voorbeelden',
+    blank: 'Beginnen met een leeg bord',
+    modeSimple: 'Eenvoudige modus. De volledige modus staat onder ‘⋯’.',
+    modeAdvanced: 'Volledige modus. De eenvoudige modus staat onder ‘⋯’.',
+  },
   simple: {
     title: 'Eenvoudige modus',
     hint: 'Tik op een speler om hem in te stellen; sleep hem om hem te verplaatsen.',
@@ -476,9 +492,6 @@ export const nl: Messages = {
     passPick: 'Tik op de speler die de pass ontvangt.',
     cancel: 'Annuleren',
     deselect: 'Deze speler niet meer kiezen',
-    welcome:
-      'Eenvoudige modus: zes tegen zes, pionnen, het belangrijkste onder je vinger. De volledige modus houdt al de rest.',
-    keep: 'Eenvoudige modus houden',
     toAdvanced: 'Volledige modus',
     toSimple: 'Eenvoudige modus',
     modeHint:

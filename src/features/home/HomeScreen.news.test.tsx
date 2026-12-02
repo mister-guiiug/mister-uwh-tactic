@@ -1,5 +1,12 @@
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
-import { act, cleanup, render, screen, within } from '@testing-library/react';
+import {
+  act,
+  cleanup,
+  configure,
+  render,
+  screen,
+  within,
+} from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { MemoryRouter, Route, Routes, useLocation } from 'react-router-dom';
 import { AuthProvider } from '@mister-guiiug/dev-pwa-config/react/auth-provider';
@@ -11,6 +18,16 @@ import { boardStore } from '../board/store.ts';
 import { LOT } from '../nouveautes/model.ts';
 import { useNews } from '../nouveautes/store.ts';
 import { HomeScreen } from './HomeScreen.tsx';
+import { useWelcome } from './welcome.ts';
+
+/*
+ * LA CARTE ET LE MENU ARRIVENT AVEC LEUR MORCEAU (`lazy()`), que le premier
+ * test qui les attend fait charger. La seconde par défaut de `findBy…` n'y
+ * suffit pas quand le poste est chargé — plusieurs suites côte à côte,
+ * relevé le 02/12/2026 : ce fichier seul échouait alors, par délai, une fois
+ * sur deux.
+ */
+configure({ asyncUtilTimeout: 5_000 });
 
 /** L'écran où mène un lien, relevé à côté de l'accueil. */
 function Where() {
@@ -39,9 +56,11 @@ const carte = () => screen.findByRole('region', { name: 'Quoi de neuf' });
 beforeEach(() => {
   localStorage.clear();
   localStorage.setItem('dwc_locale', 'fr');
-  // Le mode complet, choisi : ni carte d'accueil, ni guide devant elle.
+  // Le mode complet, et un appareil qui a déjà servi : ni accueil du premier
+  // lancement (ADR 0047), ni guide devant elle.
   localStorage.setItem('mister-uwh-tactic:mode', JSON.stringify('advanced'));
   act(() => boardStore.getState().load(createTactic({ id: 'x', name: '' })));
+  useWelcome.setState({ shown: false });
   useNews.setState({ shown: true });
 });
 
