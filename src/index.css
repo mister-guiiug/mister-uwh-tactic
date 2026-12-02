@@ -1256,8 +1256,9 @@ button.uwh-link {
     gap: 0.125rem;
     min-width: 0;
     height: var(--size-element-lg);
-    padding: 0.125rem;
-    font-size: 0.6875rem;
+    padding: 0.125rem 0;
+    /* Le plus petit cran de l'échelle (ADR 0017) : pas de taille en dur. */
+    font-size: var(--text-supporting-size);
     line-height: 1.15;
   }
 
