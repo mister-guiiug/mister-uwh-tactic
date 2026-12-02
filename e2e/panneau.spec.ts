@@ -130,6 +130,18 @@ test.describe('@critical le panneau du schéma', () => {
     await expect(officiels.getByLabel('Arbitres dans l’eau')).toBeVisible();
 
     // L'appareil s'en souvient : au rechargement, les mêmes sont ouverts.
+    // L'écriture suit l'événement `toggle`, qui arrive un instant après le
+    // clic : recharger aussitôt la devançait (vu à l'intégration, 02/12/2026).
+    await expect
+      .poll(() =>
+        page.evaluate(() => {
+          const replis = JSON.parse(
+            localStorage.getItem('mister-uwh-tactic:replis') ?? '{}'
+          ) as Record<string, unknown>;
+          return Object.values(replis).filter(v => v === true).length;
+        })
+      )
+      .toBe(2);
     await page.reload();
     await ouvrirOnglet(page, 'Terrain');
     await expect(repli(page, 'Bassin')).toHaveAttribute('open', '');

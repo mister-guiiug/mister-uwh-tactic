@@ -57,11 +57,9 @@ test.describe('@critical le premier lancement', () => {
     // Et le choix est bien là où la ligne le dit.
     await page.getByRole('button', { name: 'Plus d’actions' }).click();
     await expect(
-      page
-        .getByRole('dialog', { name: 'Actions du schéma' })
-        .getByRole('button', {
-          name: isMobile ? /^Mode complet/ : /^Mode simple/,
-        })
+      page.getByRole('dialog', { name: 'Plus d’actions' }).getByRole('button', {
+        name: isMobile ? /^Mode complet/ : /^Mode simple/,
+      })
     ).toBeVisible();
   });
 
