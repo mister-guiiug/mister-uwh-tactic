@@ -1134,6 +1134,14 @@ button.uwh-link {
   white-space: nowrap;
 }
 
+/* Ce qu'on attend de l'utilisateur (« Touchez le joueur qui reçoit la
+   passe ») : toute la place qui reste, entière. */
+.uwh-simplebar__prompt {
+  flex: 1 1 12rem;
+  min-width: 0;
+  font-weight: var(--font-weight-semibold);
+}
+
 .uwh-simplebar__hint {
   flex: 1 1 12rem;
   color: var(--color-text-secondary);
@@ -1149,22 +1157,34 @@ button.uwh-link {
   line-height: var(--text-supporting-leading);
 }
 
+/* Le mot court ne sert qu'au téléphone tenu droit (voir plus bas). */
+.uwh-simplebar__short {
+  display: none;
+}
+
 /*
  * TÉLÉPHONE TENU DROIT, MODE SIMPLE : LA BARRE NE CHANGE PLUS DE HAUTEUR
  * (21/11/2026). Toucher un joueur la faisait passer de 66 à 138 px : le
  * terrain rétrécissait sous le doigt, les jetons glissaient, et au Pixel 7
  * comme au Galaxy S9+ il se COUCHAIT, tourné d'un quart de tour au premier
- * toucher. Une hauteur fixe, une rangée ; les gestes qui ne tiennent pas
- * défilent en largeur, le bouton coupé au bord dit qu'il y en a d'autres.
+ * toucher. Une hauteur fixe, une rangée.
+ *
+ * TOUT TIENT DANS L'ÉCRAN, SANS DÉFILER (02/12/2026). Les gestes qui ne
+ * tenaient pas défilaient en largeur, « le bouton coupé au bord dit qu'il y
+ * en a d'autres ». Avec « Sa nage » puis la raison de « Passe à… », la barre
+ * faisait 688 px dans 341 : deux gestes et la croix étaient un écran plus
+ * loin, et le bouton coupé au bord était justement le grisé. Quatre gestes
+ * de même largeur, l'icône sur un mot court, et la croix : rien n'est caché.
+ * Le nom du joueur cède sa place — l'anneau le désigne sur le terrain —, et
+ * la raison d'un geste bloqué se lit au toucher (`SimpleBar.tsx`).
  */
 @media (orientation: portrait) and (max-width: 47.99rem) {
   .uwh-workspace--simple .uwh-simplebar {
     flex-wrap: nowrap;
+    gap: var(--spacing-1);
     height: calc(var(--size-element-lg) + 2 * var(--spacing-2) + 2px);
-    overflow-x: auto;
-    overflow-y: hidden;
-    overscroll-behavior-x: contain;
-    scrollbar-width: none;
+    padding-inline: var(--spacing-2);
+    overflow: hidden;
   }
 
   .uwh-workspace--simple .uwh-simplebar > * {
@@ -1172,10 +1192,47 @@ button.uwh-link {
   }
 
   .uwh-workspace--simple .uwh-simplebar__title {
-    max-width: 6rem;
+    display: none;
+  }
+
+  .uwh-workspace--simple .uwh-simplebar > .uwh-simplebar__act {
+    flex: 1 1 0;
+    flex-direction: column;
+    gap: 0.125rem;
+    min-width: 0;
+    height: var(--size-element-lg);
+    padding: 0.125rem;
+    font-size: 0.6875rem;
+    line-height: 1.15;
+  }
+
+  .uwh-workspace--simple .uwh-simplebar__act > span {
+    max-width: 100%;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  .uwh-workspace--simple .uwh-simplebar__long {
+    display: none;
+  }
+
+  .uwh-workspace--simple .uwh-simplebar__short {
+    display: inline;
+  }
+
+  /* La raison reste pour les lecteurs d'écran (`aria-describedby`). */
+  .uwh-workspace--simple .uwh-simplebar__why {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
   }
 
   /* La consigne tient en deux lignes ; « Tous les réglages » reste à côté. */
+  .uwh-workspace--simple .uwh-simplebar > .uwh-simplebar__prompt,
   .uwh-workspace--simple .uwh-simplebar > .uwh-simplebar__hint {
     display: -webkit-box;
     flex: 1 1 auto;

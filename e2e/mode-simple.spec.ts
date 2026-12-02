@@ -48,6 +48,15 @@ test.describe('@critical le mode simple', () => {
   }) => {
     await page.goto('/');
     await tokens(page, /^Blanc 1,/).click();
+    // TOUS LES GESTES TIENNENT DANS L'ÉCRAN : la barre faisait 688 px dans
+    // 341 au téléphone, « Sa nage » et la croix un écran plus loin.
+    const barre = page.getByRole('group', { name: /^Blanc 1/ });
+    expect(
+      await barre.evaluate(el => el.scrollWidth <= el.clientWidth + 1)
+    ).toBe(true);
+    await expect(
+      barre.getByRole('button', { name: 'Sa nage', exact: true })
+    ).toBeInViewport({ ratio: 1 });
     await page.getByRole('button', { name: 'Plonger', exact: true }).click();
     await page.getByRole('button', { name: 'Donner le palet' }).click();
     await expect(
@@ -55,9 +64,13 @@ test.describe('@critical le mode simple', () => {
     ).toBeVisible();
 
     await page.getByRole('button', { name: 'Passe à…' }).click();
-    await expect(
-      page.getByText('Touchez le joueur qui reçoit la passe.')
-    ).toBeVisible();
+    const consigne = page.getByText('Touchez le joueur qui reçoit la passe.');
+    await expect(consigne).toBeVisible();
+    // ENTIÈRE, au téléphone aussi : elle était coupée à 96 px, « Touchez le
+    // joueur qui reç… », sous la classe du nom du joueur (02/12/2026).
+    expect(
+      await consigne.evaluate(el => el.scrollHeight <= el.clientHeight + 1)
+    ).toBe(true);
     await tokens(page, /^Blanc 3,/).click();
     // Le palet change de mains (ADR 0041) : Blanc 3 le porte à l'étape 2.
     await expect(
