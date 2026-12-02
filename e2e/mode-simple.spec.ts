@@ -1,5 +1,6 @@
 import { expect, test, type Page } from '@playwright/test';
 import { E2E_ORIGIN } from './origin.ts';
+import { ouvrirOnglet, panneau } from './panneau.ts';
 
 /**
  * LE MODE SIMPLE (ADR 0020), choisi par le test lui-même : la suite tourne
@@ -38,6 +39,7 @@ test.describe('@critical le mode simple', () => {
     await expect(tokens(page, /^Arbitre/)).toHaveCount(0);
     await expect(page.getByRole('tab', { name: 'Passe' })).toHaveCount(0);
     await expect(page.getByRole('tab', { name: /^Étape/ })).toHaveCount(0);
+    await expect(panneau(page)).toHaveCount(0);
     await expect(
       page.getByRole('button', { name: /^Vitesse de lecture/ })
     ).toHaveCount(0);
@@ -126,10 +128,14 @@ test.describe('@critical le mode simple', () => {
     page,
   }) => {
     await page.goto('/');
+    // Le panneau du mode complet : au téléphone, sa poignée ; ses onglets
+    // ne paraissent qu'une fois la feuille ouverte (ADR 0046).
     await page.getByRole('button', { name: 'Tous les réglages' }).click();
-    await expect(page.getByRole('tab', { name: /^Étape/ })).toBeVisible();
+    await expect(panneau(page)).toBeVisible();
     await page.reload();
-    await expect(page.getByRole('tab', { name: /^Étape/ })).toBeVisible();
+    await expect(panneau(page)).toBeVisible();
+    await ouvrirOnglet(page, 'Étape');
+    await expect(page.getByRole('tabpanel')).toBeVisible();
   });
 
   test('un toucher entre deux jetons demande lequel', async ({ page }) => {

@@ -1,4 +1,5 @@
 import { expect, test } from '@playwright/test';
+import { ouvrirOnglet } from './panneau.ts';
 
 /**
  * Le SMOKE : ce qui doit marcher pour qu'une livraison ait un sens.
@@ -308,6 +309,9 @@ test.describe('@critical le cadre', () => {
 
     for (const route of ['/', '/a-propos']) {
       await page.goto(route);
+      // Sur l'accueil, le pied de page est au bas du panneau : au téléphone,
+      // sa poignée l'ouvre d'abord (ADR 0046).
+      if (route === '/') await ouvrirOnglet(page, 'Étape');
       await expect(pied, `pied de page attendu sur ${route}`).toBeVisible();
       for (const nom of liens) {
         await expect(

@@ -11,7 +11,6 @@ export default async function prepare(page, { url }) {
   await page.evaluate(() => {
     localStorage.setItem('dwc_locale', 'fr');
     localStorage.setItem('dwc_theme', 'light');
-    localStorage.setItem('mister-uwh-tactic:premiers-pas', 'true');
   });
   await page.goto(new URL('schemas', url).href, { waitUntil: 'networkidle' });
   await page.getByRole('button', { name: 'Exemples', exact: true }).click();

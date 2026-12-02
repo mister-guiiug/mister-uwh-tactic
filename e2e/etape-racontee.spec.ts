@@ -1,4 +1,5 @@
 import { expect, test } from '@playwright/test';
+import { ouvrirOnglet } from './panneau.ts';
 
 /**
  * L'ÉTAPE RACONTÉE (ADR 0030) : une consigne vide se remplit d'un geste, à
@@ -29,7 +30,7 @@ test.describe('@critical l’étape racontée', () => {
     );
     await page.mouse.up();
 
-    await page.getByRole('tab', { name: 'Étape' }).click();
+    await ouvrirOnglet(page, 'Étape');
     await page
       .getByRole('button', { name: 'Écrire à partir du tableau' })
       .click();

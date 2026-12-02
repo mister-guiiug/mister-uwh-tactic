@@ -4,6 +4,7 @@
 import { test, expect, type Page } from '@playwright/test';
 import AxeBuilder from '@axe-core/playwright';
 import { expectNoA11yViolations } from '@mister-guiiug/dev-pwa-config/playwright-a11y';
+import { ouvrirOnglet } from './panneau.ts';
 
 /*
  * CHAQUE ÉCRAN, ET PAS SEULEMENT L'ACCUEIL. Jusqu'au 06/11/2026, axe ne voyait
@@ -174,16 +175,30 @@ for (const theme of THEMES) {
      * CHAQUE ONGLET DU PANNEAU, LA FRISE D'APNÉE, « CALQUES » ET LE MENU.
      * L'accueil ne montre qu'un onglet à la fois (ADR 0016) : un audit de la
      * page ouverte n'en voyait qu'un. Un jeton est sélectionné d'abord, pour
-     * que l'inspecteur montre ses champs. Au téléphone, toucher un onglet
-     * ouvre la feuille à mi-hauteur (ADR 0017).
+     * que l'inspecteur montre ses champs. Au téléphone, la poignée ouvre la
+     * feuille à mi-hauteur, et les onglets paraissent (ADR 0046).
+     *
+     * UN REPLI FERMÉ CACHE SES CONTRÔLES À L'AUDIT : « Équipes » et
+     * « Terrain » sont audités tels qu'ils s'ouvrent, puis toutes leurs
+     * sections dépliées.
      */
     test('panneau du tableau : chaque onglet, et le menu', async ({ page }) => {
       await page.goto('/');
       await page.getByRole('button', { name: /^Blanc 1,/ }).focus();
-      for (const onglet of ['Jeton', 'Étape', 'Équipes', 'Règles', 'Bassin']) {
-        await page.getByRole('tab', { name: onglet, exact: true }).click();
-        await expect(page.getByRole('tabpanel')).toBeVisible();
+      for (const onglet of ['Jeton', 'Étape', 'Équipes', 'Terrain']) {
+        await ouvrirOnglet(page, onglet);
+        const contenu = page.getByRole('tabpanel');
+        await expect(contenu).toBeVisible();
         await expectNoA11yViolations(page, AxeBuilder, expect);
+        const replis = contenu.locator(
+          'details.uwh-section:not([open]) > summary'
+        );
+        const fermes = await replis.count();
+        for (let i = 0; i < fermes; i++) await replis.first().click();
+        if (fermes > 0) {
+          await expect(replis).toHaveCount(0);
+          await expectNoA11yViolations(page, AxeBuilder, expect);
+        }
       }
       await page.getByRole('button', { name: /^Apnée/ }).click();
       await expect(page.getByRole('dialog', { name: 'Apnée' })).toBeVisible();

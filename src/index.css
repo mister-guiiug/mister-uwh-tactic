@@ -365,8 +365,9 @@ h1 {
 
   --uwh-bar-h: 2.75rem;
   --uwh-panel-w: 22.5rem;
-  /* La feuille fermée : sa poignée et ses onglets. */
-  --uwh-sheet-peek: 4.375rem;
+  /* La feuille fermée : sa poignée, une ligne (ADR 0046), et son filet. */
+  --uwh-sheet-handle: 3rem;
+  --uwh-sheet-peek: calc(var(--uwh-sheet-handle) + 1px);
   --uwh-rail-w: 5.5rem;
   /* Ce que l'en-tête et la barre basse prennent à la fenêtre. Ce sont des
      REPLIS : `src/app/useChromeMetrics.ts` les mesure et les réécrit sur la
@@ -472,27 +473,6 @@ h1 {
   font-size: var(--text-body-size);
 }
 
-/* Les premiers pas, une fois : un encart doux, pas une alerte. */
-.uwh-tips {
-  display: flex;
-  flex-direction: column;
-  align-items: flex-start;
-  gap: var(--spacing-2);
-  padding: var(--spacing-3) var(--spacing-4);
-  border: 1px solid var(--dwc-border);
-  border-radius: var(--radius-container);
-  background: var(--dwc-surface-2);
-}
-
-.uwh-tips__list {
-  display: flex;
-  flex-direction: column;
-  gap: var(--spacing-1);
-  margin: 0;
-  padding-inline-start: 1.25rem;
-  font-size: var(--text-body-size);
-}
-
 .uwh-rule {
   padding: 0.625rem var(--spacing-3);
   border-inline-start: 3px solid var(--dwc-primary);
@@ -529,6 +509,71 @@ h1 {
 
 .uwh-details[open] > summary::after {
   transform: rotate(-135deg) translateY(-0.125rem);
+}
+
+/*
+ * LES SECTIONS QU'ON DÉPLIE, dans le panneau (ADR 0046) : une ligne par
+ * section, de la hauteur d'une cible, séparée de la suivante par un filet.
+ * Elles se suivent sans espace : trois lignes repliées se lisent comme une
+ * liste, pas comme trois blocs.
+ */
+.uwh-sections {
+  display: flex;
+  flex-direction: column;
+  border-top: 1px solid var(--dwc-border);
+}
+
+.uwh-section + .uwh-section {
+  border-top: 1px solid var(--dwc-border);
+}
+
+.uwh-section > summary:focus-visible {
+  outline: var(--focus-ring);
+  outline-offset: -2px;
+}
+
+.uwh-section[open] > summary .uwh-subtitle {
+  color: var(--dwc-text);
+}
+
+.uwh-section__body {
+  padding-bottom: var(--spacing-4);
+}
+
+/* La composition et son geste, sur une rangée : le titre de la section
+   nomme déjà la liste, dont le libellé ne se montre pas. */
+.uwh-formation {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: end;
+  gap: var(--spacing-2);
+}
+
+.uwh-formation [data-dwc='field-label'] {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+/* Une équipe, ses deux gestes : les colonnes s'alignent d'une ligne à
+   l'autre. Le rembourrage se resserre et l'icône garde sa taille :
+   « Sumergirse » et « Auftauchen » l'écrasaient à quelques pixels. */
+.uwh-teamdepth {
+  display: grid;
+  grid-template-columns: 4rem repeat(2, minmax(0, 1fr));
+  align-items: center;
+  gap: var(--spacing-2);
+}
+
+.uwh-teamdepth [data-dwc='button'] {
+  padding-inline: var(--spacing-2);
+}
+
+.uwh-teamdepth svg {
+  flex: none;
 }
 
 .uwh-dev {
@@ -751,6 +796,16 @@ button.uwh-link {
 
   .uwh-shell--board {
     --uwh-panel-w: 17rem;
+  }
+
+  /* Dans ce panneau resserré, le nom de l'équipe passe au-dessus de ses
+     deux gestes. */
+  .uwh-teamdepth {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .uwh-teamdepth > .uwh-field__label {
+    grid-column: 1 / -1;
   }
 
   /* Couché, la barre simple tient sur une rangée : le nom à côté des gestes. */
@@ -1812,9 +1867,12 @@ button.uwh-link {
   background: var(--dwc-surface);
 }
 
-/* La poignée de la feuille : seulement au téléphone. */
-.uwh-panel__handle {
-  display: none;
+/* Ce que la poignée ouvre, au téléphone : les onglets et leur contenu. */
+.uwh-panel__content {
+  display: flex;
+  flex: 1 1 auto;
+  flex-direction: column;
+  min-height: 0;
 }
 
 .uwh-panel__body {
@@ -1825,9 +1883,10 @@ button.uwh-link {
 
 /*
  * AU TÉLÉPHONE, UNE FEUILLE À CRANS (ADR 0017, `BottomSheet` d'Astryx) :
- * fermée, ses onglets restent visibles au-dessus de la barre basse ; à
- * mi-hauteur, le terrain se voit encore ; pleine, elle laisse la barre du
- * schéma. Le terrain ne défile plus hors de vue pendant qu'on règle.
+ * fermée, il n'en reste que la poignée, une ligne au-dessus de la barre
+ * basse (ADR 0046) ; à mi-hauteur, le terrain se voit encore ; pleine, elle
+ * laisse la barre du schéma. Le terrain ne défile plus hors de vue pendant
+ * qu'on règle.
  */
 @media (max-width: 47.99rem) {
   .uwh-workspace {
@@ -1843,9 +1902,9 @@ button.uwh-link {
     /* Ce qui dépasse le cran ne se voit pas : sans cela, le rembourrage du
        corps laissait passer sa première ligne sur la barre basse.
        `clip` ET NON `hidden` : une boîte `hidden` reste DÉFILABLE par le
-       focus — un onglet qui le prend la faisait glisser de l'intérieur,
-       icônes coupées et une bande du panneau sous les onglets (relevé en
-       ligne au téléphone, 20/11/2026). `clip` interdit tout défilement. */
+       focus — un onglet qui le prenait la faisait glisser de l'intérieur
+       (relevé en ligne au téléphone, 20/11/2026). `clip` interdit tout
+       défilement. */
     overflow: hidden;
     overflow: clip;
     border-width: 1px 0 0;
@@ -1870,7 +1929,7 @@ button.uwh-link {
   /*
    * CE QUI SUIT L'ESPACE DE TRAVAIL (le bandeau de consentement, quand il
    * se montre) ne passe pas sous la feuille : la page défile alors jusqu'à
-   * lui, et il s'arrête au-dessus de ses onglets.
+   * lui, et il s'arrête au-dessus de sa poignée.
    */
   [data-dwc='page-container']:has(> .uwh-workspace + *),
   [data-dwc='page-container'][data-reserve]:has(> .uwh-workspace + *) {
@@ -1894,11 +1953,11 @@ button.uwh-link {
    * passait dessous, on n'en voyait que le titre, jamais les boutons
    * (relevé en ligne le 18/11/2026).
    *
-   * Il se pose désormais au-dessus des onglets, ou de la feuille à
+   * Il se pose désormais au-dessus de la poignée, ou de la feuille à
    * mi-hauteur. Pleine, elle prend presque tout l'écran : il la recouvre
    * alors plutôt que de se cacher, d'où son calque. Les notifications
-   * prennent la même place : elles passaient déjà devant, mais SUR les
-   * onglets.
+   * prennent la même place : elles passaient déjà devant, mais SUR la
+   * feuille fermée.
    */
   :root:has(.uwh-panel[data-sheet]) {
     --uwh-above-sheet: calc(var(--uwh-chrome-bottom) + var(--uwh-sheet-peek));
@@ -1918,25 +1977,41 @@ button.uwh-link {
     bottom: var(--uwh-above-sheet);
   }
 
+  /*
+   * LA POIGNÉE (ADR 0046) : une ligne, l'étape et le début de sa consigne,
+   * sous le trait qui dit qu'une feuille se tire. Toute la largeur est la
+   * cible, haute de 48 px. `touch-action: none` : elle se glisse, et le
+   * navigateur ne doit pas prendre le geste pour un défilement.
+   */
   .uwh-panel__handle {
-    display: grid;
+    position: relative;
+    display: flex;
     flex: none;
-    place-items: center;
+    align-items: center;
+    gap: var(--spacing-2);
     width: 100%;
-    height: 1.25rem;
-    padding: 0;
+    height: var(--uwh-sheet-handle);
+    padding: var(--spacing-2) var(--spacing-4) 0;
     border: 0;
     background: none;
-    cursor: grab;
+    color: var(--dwc-text);
+    font: inherit;
+    font-size: var(--text-body-size);
+    text-align: start;
+    cursor: pointer;
     touch-action: none;
   }
 
   .uwh-panel__handle::before {
     content: '';
+    position: absolute;
+    top: 0.375rem;
+    left: 50%;
     width: 2.25rem;
     height: 0.25rem;
     border-radius: var(--radius-full);
     background: var(--color-border-emphasized);
+    transform: translateX(-50%);
   }
 
   .uwh-panel__handle:focus-visible {
@@ -1944,8 +2019,47 @@ button.uwh-link {
     outline-offset: -2px;
   }
 
-  .uwh-panel:not([data-sheet='peek']) .uwh-panel__handle {
-    height: var(--size-element-lg);
+  .uwh-panel__summary {
+    flex: 1 1 auto;
+    min-width: 0;
+    overflow: hidden;
+    color: var(--dwc-text-soft);
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  .uwh-panel__summary strong {
+    color: var(--dwc-text);
+    font-weight: var(--font-weight-semibold);
+  }
+
+  .uwh-panel__invite {
+    color: var(--dwc-primary);
+  }
+
+  /* Le chevron dit dans quel sens la feuille ira. */
+  .uwh-panel__chevron {
+    flex: none;
+    color: var(--dwc-text-soft);
+    transition: transform var(--duration-fast) var(--ease-standard);
+  }
+
+  .uwh-panel:not([data-sheet='peek']) .uwh-panel__chevron {
+    transform: rotate(180deg);
+  }
+
+  /*
+   * FERMÉE, LA FEUILLE NE MONTRE QUE SA POIGNÉE. Les onglets et leur contenu
+   * sont `inert` et coupés par la feuille ; `visibility` les retire en plus
+   * de ce qui se lit — après le repli, pour qu'ils descendent avec elle.
+   */
+  .uwh-panel__content {
+    transition: visibility 0s;
+  }
+
+  .uwh-panel[data-sheet='peek'] .uwh-panel__content {
+    visibility: hidden;
+    transition: visibility 0s var(--duration-medium);
   }
 
   .uwh-panel__tabs .uwh-panel__tab {

@@ -58,11 +58,6 @@ export const nl: Messages = {
     mirrorHint:
       'De spelers in het water, de puck en de pijlen wisselen van kant; officials en wisselspelers blijven staan.',
     mirrored: 'Tactiek gespiegeld.',
-    tipsTitle: 'Eerste stappen',
-    tip1: 'Tik op een speler en sleep hem. Knijp in het bord om te zoomen.',
-    tip2: '‘+’ onder het bord voegt een stap toe, een kopie van de huidige: je verplaatst alleen wie beweegt.',
-    tip3: '‘⋯’ deelt de tactiek: link, afbeelding van de stap, QR-code, printbaar blad.',
-    tipsDone: 'Begrepen',
     poolDefault:
       'Bad voor nieuwe tactieken: {length} × {width} m, {depth} m diep.',
     poolRemember: 'Dit bad onthouden voor nieuwe tactieken',
@@ -135,8 +130,7 @@ export const nl: Messages = {
     blackSubs: 'Wisselspelers zwart',
     deckRefereeShown: 'Hoofdscheidsrechter, op de kant',
     formation: 'Opstelling',
-    formationHint:
-      'Zet de zes spelers in het water van één team neer, op de eigen helft, in de huidige stap. Van voor naar achter gelezen: 3-2-1 is drie aanvallers (linksvoor, midvoor, rechtsvoor), twee halfs en een achterste man: LV, MV, RV, LH, RH en A zodra ze benoemd zijn.',
+    formationHint: 'Zet het team op de eigen helft, in de huidige stap.',
     formationTeam: 'Team',
     formationPick: 'Opstelling',
     formationApply: 'Team neerzetten',
@@ -256,10 +250,8 @@ export const nl: Messages = {
     token: 'Fiche',
     step: 'Stap',
     teams: 'Teams',
-    rules: 'Regels',
-    pool: 'Bad',
-    expand: 'Paneel vergroten',
-    collapse: 'Paneel verkleinen',
+    pitch: 'Veld',
+    addNote: 'Aanwijzing toevoegen',
     alerts: {
       one: '{count} waarschuwing',
       other: '{count} waarschuwingen',
@@ -553,9 +545,7 @@ export const nl: Messages = {
     counter: 'Op de bodem',
     layer: 'De teller ‘Op de bodem’',
     title: 'Duiken of naar boven',
-    hint: 'Het hele team in het water, bij stap {step}. Wisselspelers blijven op de bank; een drager die bovenkomt, laat de puck los.',
-    teamDive: 'Het hele team duikt',
-    teamUp: 'Het hele team komt boven',
+    hint: 'Bij stap {step}; wisselspelers blijven op de bank.',
   },
   situations: {
     title: 'Spelsituaties uit het reglement',

@@ -95,14 +95,11 @@ const Inspector = lazy(() =>
 const TeamsPanel = lazy(() =>
   loadSecondary().then(m => ({ default: m.TeamsPanel }))
 );
-const RulesPanel = lazy(() =>
-  loadSecondary().then(m => ({ default: m.RulesPanel }))
+const PitchPanel = lazy(() =>
+  loadSecondary().then(m => ({ default: m.PitchPanel }))
 );
 const ApneaPanel = lazy(() =>
   loadSecondary().then(m => ({ default: m.ApneaPanel }))
-);
-const PoolPanel = lazy(() =>
-  loadSecondary().then(m => ({ default: m.PoolPanel }))
 );
 const ActionsMenu = lazy(() =>
   loadSecondary().then(m => ({ default: m.ActionsMenu }))
@@ -242,7 +239,8 @@ export function BoardScreen({
   const [tab, setTab] = useState<PanelTab>('step');
   /*
    * AU TÉLÉPHONE, LE PANNEAU EST UNE FEUILLE À CRANS (ADR 0017) : fermée,
-   * ses onglets restent visibles au-dessus de la barre basse.
+   * il n'en reste que la poignée, une ligne au-dessus de la barre basse
+   * (ADR 0046).
    */
   const compact = useMediaQuery('(max-width: 47.99rem)');
   const [sheet, setSheet] = useState<SheetState>('peek');
@@ -1003,8 +1001,7 @@ export function BoardScreen({
               >
                 {tab === 'token' ? <Inspector /> : null}
                 {tab === 'teams' ? <TeamsPanel /> : null}
-                {tab === 'rules' ? <RulesPanel /> : null}
-                {tab === 'pool' ? <PoolPanel /> : null}
+                {tab === 'pitch' ? <PitchPanel /> : null}
               </Suspense>
               {aside ? <div className="uwh-panel__aside">{aside}</div> : null}
             </ContextPanel>

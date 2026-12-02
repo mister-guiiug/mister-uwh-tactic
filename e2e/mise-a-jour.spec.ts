@@ -1,4 +1,5 @@
 import { expect, test } from '@playwright/test';
+import { poignee } from './panneau.ts';
 
 /**
  * LE BANDEAU « MISE À JOUR DISPONIBLE » SE VOIT ET SE TOUCHE, SUR LE TABLEAU.
@@ -60,7 +61,7 @@ test.describe('@critical la mise à jour', () => {
     ).toBe(true);
 
     // Au téléphone, il se pose au-dessus de la feuille — fermée, puis à
-    // mi-hauteur — et ne couvre pas ses onglets.
+    // mi-hauteur — et ne couvre ni sa poignée, ni ses onglets.
     const sheet = page.locator('.uwh-panel[data-sheet]');
     if (await sheet.count()) {
       const above = async () => {
@@ -70,8 +71,8 @@ test.describe('@critical la mise à jour', () => {
       };
       expect(await above()).toBeLessThanOrEqual(0);
 
-      // Fermée, la feuille s'ouvre en touchant un onglet.
-      await page.getByRole('tab', { name: /^Équipes/ }).click();
+      // Fermée, la feuille s'ouvre en touchant sa poignée (ADR 0046).
+      await poignee(page).click();
       await expect(sheet).toHaveAttribute('data-sheet', 'half');
       await expect.poll(above).toBeLessThanOrEqual(0);
     }

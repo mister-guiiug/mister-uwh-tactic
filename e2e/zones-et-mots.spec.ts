@@ -1,4 +1,5 @@
 import { expect, test } from '@playwright/test';
+import { ouvrirOnglet } from './panneau.ts';
 
 /**
  * LES ZONES ET LES MOTS, de bout en bout (ADR 0026) : une zone se trace d'un
@@ -58,7 +59,7 @@ test.describe('@critical les zones et les mots', () => {
     await expect(board.locator('[data-word]')).toHaveText('Pressing');
 
     // L'onglet « Étape » les liste : une étiquette pour la zone.
-    await page.getByRole('tab', { name: 'Étape' }).click();
+    await ouvrirOnglet(page, 'Étape');
     await page.getByLabel('Étiquette de la zone 1').fill('Couloir');
     await expect(board.locator('[data-zone]')).toContainText('Couloir');
     await expect(page.getByLabel('Mot 1', { exact: true })).toHaveValue(

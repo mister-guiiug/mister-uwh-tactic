@@ -1,5 +1,6 @@
 import { expect, test, type Page } from '@playwright/test';
 import { E2E_ORIGIN } from './origin.ts';
+import { deplier, ouvrirOnglet } from './panneau.ts';
 
 /**
  * L'ADVERSAIRE QUI RÉAGIT (ADR 0032), de bout en bout : placer les Blancs,
@@ -34,11 +35,13 @@ test.describe('@critical l’adversaire qui réagit', () => {
     page,
   }) => {
     await page.goto('/');
-    await page.getByRole('tab', { name: 'Équipes' }).click();
+    await ouvrirOnglet(page, 'Équipes');
     await page.getByRole('button', { name: 'Placer l’équipe' }).click();
     await expect(page.getByText('Blancs en 3-2-1.')).toBeVisible();
     const blancs = await team(page, 'Blanc');
 
+    // La section est repliée au départ (ADR 0046) : on la déplie.
+    await deplier(page, 'L’adversaire qui réagit');
     // La phrase qui dit ce que c'est, là où est le bouton.
     await expect(
       page.getByText(/^Une aide au placement, pas une intelligence de jeu/)

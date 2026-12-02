@@ -15,6 +15,8 @@ import { useApplyEffectif } from './useApplyEffectif.tsx';
  * garder les prénoms du schéma comme effectif. Chaque bouton ne paraît que
  * s'il changerait quelque chose : un bouton qui ne fait rien se touche, et
  * l'on croit que l'application a raté.
+ *
+ * Le corps seul : le titre est celui du repli qui le porte (ADR 0046).
  */
 export function EffectifSection() {
   const { t, fmt, m } = useI18n();
@@ -61,8 +63,7 @@ export function EffectifSection() {
   };
 
   return (
-    <section className="uwh-stack uwh-stack--tight">
-      <h3 className="uwh-subtitle">{t('effectif.title')}</h3>
+    <>
       <p className="uwh-muted m-0 text-supporting">
         {named === 0
           ? t('effectif.empty')
@@ -89,6 +90,6 @@ export function EffectifSection() {
       <Link to="/effectif" className="uwh-link">
         {named === 0 ? t('effectif.fill') : t('effectif.edit')}
       </Link>
-    </section>
+    </>
   );
 }

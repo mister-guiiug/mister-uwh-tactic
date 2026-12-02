@@ -215,9 +215,10 @@ L'accueil est un espace de travail qui tient dans l'écran, sans défiler
 (ADR 0016, 0017) : une seule barre (le fil « Schémas › », le nom du schéma
 et son état, annuler, rétablir, partager, enregistrer, « ⋯ »), le tableau et
 ses outils étiquetés, « Calques » posé dessus, la frise des étapes avec la
-lecture, sa vitesse et l'apnée, et un panneau à cinq onglets — Étape, Jeton,
-Équipes, Règles, Bassin. À côté du tableau dès 768 px ; au téléphone, une
-feuille du bas à crans dont les onglets restent visibles. La navigation a
+lecture, sa vitesse et l'apnée, et un panneau à quatre onglets — Étape,
+Jeton, Équipes, Terrain (ADR 0046). À côté du tableau dès 768 px ; au
+téléphone, une feuille du bas à crans : fermée, une poignée d'une ligne dit
+l'étape et sa consigne, et les onglets paraissent en l'ouvrant. La navigation a
 quatre entrées au téléphone : Tableau, Schémas, Séances, et « Plus », rangé
 par usage en trois groupes titrés (ADR 0047) : « Au bord du bassin » (le
 match), « Mon club » (l'effectif, les notes), « Application » (les réglages,

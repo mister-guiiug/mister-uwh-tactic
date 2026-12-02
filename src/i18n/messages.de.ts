@@ -59,11 +59,6 @@ export const de: Messages = {
     mirrorHint:
       'Die Spieler im Wasser, der Puck und die Pfeile wechseln die Seite; Offizielle und Wechselspieler bleiben, wo sie sind.',
     mirrored: 'Spielzug gespiegelt.',
-    tipsTitle: 'Erste Schritte',
-    tip1: 'Tippe einen Spieler an und zieh ihn. Zum Zoomen die Tafel mit zwei Fingern aufziehen.',
-    tip2: '„+“ unter der Tafel fügt einen Schritt hinzu, eine Kopie des aktuellen: Du bewegst nur, wer sich bewegt.',
-    tip3: '„⋯“ teilt den Spielzug: Link, Bild des Schritts, QR-Code, Blatt zum Ausdrucken.',
-    tipsDone: 'Verstanden',
     poolDefault:
       'Becken für neue Spielzüge: {length} × {width} m, {depth} m tief.',
     poolRemember: 'Dieses Becken für neue Spielzüge merken',
@@ -135,8 +130,7 @@ export const de: Messages = {
     blackSubs: 'Wechselspieler Schwarz',
     deckRefereeShown: 'Hauptschiedsrichter, am Beckenrand',
     formation: 'Aufstellung',
-    formationHint:
-      'Stellt die sechs Spieler einer Mannschaft im Wasser auf, in ihrer Hälfte, im aktuellen Schritt. Von vorn nach hinten gelesen: 3-2-1 sind drei Stürmer (links, Mitte, rechts), zwei Pivots und ein Verteidiger – LS, MS, RS, LP, RP und V, sobald benannt.',
+    formationHint: 'Stellt das Team in seine Hälfte, im aktuellen Schritt.',
     formationTeam: 'Mannschaft',
     formationPick: 'Aufstellung',
     formationApply: 'Mannschaft aufstellen',
@@ -258,10 +252,8 @@ export const de: Messages = {
     token: 'Spielstein',
     step: 'Schritt',
     teams: 'Mannschaften',
-    rules: 'Regeln',
-    pool: 'Becken',
-    expand: 'Bereich vergrößern',
-    collapse: 'Bereich verkleinern',
+    pitch: 'Spielfeld',
+    addNote: 'Anweisung hinzufügen',
     alerts: {
       one: '{count} Warnung',
       other: '{count} Warnungen',
@@ -554,9 +546,7 @@ export const de: Messages = {
     counter: 'Am Boden',
     layer: 'Der Zähler „Am Boden“',
     title: 'Abtauchen oder auftauchen',
-    hint: 'Das ganze Team im Wasser, in Schritt {step}. Wechselspieler bleiben auf der Bank; ein Träger, der auftaucht, lässt den Puck los.',
-    teamDive: 'Ganzes Team taucht ab',
-    teamUp: 'Ganzes Team taucht auf',
+    hint: 'In Schritt {step}; Wechselspieler bleiben auf der Bank.',
   },
   situations: {
     title: 'Situationen aus dem Regelwerk',

@@ -67,11 +67,6 @@ const fr = {
     mirrorHint:
       'Les joueurs dans l’eau, le palet et les flèches changent de côté ; officiels et remplaçants restent en place.',
     mirrored: 'Phase retournée.',
-    tipsTitle: 'Premiers pas',
-    tip1: 'Touchez un joueur, puis faites-le glisser. Pincez le tableau pour zoomer.',
-    tip2: '« + » sous le tableau ajoute une étape, copie de la courante : on ne déplace que ceux qui bougent.',
-    tip3: '« ⋯ » partage le schéma : lien, image de l’étape, QR code, fiche à imprimer.',
-    tipsDone: 'Compris',
     poolDefault:
       'Bassin des nouveaux schémas : {length} × {width} m, {depth} m de fond.',
     poolRemember: 'Retenir ce bassin pour les nouveaux schémas',
@@ -143,8 +138,7 @@ const fr = {
     blackSubs: 'Remplaçants noirs',
     deckRefereeShown: 'Arbitre de bord, sur la plage',
     formation: 'Composition',
-    formationHint:
-      'Place les six joueurs dans l’eau d’une équipe, dans sa moitié, sur l’étape en cours. Lue d’avant en arrière : 3-2-1, ce sont trois avants (ailier gauche, avant-centre, ailier droit), deux pivots, un arrière — AG, AC, AD, PG, PD, AR une fois nommés.',
+    formationHint: 'Place l’équipe dans sa moitié, sur l’étape en cours.',
     formationTeam: 'Équipe',
     formationPick: 'Composition',
     formationApply: 'Placer l’équipe',
@@ -264,10 +258,8 @@ const fr = {
     token: 'Jeton',
     step: 'Étape',
     teams: 'Équipes',
-    rules: 'Règles',
-    pool: 'Bassin',
-    expand: 'Agrandir le panneau',
-    collapse: 'Réduire le panneau',
+    pitch: 'Terrain',
+    addNote: 'Ajouter une consigne',
     alerts: {
       one: '{count} alerte',
       other: '{count} alertes',
@@ -572,9 +564,7 @@ const fr = {
     counter: 'Au fond',
     layer: 'Le compteur « Au fond »',
     title: 'Plonger ou remonter',
-    hint: 'Toute l’équipe dans l’eau, à l’étape {step}. Les remplaçants restent sur le banc ; un porteur qui remonte lâche le palet.',
-    teamDive: 'Toute l’équipe plonge',
-    teamUp: 'Toute l’équipe remonte',
+    hint: 'À l’étape {step} ; les remplaçants restent sur le banc.',
   },
   situations: {
     title: 'Situations du règlement',

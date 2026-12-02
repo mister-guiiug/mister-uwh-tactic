@@ -13,6 +13,10 @@ import { boardStore, useBoard } from '../store.ts';
  * la sélection : les remplaçants restent sur le banc, un porteur qui remonte
  * lâche le palet, un seul pas à défaire. Un bouton qui ne changerait rien
  * est grisé.
+ *
+ * UNE LIGNE PAR ÉQUIPE (ADR 0046) : son nom, « Plonger », « Remonter ». Deux
+ * boutons « Toute l'équipe plonge » ne tenaient pas côte à côte dans le
+ * panneau : quatre rangées, 342 px pour deux gestes.
  */
 export function TeamDepthSection() {
   const { t } = useI18n();
@@ -44,38 +48,36 @@ export function TeamDepthSection() {
         return (
           <div
             key={team}
-            className="uwh-stack uwh-stack--tight"
+            className="uwh-teamdepth"
             role="group"
             aria-labelledby={labelId}
             aria-describedby={hintId}
             data-team-depth={team}
           >
             {/* Le nom de l'équipe suit celui du bouton : hors de son groupe,
-                dans la liste des boutons d'un lecteur d'écran, « Toute
-                l'équipe plonge » ne dirait pas laquelle. */}
+                dans la liste des boutons d'un lecteur d'écran, « Plonger »
+                ne dirait pas laquelle. */}
             <span className="uwh-field__label" id={labelId}>
               {name(team)}
             </span>
-            <div className="uwh-row">
-              <Button
-                variant="outline"
-                aria-label={`${t('depth.teamDive')} (${name(team)})`}
-                disabled={bottom === ids.length}
-                onClick={() => boardStore.getState().setSurfaces(ids, false)}
-              >
-                <WavesArrowDown size={18} aria-hidden="true" />
-                {t('depth.teamDive')}
-              </Button>
-              <Button
-                variant="outline"
-                aria-label={`${t('depth.teamUp')} (${name(team)})`}
-                disabled={bottom === 0}
-                onClick={() => boardStore.getState().setSurfaces(ids, true)}
-              >
-                <WavesArrowUp size={18} aria-hidden="true" />
-                {t('depth.teamUp')}
-              </Button>
-            </div>
+            <Button
+              variant="outline"
+              aria-label={`${t('board.dive')} (${name(team)})`}
+              disabled={bottom === ids.length}
+              onClick={() => boardStore.getState().setSurfaces(ids, false)}
+            >
+              <WavesArrowDown size={18} aria-hidden="true" />
+              {t('board.dive')}
+            </Button>
+            <Button
+              variant="outline"
+              aria-label={`${t('board.surfaceUp')} (${name(team)})`}
+              disabled={bottom === 0}
+              onClick={() => boardStore.getState().setSurfaces(ids, true)}
+            >
+              <WavesArrowUp size={18} aria-hidden="true" />
+              {t('board.surfaceUp')}
+            </Button>
           </div>
         );
       })}

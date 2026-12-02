@@ -95,3 +95,7 @@ qui restait :
   mister-doc). La barre n'est plus rendue à part dans `beforeMain` :
   `navItems` et `navMaxVisible={6}` sur `AppShell`. La première conséquence
   « désagréable » est levée.
+- **02/12/2026** — L'ADR 0046 reprend le panneau : quatre onglets au lieu de
+  cinq (« Règles » et « Bassin » réunis dans « Terrain »), et la feuille
+  fermée du téléphone n'est plus que sa poignée, une ligne qui dit l'étape —
+  ses onglets ne paraissent qu'une fois ouverte.

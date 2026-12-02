@@ -58,11 +58,6 @@ export const es: Messages = {
     mirrorHint:
       'Los jugadores en el agua, el disco y las flechas cambian de lado; los oficiales y los suplentes no se mueven.',
     mirrored: 'Jugada invertida.',
-    tipsTitle: 'Primeros pasos',
-    tip1: 'Toca un jugador y arrástralo. Pellizca la pizarra para hacer zoom.',
-    tip2: '«+» bajo la pizarra añade un paso, copia del actual: solo mueves a los que se mueven.',
-    tip3: '«⋯» comparte la jugada: enlace, imagen del paso, código QR, ficha para imprimir.',
-    tipsDone: 'Entendido',
     poolDefault:
       'Piscina de las jugadas nuevas: {length} × {width} m, {depth} m de profundidad.',
     poolRemember: 'Recordar esta piscina para las jugadas nuevas',
@@ -134,8 +129,7 @@ export const es: Messages = {
     blackSubs: 'Suplentes negros',
     deckRefereeShown: 'Árbitro principal, en el borde',
     formation: 'Formación',
-    formationHint:
-      'Coloca a los seis jugadores en el agua de un equipo, en su mitad, en el paso actual. Se lee de adelante hacia atrás: 3-2-1 son tres delanteros (izquierdo, centro y derecho), dos pívots y un defensa: DI, DC, DD, PI, PD y DF una vez nombrados.',
+    formationHint: 'Coloca al equipo en su mitad, en el paso actual.',
     formationTeam: 'Equipo',
     formationPick: 'Formación',
     formationApply: 'Colocar el equipo',
@@ -255,10 +249,8 @@ export const es: Messages = {
     token: 'Ficha',
     step: 'Paso',
     teams: 'Equipos',
-    rules: 'Reglas',
-    pool: 'Piscina',
-    expand: 'Ampliar el panel',
-    collapse: 'Reducir el panel',
+    pitch: 'Campo',
+    addNote: 'Añadir una consigna',
     alerts: {
       one: '{count} alerta',
       other: '{count} alertas',
@@ -552,9 +544,7 @@ export const es: Messages = {
     counter: 'En el fondo',
     layer: 'El contador «En el fondo»',
     title: 'Sumergirse o subir',
-    hint: 'Todo el equipo en el agua, en el paso {step}. Los suplentes se quedan en el banquillo; un portador que sube suelta el disco.',
-    teamDive: 'Todo el equipo se sumerge',
-    teamUp: 'Todo el equipo sube',
+    hint: 'En el paso {step}; los suplentes siguen en el banquillo.',
   },
   situations: {
     title: 'Situaciones del reglamento',
