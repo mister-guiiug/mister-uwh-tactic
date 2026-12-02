@@ -46,18 +46,29 @@ phrase, deux gestes, une ligne.
 - **Sur le téléphone comme sur grand écran** : les exemples étaient aussi
   loin de l'un que de l'autre.
 
-Elle est dans le flux, au-dessus du terrain, comme les autres cartes de
-l'accueil, et ne bloque rien : le tableau reste utilisable dessous.
+**Elle est posée SUR le terrain, au centre** (revu à l'intégration, le
+02/12/2026). La première version la mettait dans le flux, au-dessus du
+terrain, comme les autres cartes de l'accueil :
 
-| Fenêtre     | La carte | Le terrain | Avant (carte, terrain) |
-| ----------- | -------- | ---------- | ---------------------- |
-| 375 × 812   | 210 px   | 325 px     | 126 px, 409 px         |
-| 390 × 664   | 210 px   | 177 px     | 126 px, 261 px         |
-| 1 280 × 800 | 70 px    | 472 px     | aucune, 550 px         |
+| Fenêtre     | La carte | Le terrain, carte dans le flux | Carte sur le terrain |
+| ----------- | -------- | ------------------------------ | -------------------- |
+| 375 × 812   | 210 px   | 325 px                         | inchangé             |
+| 390 × 664   | 210 px   | 177 px                         | inchangé             |
+| 1 280 × 800 | 70 px    | 472 px                         | inchangé (550 px)    |
 
-Au téléphone, une colonne. Dès 48 rem, la phrase à gauche et les deux gestes
-à droite, sur une rangée : le tableau se règle sur la hauteur, et chaque
-rangée de la carte lui en prend.
+À 390 × 664, il restait 177 px au terrain : il se couchait à l'horizontale,
+puis se redressait à la réponse, sous le doigt — le défaut que le 21/11/2026
+avait corrigé pour la barre du mode simple. Posée sur le terrain, rien ne
+change de taille ni de sens.
+
+- Un voile laisse voir le terrain et dit qu'une réponse est attendue.
+  « Commencer sur un tableau vide » en est une.
+- **Le terrain est neutralisé (`inert`) tant que la carte attend.** C'était
+  l'objection à une carte posée par-dessus : elle recouvre des jetons que le
+  clavier atteint encore (WCAG 2.4.11). Neutralisé, le terrain n'est atteint
+  ni au clavier ni au lecteur d'écran, et la carte est la seule chose à
+  faire. La barre du haut, la frise et la navigation restent actives.
+- Une colonne à toutes les tailles, 24 rem au plus.
 
 ### Les trois exemples en vedette
 
@@ -226,9 +237,8 @@ partageait rien (ADR 0039).
 - Le chrono de match est le premier de « Plus », sous son titre, et monte
   sur le rail avec les outils.
 - Le préchargé prend 1,4 kB, et il reste 17,5 kB sous la borne.
-- **Désagréable** : au téléphone, la carte prend 210 px, 84 de plus que
-  celle du choix du mode. À 390 × 664, il reste 177 px au terrain, entier
-  mais petit, le temps de répondre.
+- **Désagréable** : le temps de répondre, le terrain ne se touche pas. La
+  réponse la plus courte, « Commencer sur un tableau vide », est un toucher.
 - **Désagréable** : deux touchers jusqu'à l'exemple, pas un. Les trois
   exemples posés dans la carte auraient demandé environ 280 px au téléphone
   (estimé, pas mesuré).
@@ -259,8 +269,10 @@ partageait rien (ADR 0039).
 - **Une boîte de dialogue, ou un écran d'accueil à part** : elle bloque le
   tableau, que le nouveau venu peut déjà toucher, et un écran de plus est à
   tenir dans cinq langues.
-- **Une carte posée par-dessus le terrain** : elle recouvre des jetons que
-  le clavier atteint encore (WCAG 2.4.11), ce que l'ADR 0039 écartait déjà.
+- **Une carte dans le flux, au-dessus du terrain** : la première version.
+  Le terrain rapetissait et se couchait le temps de répondre (voir plus
+  haut). « Quoi de neuf » (ADR 0039) reste dans le flux : repliée, elle tient
+  en une ligne.
 - **Retirer la carte au premier geste sur le tableau** : le terrain
   changerait de taille sous le doigt.
 - **La charger à la demande** : le préchargé monte de 2,1 kB, et elle

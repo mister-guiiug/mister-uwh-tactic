@@ -371,7 +371,10 @@ function wingSwitch(store: Store, story: ExampleStory) {
   d.s().applyFormation('blanc', '3-2-1', namesById());
   d.place(white(3), 18.5, 13.5, false, 0);
   d.place(white(2), 16.4, 9.6, true, 0);
-  d.place(white(1), 17.4, 3.4, true, 0);
+  // À 1,4 m du centre de la zone dans les DEUX sens du terrain : couché,
+  // l'étiquette passe au-dessus de lui ; debout (téléphone), à côté. Au
+  // centre, son pion la recouvrait au téléphone (vu le 02/12/2026).
+  d.place(white(1), 18.8, 3.4, true, 0);
   d.place(white(5), 14, 11.6, true, 0);
   d.place(white(4), 12.4, 4.8, true, 0);
   d.place(white(6), 10.4, 7.5, true, 0);
@@ -408,8 +411,8 @@ function wingSwitch(store: Store, story: ExampleStory) {
   d.s().addStep();
   d.s().setSurface(white(6), true);
   d.swim(white(4), 14.6, 4.2);
-  d.send(18.1, 3.2);
-  d.swim(white(1), 18.4, 3.2);
+  d.send(19.1, 3.4);
+  d.swim(white(1), 19.4, 3.4);
   d.step(story.notes[4], 4);
   d.s().goTo(0);
 }

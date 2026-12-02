@@ -737,10 +737,6 @@ export function BoardScreen({
             setMenu(true);
           }}
         />
-        {/* LE PREMIER LANCEMENT (ADR 0047) : ce que fait l'application, un
-          exemple ou un tableau vide. Sans rien bloquer, et sans demander de
-          mode : le téléphone part en simple, et la carte le dit. */}
-        {welcome}
         {/* Puis la première phase guidée ; l'avis ne vient qu'après elle. */}
         {guiding ? (
           <SimpleGuide progress={guide} onDone={() => setGuided(true)} />
@@ -785,6 +781,14 @@ export function BoardScreen({
               onPointerDown={presenting ? onSwipeStart : undefined}
               onPointerUp={presenting ? onSwipeEnd : undefined}
             >
+              {/* LE PREMIER LANCEMENT (ADR 0047) : ce que fait l'application,
+                  un exemple ou un tableau vide, sans demander de mode. POSÉ
+                  SUR LE TERRAIN, pas au-dessus : au-dessus, la carte prenait
+                  210 px au téléphone, le terrain se couchait à 177 px de
+                  haut, puis se redressait à la réponse. */}
+              {welcome && !presenting ? (
+                <div className="uwh-stage__welcome">{welcome}</div>
+              ) : null}
               {presenting ? (
                 <div className="uwh-present__bar">
                   <strong className="truncate">
@@ -839,6 +843,10 @@ export function BoardScreen({
                     ? 'uwh-stage__views uwh-split'
                     : 'uwh-stage__views'
                 }
+                // Sous l'accueil, le terrain attend : ni le clavier ni un
+                // lecteur d'écran n'atteignent un jeton que la carte cache
+                // (WCAG 2.4.11, ADR 0047).
+                inert={welcoming && !presenting}
               >
                 {show2d ? (
                   <Board2D

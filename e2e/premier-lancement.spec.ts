@@ -124,11 +124,27 @@ test.describe('@critical le premier lancement', () => {
     isMobile,
   }) => {
     await ouvrir(page);
+    // POSÉ SUR LE TERRAIN, qui attend dessous : neutralisé, pour que le
+    // clavier n'atteigne pas un jeton que la carte cache (WCAG 2.4.11).
+    const terrain = page.locator('.uwh-stage');
+    const vues = page.locator('.uwh-stage__views');
+    await expect(vues).toHaveAttribute('inert', '');
+    const avant = await terrain.boundingBox();
     await accueil(page)
       .getByRole('button', { name: 'Commencer sur un tableau vide' })
       .click();
     await expect(accueil(page)).toHaveCount(0);
+    await expect(vues).not.toHaveAttribute('inert');
     await expect(page.getByRole('button', { name: /^Blanc 1,/ })).toBeVisible();
+    // LE TERRAIN NE CHANGE PAS DE TAILLE À LA RÉPONSE. Dans le flux, la carte
+    // lui prenait 210 px au téléphone : à 390 × 664 il se couchait, puis se
+    // redressait sous le doigt. Le guide du téléphone, lui, tient en une
+    // ligne au-dessus : sa hauteur est tolérée.
+    const apres = await terrain.boundingBox();
+    expect(apres!.width).toBe(avant!.width);
+    expect(Math.abs(apres!.height - avant!.height)).toBeLessThanOrEqual(
+      isMobile ? 80 : 1
+    );
     if (isMobile) await expect(guide(page)).toContainText('geste 1 sur 4');
     else await expect(guide(page)).toHaveCount(0);
 
