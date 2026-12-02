@@ -1,6 +1,7 @@
 import { expect, test, type Page } from '@playwright/test';
 import AxeBuilder from '@axe-core/playwright';
 import { expectNoA11yViolations } from '@mister-guiiug/dev-pwa-config/playwright-a11y';
+import { E2E_ORIGIN } from './origin.ts';
 
 /**
  * « QUOI DE NEUF » DE BOUT EN BOUT (ADR 0039) : l'entraîneur qui revient
@@ -8,7 +9,7 @@ import { expectNoA11yViolations } from '@mister-guiiug/dev-pwa-config/playwright
  * sert de la nouveauté, la croix la range jusqu'au lot suivant ; celui qui
  * ouvre l'application pour la première fois ne la voit jamais.
  */
-const ORIGIN = 'http://localhost:4173';
+const ORIGIN = E2E_ORIGIN;
 
 /** Le mode complet, comme toute la suite, et ce qu'on y ajoute. */
 const appareil = (...items: { name: string; value: string }[]) => ({

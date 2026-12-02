@@ -1,5 +1,6 @@
 import { defineConfig, devices } from '@playwright/test';
 import { definePwaPlaywrightConfig } from '@mister-guiiug/dev-pwa-config/playwright-base';
+import { E2E_ORIGIN, E2E_PORT } from './e2e/origin.ts';
 
 /**
  * La fabrique du socle fournit la matrice de navigateurs, les reporters, le
@@ -10,15 +11,15 @@ import { definePwaPlaywrightConfig } from '@mister-guiiug/dev-pwa-config/playwri
  * la fin — service worker, minification, manifeste, repli 404.
  *
  * `VITE_BASE_PATH=/` neutralise le chemin GitHub Pages le temps du test, et le
- * port 4173 évite la collision avec un serveur de développement.
+ * port 4173 évite la collision avec un serveur de développement ; `E2E_PORT`
+ * en choisit un autre (`e2e/origin.ts`).
  */
 const base = definePwaPlaywrightConfig({
   devices,
   testMatch: /.*\.spec\.ts$/,
   preview: true,
-  port: 4173,
-  command:
-    'node scripts/with-env.mjs VITE_POSTHOG_KEY=phc_e2e0000000000000000000000 VITE_BASE_PATH=/ -- vite build && node scripts/with-env.mjs VITE_BASE_PATH=/ -- vite preview --port 4173 --strictPort',
+  port: E2E_PORT,
+  command: `node scripts/with-env.mjs VITE_POSTHOG_KEY=phc_e2e0000000000000000000000 VITE_BASE_PATH=/ -- vite build && node scripts/with-env.mjs VITE_BASE_PATH=/ -- vite preview --port ${E2E_PORT} --strictPort`,
 });
 
 /**
@@ -57,7 +58,7 @@ export default defineConfig({
       cookies: [],
       origins: [
         {
-          origin: 'http://localhost:4173',
+          origin: E2E_ORIGIN,
           localStorage: [
             {
               name: 'mister-uwh-tactic:mode',

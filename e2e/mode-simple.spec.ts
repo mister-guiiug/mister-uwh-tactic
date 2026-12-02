@@ -1,4 +1,5 @@
 import { expect, test, type Page } from '@playwright/test';
+import { E2E_ORIGIN } from './origin.ts';
 
 /**
  * LE MODE SIMPLE (ADR 0020), choisi par le test lui-même : la suite tourne
@@ -9,7 +10,7 @@ test.use({
     cookies: [],
     origins: [
       {
-        origin: 'http://localhost:4173',
+        origin: E2E_ORIGIN,
         localStorage: [
           { name: 'mister-uwh-tactic:mode', value: JSON.stringify('simple') },
         ],
