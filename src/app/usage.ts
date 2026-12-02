@@ -54,6 +54,15 @@ export const USAGE = {
   playerLinkOpened: [CONSULTATION, { objet: 'lien_joueurs' }],
   seancePlayerLinkOpened: [CONSULTATION, { objet: 'lien_joueurs_seance' }],
   seancePresented: [CONSULTATION, { objet: 'seance' }],
+  // « Présenter » (ADR 0045) : le geste du bord du bassin, et d'où il part.
+  presentedFromBoard: [
+    CONSULTATION,
+    { objet: 'presentation', origine: 'tableau' },
+  ],
+  presentedFromLibrary: [
+    CONSULTATION,
+    { objet: 'presentation', origine: 'bibliotheque' },
+  ],
   printSheet: [EXPORT, { format: 'impression', objet: 'fiche' }],
   printCarnet: [EXPORT, { format: 'impression', objet: 'carnet' }],
   playerLink: [EXPORT, { format: 'lien', objet: 'joueurs' }],

@@ -1,6 +1,7 @@
 import { expect, test, type Page } from '@playwright/test';
 import { createTactic, playerId } from '../src/features/board/model.ts';
 import { encodeTactic } from '../src/features/board/share.ts';
+import { retablir } from './gestes.ts';
 
 /**
  * LES NAGES COURBES, de bout en bout (ADR 0019, suivi du 21/11/2026) : la
@@ -95,7 +96,7 @@ test.describe('@critical les nages courbes', () => {
     // Annuler et Rétablir couvrent le geste, d'un seul coup.
     await page.getByRole('button', { name: 'Annuler', exact: true }).click();
     await expect(swim).toHaveAttribute('d', / L /);
-    await page.getByRole('button', { name: 'Rétablir' }).click();
+    await retablir(page);
     await expect(swim).toHaveAttribute('d', / Q /);
 
     // Depuis l'étape 1, « Lire » : Blanc 1 image par image.

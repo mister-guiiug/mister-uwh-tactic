@@ -106,16 +106,19 @@ test.describe('@critical quoi de neuf', () => {
       await deplier(page);
       await expect(news.getByRole('link')).toHaveCount(5);
 
-      // Sur le tableau, la fonction s'ouvre : le menu « ⋯ »…
+      // Sur le tableau, la fonction s'ouvre : la feuille « Partager »…
       await news
         .getByRole('link', { name: /^Le lien pour les joueurs/ })
         .click();
-      const menu = page.getByRole('dialog', { name: 'Actions du schéma' });
+      const partage = page.getByRole('dialog', {
+        name: 'Partager',
+        exact: true,
+      });
       await expect(
-        menu.getByRole('button', { name: /^Lien pour les joueurs/ })
+        partage.getByRole('button', { name: /^Lien pour les joueurs/ })
       ).toBeVisible();
       await page.keyboard.press('Escape');
-      await expect(menu).toBeHidden();
+      await expect(partage).toBeHidden();
 
       // … et les lignes de la phase, dans la frise.
       await news.getByRole('link', { name: /^Les variantes/ }).click();

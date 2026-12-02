@@ -2,6 +2,7 @@ import { readFile } from 'node:fs/promises';
 import { expect, test, type Page } from '@playwright/test';
 import { createTactic, playerId } from '../src/features/board/model.ts';
 import { encodeTactic } from '../src/features/board/share.ts';
+import { ouvrirPartager } from './gestes.ts';
 
 /**
  * LA PHASE EN VIDÉO (ADR 0021), sur le build de production, dans Chromium.
@@ -37,8 +38,8 @@ function phase() {
 async function exportVideo(page: Page) {
   await page.goto(`/#s=${encodeTactic(phase())}`);
   await expect(page.getByLabel('Nom du schéma')).toHaveValue('Sortie de but');
-  await page.getByRole('button', { name: 'Plus d’actions' }).click();
-  await page
+  const partage = await ouvrirPartager(page);
+  await partage
     .getByRole('button', { name: /^Partager la phase en vidéo/ })
     .click();
 

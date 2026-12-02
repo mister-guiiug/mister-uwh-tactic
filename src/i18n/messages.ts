@@ -37,9 +37,8 @@ const fr = {
     workspace: 'Espace de travail',
     statusSaved: 'Enregistré',
     layers: 'Calques',
-    menuShare: 'Partager',
-    menuShow: 'Montrer',
-    menuSchema: 'Schéma',
+    share: 'Partager',
+    shareHint: 'Lien, image, vidéo, QR code, fiche à imprimer.',
     toolSelectShort: 'Choisir',
     toolMoveShort: 'Déplacer',
     cameraPovShort: 'Joueur',
@@ -50,8 +49,6 @@ const fr = {
     statusDirty: 'Modifié depuis l’enregistrement',
     statusDraft: 'Brouillon non enregistré',
     more: 'Plus d’actions',
-    menuTitle: 'Actions du schéma',
-    newHint: 'Repart d’un tableau vierge, à l’engagement.',
     presentHint: 'Plein écran, écran maintenu allumé.',
     steps: 'Étapes',
     stepChip: 'Étape {step}',
@@ -172,7 +169,6 @@ const fr = {
     saved: '« {name} » enregistré.',
     saveFailed: 'Enregistrement impossible : le stockage a refusé.',
     new: 'Nouveau schéma',
-    newDone: 'Tableau vierge, à l’engagement.',
     sharedOpened: 'Schéma partagé ouvert. Enregistrez-le pour le garder.',
     sharedInvalid: 'Ce lien de partage est illisible ou incomplet.',
     previous: 'Étape précédente',
@@ -612,7 +608,6 @@ const fr = {
     print: 'Imprimer la fiche',
     video: 'Enregistrer une vidéo',
     recording: 'Enregistrement…',
-    videoHint: 'La vidéo s’enregistre depuis la vue 3D : ouvrez-la d’abord.',
     videoNeeds3d: 'Ouvrez la vue 3D pour enregistrer la vidéo.',
     videoSaved: 'Vidéo enregistrée.',
     videoUnsupported: 'Ce navigateur ne sait pas enregistrer de vidéo.',
@@ -722,7 +717,6 @@ const fr = {
   },
   /** « À toi de jouer » (ADR 0022) : apprendre ses placements. */
   learn: {
-    group: 'Apprendre',
     action: 'À toi de jouer',
     hint: 'Replacez un joueur, étape par étape.',
     oneStep: 'Il faut au moins deux étapes.',
@@ -962,7 +956,6 @@ const fr = {
     emptyHint:
       'Un schéma est une phase de jeu en étapes. Commencez-en un sur le tableau, ou ouvrez un exemple pour voir ce qu’il sait montrer.',
     open: 'Ouvrir',
-    share: 'Partager',
     shareText:
       'Un schéma de hockey subaquatique, à ouvrir dans Mister UWH Tactic',
     copied: 'Lien copié',

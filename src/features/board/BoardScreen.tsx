@@ -46,8 +46,10 @@ import {
   type Tool,
   type View,
 } from './workspace/BoardToolbar.tsx';
+import type { ActionsSheet } from './workspace/ActionsMenu.tsx';
 import { ContextPanel, type SheetState } from './workspace/ContextPanel.tsx';
 import { LayersPopover } from './workspace/LayersPopover.tsx';
+import { ViewToggle } from './workspace/ViewToggle.tsx';
 import { TermText } from '../lexique/TermText.tsx';
 import { useSeancePlay } from '../seances/play.ts';
 import { useDescribeStep } from './useDescribeStep.ts';
@@ -243,11 +245,23 @@ export function BoardScreen({
    * (ADR 0046).
    */
   const compact = useMediaQuery('(max-width: 47.99rem)');
+  /*
+   * LE CHOIX DE LA VUE EST DANS LA RANGÉE D'OUTILS dès que le rail paraît
+   * (1 024 px), en mode complet. En deçà, et en mode simple, qui n'a pas de
+   * rangée, c'est un bouton posé sur le terrain (ADR 0045).
+   */
+  const roomy = useMediaQuery('(min-width: 64rem)');
+  const viewInToolbar = roomy && !simple;
   const [sheet, setSheet] = useState<SheetState>('peek');
   const [apneaOpen, setApneaOpen] = useState(false);
-  const [menu, setMenu] = useState(false);
-  /** Le menu n'est monté qu'une fois ouvert : son morceau attend jusque-là. */
+  /** « Partager » ou le menu court « ⋯ » : la feuille ouverte (ADR 0045). */
+  const [actionsSheet, setActionsSheet] = useState<ActionsSheet | null>(null);
+  /** Elles ne sont montées qu'une fois ouvertes : leur morceau attend. */
   const [menuMounted, setMenuMounted] = useState(false);
+  const openActions = (which: ActionsSheet) => {
+    setMenuMounted(true);
+    setActionsSheet(which);
+  };
   // L'impression : la feuille se monte, s'imprime, puis se démonte.
   const [printing, print] = usePrinting();
   /*
@@ -317,20 +331,19 @@ export function BoardScreen({
     if (presentRequested) queueMicrotask(onPresentRequest);
   }, [presentRequested]);
   /*
-   * LE MENU ET LES LIGNES DE LA PHASE, DEMANDÉS EN ARRIVANT (ADR 0039) : un
-   * lien de « Quoi de neuf » ouvre la fonction qu'il nomme. Le même chemin
+   * « PARTAGER » ET LES LIGNES DE LA PHASE, DEMANDÉS EN ARRIVANT (ADR 0039) :
+   * un lien de « Quoi de neuf » ouvre la fonction qu'il nomme. Le même chemin
    * que la présentation ; les lignes vivent dans la frise, qui reçoit un
    * compteur : chaque demande nouvelle ouvre son panneau.
    */
   const [linesRequest, setLinesRequest] = useState(0);
-  const openRequested = request.menu === true || request.lines === true;
+  const openRequested = request.share === true || request.lines === true;
   const onOpenRequest = useEffectEvent(() => {
-    const { menu: wantsMenu, lines: wantsLines } = boardRequest(location.state);
+    const { share: wantsShare, lines: wantsLines } = boardRequest(
+      location.state
+    );
     void navigate(location.pathname, { replace: true, state: null });
-    if (wantsMenu) {
-      setMenuMounted(true);
-      setMenu(true);
-    }
+    if (wantsShare) openActions('share');
     if (wantsLines) setLinesRequest(n => n + 1);
   });
   useEffect(() => {
@@ -396,35 +409,6 @@ export function BoardScreen({
   const showInspector = () => {
     setTab('token');
     if (compact && sheet === 'peek') setSheet('half');
-  };
-
-  /**
-   * REPARTIR À ZÉRO, PUIS POUVOIR REVENIR (ADR 0008). Une confirmation
-   * demandait « Repartir d'un tableau vierge ? » avant d'agir ; la
-   * notification garde de quoi rendre le tableau pendant huit secondes. Un
-   * dialogue rendait le geste lent, pas réversible.
-   */
-  const startOver = () => {
-    const previous = boardStore.getState().doc;
-    actions.reset({ lite: simple });
-    offerEffectif(boardStore.getState().tactic.id);
-    const toastId = `tableau-vierge-${previous.id}-${previous.updatedAt}`;
-    toast.show(
-      <span className="flex flex-wrap items-center gap-2">
-        {t('board.newDone')}
-        <Button
-          variant="ghost"
-          size="sm"
-          onClick={() => {
-            toast.dismiss(toastId);
-            actions.load(previous);
-          }}
-        >
-          {t('board.undo')}
-        </Button>
-      </span>,
-      { id: toastId, duration: 8_000 }
-    );
   };
 
   /** Double-clic ou Entrée sur un jeton : l'inspecteur, le nom en main. */
@@ -730,10 +714,12 @@ export function BoardScreen({
         <WorkspaceBar
           saveState={saveState}
           onSave={() => void save()}
-          onMenu={() => {
-            setMenuMounted(true);
-            setMenu(true);
+          onPresent={() => {
+            noteUsage('presentedFromBoard');
+            void present();
           }}
+          onShare={() => openActions('share')}
+          onMenu={() => openActions('more')}
         />
         {/* Puis la première phase guidée ; l'avis ne vient qu'après elle. */}
         {guiding ? (
@@ -759,6 +745,7 @@ export function BoardScreen({
               <BoardToolbar
                 view={effectiveView}
                 onView={value => startSwitch(() => setView(value))}
+                showView={viewInToolbar}
                 allowBoth={wide}
                 show2d={show2d}
                 show3d={show3d}
@@ -909,6 +896,17 @@ export function BoardScreen({
               {presenting ? null : (
                 <div className="uwh-stage__dock">
                   <LayersPopover eco={eco} onEco={setEco} />
+                  {/* LA 3D D'UN GESTE (ADR 0045), là où la rangée d'outils
+                      ne porte pas le choix de la vue : le mode simple, qui
+                      n'a pas de rangée, et les écrans étroits. */}
+                  {viewInToolbar ? null : (
+                    <ViewToggle
+                      is3d={show3d}
+                      onToggle={() =>
+                        startSwitch(() => setView(show3d ? '2d' : '3d'))
+                      }
+                    />
+                  )}
                 </div>
               )}
               {presenting ? (
@@ -1027,18 +1025,16 @@ export function BoardScreen({
         {menuMounted ? (
           <Suspense fallback={null}>
             <ActionsMenu
-              open={menu}
-              onClose={() => setMenu(false)}
+              sheet={actionsSheet}
+              onSheet={setActionsSheet}
               has3d={show3d}
               onPrint={() => {
                 noteUsage('printSheet');
                 print();
               }}
-              onPresent={() => void present()}
-              onNew={startOver}
               simple={simple}
               onMode={() => choose(simple ? 'advanced' : 'simple', 'menu')}
-              onView3d={() => startSwitch(() => setView(show3d ? '2d' : '3d'))}
+              compact={compact}
             />
           </Suspense>
         ) : null}

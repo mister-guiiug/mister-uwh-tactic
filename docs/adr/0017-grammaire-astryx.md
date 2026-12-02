@@ -99,3 +99,9 @@ qui restait :
   cinq (« Règles » et « Bassin » réunis dans « Terrain »), et la feuille
   fermée du téléphone n'est plus que sa poignée, une ligne qui dit l'étape —
   ses onglets ne paraissent qu'une fois ouverte.
+- **02/12/2026** — L'ADR 0045 revient sur trois points. Le menu « ⋯ » du
+  tableau n'est plus groupé (Partager, Montrer, Schéma) : le partage a sa
+  feuille, ouverte par « Partager » dans la barre, « Présenter » son
+  bouton, et le menu garde deux à quatre entrées. Une carte de la
+  bibliothèque porte « Ouvrir », « Présenter » et un menu. Le choix de la
+  vue rejoint la rangée d'outils, qui se serre au lieu de se replier.

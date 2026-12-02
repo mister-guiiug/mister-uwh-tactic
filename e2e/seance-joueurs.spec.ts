@@ -2,6 +2,7 @@ import { expect, test, type Page } from '@playwright/test';
 import { createTactic, playerId } from '../src/features/board/model.ts';
 import { encodeJson, toCompact } from '../src/features/board/share.ts';
 import { SEANCE_PLAYER_PREFIX } from '../src/features/seances/link.ts';
+import { nouveauSchema } from './gestes.ts';
 
 /**
  * LE LIEN « POUR LES JOUEURS » D'UNE SÉANCE (ADR 0040) : ouvert dans un
@@ -112,8 +113,7 @@ test.describe('@critical le lien pour les joueurs d’une séance', () => {
   }) => {
     await page.goto('/');
     await enregistrer(page, 'Sortie de mur');
-    await page.getByRole('button', { name: 'Plus d’actions' }).click();
-    await page.getByRole('button', { name: /^Nouveau schéma/ }).click();
+    await nouveauSchema(page);
     await enregistrer(page, 'Relais au fond');
 
     await page.goto('/seances');

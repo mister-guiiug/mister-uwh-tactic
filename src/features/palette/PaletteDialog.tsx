@@ -4,8 +4,10 @@ import { useNavigate } from 'react-router-dom';
 import { Search } from 'lucide-react';
 import { useI18n, type Locale } from '../../i18n/index.ts';
 import { FORMATIONS } from '../board/formations.ts';
+import { useUiMode } from '../board/mode.ts';
 import { useReplaceDraft } from '../board/replaceDraft.tsx';
 import { boardStore } from '../board/store.ts';
+import { offerEffectif } from '../effectif/offer.ts';
 import { TERMS, type Term } from '../lexique/terms.ts';
 import { useSchemas } from '../schemas/store.ts';
 import { useSeances } from '../seances/store.ts';
@@ -26,6 +28,7 @@ function useCommands(): Command[] {
   const { t, locale: lang } = useI18n();
   const navigate = useNavigate();
   const replaceDraft = useReplaceDraft();
+  const { mode } = useUiMode();
   const schemas = useSchemas(state => state.schemas);
   const seances = useSeances(state => state.seances);
   const seancesReady = useSeances(state => state.ready);
@@ -124,6 +127,21 @@ function useCommands(): Command[] {
         label: t('palette.present'),
         run: () => void navigate('/', { state: { present: true } }),
       },
+      // « Nouveau schéma » a quitté le menu « ⋯ » du tableau (ADR 0045) : il
+      // est ici, et dans la bibliothèque (« Créer un schéma »). Le brouillon
+      // qu'il remplace se rend (ADR 0008) ; en mode simple, six contre six.
+      {
+        id: 'board:new',
+        group: board,
+        label: t('board.new'),
+        keywords: t('schemas.create'),
+        run: () =>
+          replaceDraft(() => {
+            boardStore.getState().reset({ lite: mode === 'simple' });
+            offerEffectif(boardStore.getState().tactic.id);
+            void navigate('/');
+          }),
+      },
       // L'adversaire qui réagit (ADR 0032), comme une composition : d'un mot.
       ...(['noir', 'blanc'] as const).map(team => ({
         id: `board:defense:${team}`,
@@ -168,7 +186,7 @@ function useCommands(): Command[] {
           void navigate(`/lexique?terme=${encodeURIComponent(term.id)}`),
       })),
     ];
-  }, [t, lang, navigate, replaceDraft, schemas, seances]);
+  }, [t, lang, navigate, replaceDraft, mode, schemas, seances]);
 }
 
 /** Le dialogue de la palette, chargé à la première ouverture. */

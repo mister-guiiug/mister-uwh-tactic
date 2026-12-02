@@ -1,24 +1,33 @@
-import { useDeferredValue, useMemo } from 'react';
 import { Link } from 'react-router-dom';
-import { ChevronRight, Ellipsis, Redo2, Save, Undo2 } from 'lucide-react';
+import {
+  ChevronRight,
+  Ellipsis,
+  Presentation,
+  Redo2,
+  Save,
+  Share2,
+  Undo2,
+} from 'lucide-react';
 import { Button } from '@mister-guiiug/dev-pwa-config/react/button';
-import { ShareButton } from '@mister-guiiug/dev-pwa-config/react/share-button';
 import { useI18n } from '../../../i18n/index.ts';
 import { boardStore, useBoard } from '../store.ts';
-import { shareUrl } from '../share.ts';
 import type { SaveState } from '../saveState.ts';
-
-const appBase = () => `${window.location.origin}${import.meta.env.BASE_URL}`;
 
 interface Props {
   saveState: SaveState;
   onSave: () => void;
+  /** La présentation, d'un geste (ADR 0045). */
+  onPresent: () => void;
+  /** La feuille « Partager ». */
+  onShare: () => void;
+  /** Le menu court « ⋯ ». */
   onMenu: () => void;
 }
 
 /**
- * LA BARRE DU SCHÉMA : son nom, où il en est, et les quatre gestes qu'on fait
- * sans y penser — annuler, rétablir, enregistrer, et le reste sous « ⋯ ».
+ * LA BARRE DU SCHÉMA : son nom, où il en est, et un bouton par moment de
+ * l'application — annuler et enregistrer quand on PRÉPARE, « Présenter »
+ * quand on MONTRE, « Partager » quand on TRANSMET —, et le reste sous « ⋯ ».
  *
  * Avant la refonte, le nom était un champ de formulaire à libellé, suivi de
  * six boutons sur deux lignes ; le tableau commençait à 396 px sur un
@@ -28,21 +37,36 @@ interface Props {
  *
  * C'EST LA SEULE BARRE DU TABLEAU (ADR 0017) : l'en-tête de l'application
  * s'y efface. Dès 768 px, elle porte le fil « Schémas › », d'où l'on vient
- * et où l'on retourne, et « Partager », le geste qu'on fait après chaque
- * séance de préparation ; au téléphone, il reste sous « ⋯ ».
+ * et où l'on retourne.
+ *
+ * « PRÉSENTER » EST ICI, À TOUTES LES TAILLES (ADR 0045). C'est LE geste du
+ * bord du bassin, et il était au troisième groupe du menu « ⋯ », sous le pli
+ * au téléphone (relevé du 02/12/2026).
+ *
+ * AU TÉLÉPHONE, QUATRE PLACES ET PAS UNE DE PLUS : à 375 px, le titre garde
+ * ses 151 px, et il reste 192 px, soit quatre cibles de 44 px. « Présenter »
+ * prend celle de « Rétablir » : le geste le plus rare de la barre cède au
+ * geste du bord du bassin. « Rétablir » et « Partager » passent sous « ⋯ »
+ * (`ActionsMenu`), cachés ici par la feuille de style ; dès 768 px, les deux
+ * sont dans la barre.
+ *
+ * UN BOUTON RÉDUIT À SON ICÔNE GARDE SON NOM : le mot est masqué par la
+ * feuille de style, et `aria-label` le redit. Le texte visible et le nom
+ * accessible sont le même mot (WCAG 2.5.3).
  */
-export function WorkspaceBar({ saveState, onSave, onMenu }: Props) {
+export function WorkspaceBar({
+  saveState,
+  onSave,
+  onPresent,
+  onShare,
+  onMenu,
+}: Props) {
   const { t } = useI18n();
   const name = useBoard(s => s.tactic.name);
   const pristine = useBoard(s => s.tactic.updatedAt === s.tactic.createdAt);
   const canUndo = useBoard(s => s.past.length > 0);
   const canRedo = useBoard(s => s.future.length > 0);
-  const tactic = useBoard(s => s.tactic);
   const actions = boardStore.getState();
-  // Le lien encode tout le schéma : différé, il ne se recalcule pas à chaque
-  // pas d'un glissé, seulement quand le tableau se pose.
-  const shared = useDeferredValue(tactic);
-  const url = useMemo(() => shareUrl(shared, appBase()), [shared]);
 
   const status =
     saveState === 'saved'
@@ -91,6 +115,7 @@ export function WorkspaceBar({ saveState, onSave, onMenu }: Props) {
       <Button
         variant="ghost"
         iconOnly
+        className="uwh-bar__redo"
         aria-label={t('board.redo')}
         title={t('board.redoKeys')}
         disabled={!canRedo}
@@ -98,14 +123,30 @@ export function WorkspaceBar({ saveState, onSave, onMenu }: Props) {
       >
         <Redo2 size={20} aria-hidden="true" />
       </Button>
-      <ShareButton
-        className="uwh-bar__share"
-        title={tactic.name || t('board.untitled')}
-        text={t('schemas.shareText')}
-        url={url}
-        label={t('schemas.share')}
-        copiedLabel={t('schemas.copied')}
-      />
+      <Button
+        variant="outline"
+        className="uwh-bar__action uwh-bar__present"
+        aria-label={t('board.present')}
+        title={t('board.presentHint')}
+        onClick={onPresent}
+      >
+        <Presentation size={18} aria-hidden="true" />
+        <span className="uwh-bar__action-text" aria-hidden="true">
+          {t('board.present')}
+        </span>
+      </Button>
+      <Button
+        variant="secondary"
+        className="uwh-bar__action uwh-bar__share"
+        aria-label={t('board.share')}
+        aria-haspopup="dialog"
+        onClick={onShare}
+      >
+        <Share2 size={18} aria-hidden="true" />
+        <span className="uwh-bar__action-text" aria-hidden="true">
+          {t('board.share')}
+        </span>
+      </Button>
       <Button
         variant={saveState === 'saved' ? 'outline' : 'primary'}
         className="uwh-bar__save"

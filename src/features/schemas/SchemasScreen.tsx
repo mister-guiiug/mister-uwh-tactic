@@ -109,7 +109,8 @@ const loadCardSheets = () => Promise.all([loadTagEditor(), loadVersions()]);
 /**
  * LA BIBLIOTHÈQUE DES SCHÉMAS, en vignettes : on reconnaît une phase à son
  * dessin bien avant son nom. Chaque carte montre la première étape, le nom,
- * le nombre d'étapes et la date ; ouvrir, partager, exporter, supprimer.
+ * le nombre d'étapes et la date ; ouvrir, présenter, et le reste sous « ⋯ » :
+ * partager, exporter, étiqueter, dupliquer, supprimer.
  *
  * Un schéma ouvert REMPLACE le brouillon du tableau : si celui-ci porte des
  * modifications que la bibliothèque n'a pas, une notification permet de le
@@ -187,6 +188,21 @@ export function SchemasScreen() {
       boardStore.getState().load(tactic);
       if (arrived.has(tactic.id)) offerEffectif(tactic.id);
       void navigate('/');
+    });
+
+  /*
+   * « PRÉSENTER », DEPUIS LA VIGNETTE (ADR 0045) : au bord du bassin, on
+   * vient montrer une phase, pas la retoucher. Il fallait l'ouvrir, ouvrir
+   * « ⋯ », faire défiler, puis toucher. Le schéma s'ouvre au tableau, qui
+   * lance la présentation — la même demande que le lien pour les joueurs et
+   * les séances (`state.present`) —, et le brouillon qu'il remplace se rend
+   * comme à l'ouverture (ADR 0008).
+   */
+  const presentSchema = (tactic: Tactic) =>
+    replaceDraft(() => {
+      boardStore.getState().load(tactic);
+      noteUsage('presentedFromLibrary');
+      void navigate('/', { state: { present: true } });
     });
 
   // En mode simple, un schéma neuf part en six contre six (ADR 0020).
@@ -631,6 +647,12 @@ export function SchemasScreen() {
                   <div className="uwh-library__actions">
                     <Button variant="primary" onClick={() => open(schema)}>
                       {t('schemas.open')}
+                    </Button>
+                    <Button
+                      variant="outline"
+                      onClick={() => presentSchema(schema)}
+                    >
+                      {t('board.present')}
                     </Button>
                     <Popover
                       label={t('schemas.cardActions', { name })}

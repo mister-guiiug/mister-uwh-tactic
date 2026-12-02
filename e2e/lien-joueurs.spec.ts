@@ -1,6 +1,7 @@
 import { expect, test } from '@playwright/test';
 import { createTactic, playerId } from '../src/features/board/model.ts';
 import { encodeTactic, PLAYER_PREFIX } from '../src/features/board/share.ts';
+import { ouvrirPartager } from './gestes.ts';
 
 /**
  * LE LIEN « POUR LES JOUEURS » (ADR 0035) : ouvert dans un autre navigateur,
@@ -33,15 +34,15 @@ test.describe('@critical le lien pour les joueurs', () => {
     ).toHaveText('2');
   });
 
-  test('« Lien pour les joueurs » est au menu, et le QR code sait l’ouvrir', async ({
+  test('« Lien pour les joueurs » est dans « Partager », et le QR code sait l’ouvrir', async ({
     page,
   }) => {
     await page.goto('/');
-    await page.getByRole('button', { name: 'Plus d’actions' }).click();
+    const partage = await ouvrirPartager(page);
     await expect(
-      page.getByRole('button', { name: /^Lien pour les joueurs/ })
+      partage.getByRole('button', { name: /^Lien pour les joueurs/ })
     ).toBeVisible();
-    await page.getByRole('button', { name: /^Afficher le QR code/ }).click();
+    await partage.getByRole('button', { name: /^Afficher le QR code/ }).click();
     const qr = page.getByRole('dialog', { name: /QR/ });
     await qr.getByRole('tab', { name: 'Pour les joueurs' }).click();
     await expect(

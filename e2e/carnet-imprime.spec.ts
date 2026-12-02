@@ -1,4 +1,5 @@
 import { expect, test, type Page } from '@playwright/test';
+import { nouveauSchema } from './gestes.ts';
 
 /**
  * LE CARNET IMPRIMÉ (ADR 0037) : la sélection de la bibliothèque en livret,
@@ -24,8 +25,7 @@ test.describe('@critical le carnet imprimé', () => {
       .first()
       .click();
     await enregistrer(page, 'Sortie de mur');
-    await page.getByRole('button', { name: 'Plus d’actions' }).click();
-    await page.getByRole('button', { name: /^Nouveau schéma/ }).click();
+    await nouveauSchema(page);
     await enregistrer(page, 'Relais au fond');
 
     await page.goto('/schemas');

@@ -32,3 +32,9 @@ ADR 0022).
   de modifier sa copie : le lien ne verrouille pas, il oriente.
 - Un même schéma a deux adresses ; le carnet et la séance gardent leurs
   propres liens.
+
+## Suivi
+
+- **02/12/2026** — « Lien pour les joueurs » n'est plus au menu « ⋯ » : il
+  est dans la feuille « Partager », avec le lien ordinaire et le QR code
+  (ADR 0045).

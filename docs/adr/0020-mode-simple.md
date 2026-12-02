@@ -101,3 +101,7 @@ effacer.**
   - **le guide attend sur une phase arrivée déjà écrite** : il n'en reste
     que l'anneau, sur « Lire », et ses quatre gestes reviennent au premier
     tableau vide.
+- **02/12/2026** — **La 3D ne se regarde plus depuis « ⋯ »** : un bouton
+  posé sur le terrain, à côté de « Calques », y mène d'un geste et en
+  revient. « Présenter » est dans la barre, en mode simple comme en mode
+  complet (ADR 0045).

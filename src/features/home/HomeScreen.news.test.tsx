@@ -155,16 +155,14 @@ describe('« Quoi de neuf » sur l’accueil', () => {
     expect(screen.getByTestId('ou')).toHaveTextContent('/match');
   });
 
-  it('le lien pour les joueurs ouvre le menu où il est', async () => {
+  it('le lien pour les joueurs ouvre la feuille « Partager », où il est', async () => {
     const user = userEvent.setup();
     monter();
     const region = within(await carte());
     await user.click(region.getByRole('link', { name: /^Le lien pour les/ }));
-    const menu = await screen.findByRole('dialog', {
-      name: 'Actions du schéma',
-    });
+    const feuille = await screen.findByRole('dialog', { name: 'Partager' });
     expect(
-      within(menu).getByRole('button', { name: /^Lien pour les joueurs/ })
+      within(feuille).getByRole('button', { name: /^Lien pour les joueurs/ })
     ).toBeInTheDocument();
   });
 

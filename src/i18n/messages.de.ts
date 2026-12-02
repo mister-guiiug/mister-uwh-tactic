@@ -29,9 +29,8 @@ export const de: Messages = {
     workspace: 'Arbeitsbereich',
     statusSaved: 'Gespeichert',
     layers: 'Ebenen',
-    menuShare: 'Teilen',
-    menuShow: 'Zeigen',
-    menuSchema: 'Spielzug',
+    share: 'Teilen',
+    shareHint: 'Link, Bild, Video, QR-Code, Blatt zum Ausdrucken.',
     toolSelectShort: 'Wählen',
     toolMoveShort: 'Bewegen',
     cameraPovShort: 'Spieler',
@@ -42,8 +41,6 @@ export const de: Messages = {
     statusDirty: 'Seit dem Speichern geändert',
     statusDraft: 'Ungespeicherter Entwurf',
     more: 'Weitere Aktionen',
-    menuTitle: 'Aktionen für den Spielzug',
-    newHint: 'Beginnt neu mit einer leeren Tafel, in Startaufstellung.',
     presentHint: 'Vollbild, der Bildschirm bleibt an.',
     steps: 'Schritte',
     stepChip: 'Schritt {step}',
@@ -164,7 +161,6 @@ export const de: Messages = {
     saved: '„{name}“ gespeichert.',
     saveFailed: 'Speichern nicht möglich: Der Speicher hat abgelehnt.',
     new: 'Neuer Spielzug',
-    newDone: 'Leere Tafel, in Startaufstellung.',
     sharedOpened:
       'Geteilter Spielzug geöffnet. Speichere ihn, um ihn zu behalten.',
     sharedInvalid: 'Dieser Link ist unlesbar oder unvollständig.',
@@ -594,8 +590,6 @@ export const de: Messages = {
     print: 'Blatt drucken',
     video: 'Video aufnehmen',
     recording: 'Aufnahme läuft…',
-    videoHint:
-      'Das Video wird aus der 3D-Ansicht aufgenommen: Öffne sie zuerst.',
     videoNeeds3d: 'Öffne die 3D-Ansicht, um das Video aufzunehmen.',
     videoSaved: 'Video gespeichert.',
     videoUnsupported: 'Dieser Browser kann kein Video aufnehmen.',
@@ -701,7 +695,6 @@ export const de: Messages = {
     carried: 'Ein danach hinzugefügter Schritt behält sie.',
   },
   learn: {
-    group: 'Lernen',
     action: 'Du bist dran',
     hint: 'Stell einen Spieler neu auf, Schritt für Schritt.',
     oneStep: 'Es braucht mindestens zwei Schritte.',
@@ -946,7 +939,6 @@ export const de: Messages = {
     emptyHint:
       'Ein Spielzug ist eine Spielphase in Schritten. Beginne einen auf der Tafel oder öffne ein Beispiel, um zu sehen, was er zeigen kann.',
     open: 'Öffnen',
-    share: 'Teilen',
     shareText: 'Ein Unterwasserhockey-Spielzug, zu öffnen in Mister UWH Tactic',
     copied: 'Link kopiert',
     export: 'Exportieren',

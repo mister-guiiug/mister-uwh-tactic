@@ -1,4 +1,5 @@
 import { expect, test, type Page } from '@playwright/test';
+import { nouveauSchema } from './gestes.ts';
 
 /**
  * LE CARNET DE JEU DE BOUT EN BOUT (ADR 0023) : l'entraîneur coche deux
@@ -16,8 +17,7 @@ const enregistrer = async (page: Page, nom: string) => {
 };
 
 const nouveau = async (page: Page, nom: string) => {
-  await page.getByRole('button', { name: 'Plus d’actions' }).click();
-  await page.getByRole('button', { name: /^Nouveau schéma/ }).click();
+  await nouveauSchema(page);
   await enregistrer(page, nom);
 };
 

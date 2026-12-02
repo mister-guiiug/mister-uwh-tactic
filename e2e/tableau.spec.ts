@@ -2,6 +2,7 @@ import { expect, test, type Page } from '@playwright/test';
 import sharp from 'sharp';
 import { createTactic, playerId } from '../src/features/board/model.ts';
 import { encodeTactic } from '../src/features/board/share.ts';
+import { nouveauSchema, retablir, voirEn3d } from './gestes.ts';
 import { ouvrirOnglet, poignee } from './panneau.ts';
 
 /**
@@ -67,15 +68,9 @@ test.describe('@critical le tableau tactique', () => {
       .locator('[data-dwc="bottom-nav"]')
       .getByRole('link', { name: 'Tableau' })
       .click();
-    // « Nouveau schéma » est rangé sous « ⋯ » depuis la refonte (ADR 0016).
-    await page.getByRole('button', { name: 'Plus d’actions' }).click();
-    // Sans dialogue : le tableau repart tout de suite, « Annuler » le rend
-    // pendant huit secondes (ADR 0008).
-    await page.getByRole('button', { name: /^Nouveau schéma/ }).click();
-    await expect(
-      page.getByText('Tableau vierge, à l’engagement.')
-    ).toBeVisible();
-    await expect(page.getByLabel('Nom du schéma')).toHaveValue('');
+    // « Nouveau schéma » a quitté le menu « ⋯ » (ADR 0045) : la palette le
+    // garde. Sans dialogue : le tableau repart tout de suite.
+    await nouveauSchema(page);
 
     await page
       .locator('[data-dwc="bottom-nav"]')
@@ -97,8 +92,8 @@ test.describe('@critical le tableau tactique', () => {
     await page.getByRole('button', { name: `Actions pour « ${nom} »` }).click();
     await page.getByRole('button', { name: 'Supprimer', exact: true }).click();
     await expect(carte).toHaveCount(0);
-    // La notification de la suppression : celle du tableau vierge, plus haut,
-    // a aussi son « Annuler ».
+    // La notification de la suppression, et pas une autre : celle d'un
+    // brouillon remplacé a aussi son « Annuler ».
     await page
       .locator('[data-dwc="toast"]', { hasText: 'supprimé' })
       .getByRole('button', { name: 'Annuler' })
@@ -259,7 +254,7 @@ test.describe('@critical le tableau tactique', () => {
     const errors: string[] = [];
     page.on('pageerror', error => errors.push(error.message));
     await page.goto('/');
-    await page.getByRole('tab', { name: '3D' }).click();
+    await voirEn3d(page);
     // Avec WebGL, la scène ; sans, le message qui le dit. Jamais une page
     // cassée : le morceau three.js doit se charger et se monter.
     await expect(
@@ -288,7 +283,8 @@ test.describe('@critical le tableau tactique', () => {
     await expect.poll(moved).toBeCloseTo(0.5);
     await page.getByRole('button', { name: 'Annuler', exact: true }).click();
     await expect.poll(moved).toBeCloseTo(0);
-    await page.getByRole('button', { name: 'Rétablir' }).click();
+    // Dans la barre, ou sous « ⋯ » au téléphone (ADR 0045).
+    await retablir(page);
     await expect.poll(moved).toBeCloseTo(0.5);
   });
 
@@ -381,7 +377,7 @@ test.describe('@critical le tableau tactique', () => {
   test('la vue 3D montre le bassin et les arbitres', async ({ page }) => {
     await page.emulateMedia({ reducedMotion: 'reduce' });
     await page.goto('/');
-    await page.getByRole('tab', { name: '3D' }).click();
+    await voirEn3d(page);
     const canvas = page.getByRole('img', { name: /Vue 3D du bassin/ });
     const fallback = page.getByText(/La 3D n’est pas disponible/);
     await expect(canvas.or(fallback)).toBeVisible({ timeout: 15_000 });
@@ -405,19 +401,60 @@ test.describe('@critical le tableau tactique', () => {
 });
 
 test.describe('@critical les finitions de l’espace de travail', () => {
-  test('« Nouveau schéma » repart tout de suite, et « Annuler » rend le tableau', async ({
+  /*
+   * « NOUVEAU SCHÉMA » A QUITTÉ LE MENU « ⋯ » (ADR 0045) : il est dans la
+   * palette, et dans la bibliothèque sous le nom de « Créer un schéma ». Par
+   * l'un comme par l'autre, le brouillon non enregistré se rend (ADR 0008).
+   */
+  test('« Nouveau schéma », depuis la palette, repart tout de suite, et « Annuler » rend le tableau', async ({
     page,
   }) => {
     await page.goto('/');
     await page.getByLabel('Nom du schéma').fill('À garder');
-    await page.getByRole('button', { name: 'Plus d’actions' }).click();
-    await page.getByRole('button', { name: /^Nouveau schéma/ }).click();
-    await expect(page.getByLabel('Nom du schéma')).toHaveValue('');
+    await nouveauSchema(page);
     await page
-      .locator('[data-dwc="toast"]', { hasText: 'Tableau vierge' })
+      .locator('[data-dwc="toast"]', { hasText: 'brouillon du tableau' })
       .getByRole('button', { name: 'Annuler' })
       .click();
     await expect(page.getByLabel('Nom du schéma')).toHaveValue('À garder');
+  });
+
+  test('« Créer un schéma », depuis la bibliothèque, aussi', async ({
+    page,
+  }) => {
+    await page.goto('/');
+    await page.getByLabel('Nom du schéma').fill('À garder');
+    await page
+      .locator('[data-dwc="bottom-nav"]')
+      .getByRole('link', { name: 'Schémas' })
+      .click();
+    await page.getByRole('button', { name: 'Créer un schéma' }).click();
+    await expect(page.getByLabel('Nom du schéma')).toHaveValue('');
+    await page
+      .locator('[data-dwc="toast"]', { hasText: 'brouillon du tableau' })
+      .getByRole('button', { name: 'Annuler' })
+      .click();
+    await expect(page.getByLabel('Nom du schéma')).toHaveValue('À garder');
+  });
+
+  test('le menu « ⋯ » est court, et tient sans défiler', async ({ page }) => {
+    await page.goto('/');
+    await page.getByRole('button', { name: 'Plus d’actions' }).click();
+    const menu = page.getByRole('dialog', { name: 'Plus d’actions' });
+    // Ce qui n'a pas d'autre place : apprendre, changer de mode — et, au
+    // téléphone, « Partager », que la barre n'a pas la place de porter.
+    const entrees = menu.locator('.uwh-menu__item');
+    await expect(entrees.filter({ hasText: 'À toi de jouer' })).toBeVisible();
+    await expect(entrees.filter({ hasText: 'Mode simple' })).toBeVisible();
+    expect(await entrees.count()).toBeLessThanOrEqual(4);
+    // Ce qui a trouvé sa place ailleurs n'y est plus.
+    for (const parti of ['Présenter', 'Nouveau schéma', 'Imprimer la fiche']) {
+      await expect(menu.getByRole('button', { name: parti })).toHaveCount(0);
+    }
+    const corps = menu.locator('[data-dwc="sheet-body"]');
+    expect(
+      await corps.evaluate(el => el.scrollHeight - el.clientHeight)
+    ).toBeLessThanOrEqual(0);
   });
 
   test('virgule et point changent d’étape, hors d’une saisie', async ({
