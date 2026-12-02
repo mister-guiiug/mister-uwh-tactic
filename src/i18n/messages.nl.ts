@@ -28,9 +28,8 @@ export const nl: Messages = {
     workspace: 'Werkruimte',
     statusSaved: 'Opgeslagen',
     layers: 'Lagen',
-    menuShare: 'Delen',
-    menuShow: 'Tonen',
-    menuSchema: 'Tactiek',
+    share: 'Delen',
+    shareHint: 'Link, afbeelding, video, QR-code, printbaar blad.',
     toolSelectShort: 'Kiezen',
     toolMoveShort: 'Verplaatsen',
     cameraPovShort: 'Speler',
@@ -41,8 +40,6 @@ export const nl: Messages = {
     statusDirty: 'Gewijzigd sinds het opslaan',
     statusDraft: 'Niet-opgeslagen concept',
     more: 'Meer acties',
-    menuTitle: 'Acties voor de tactiek',
-    newHint: 'Begint opnieuw met een leeg bord, in startopstelling.',
     presentHint: 'Volledig scherm, het scherm blijft aan.',
     steps: 'Stappen',
     stepChip: 'Stap {step}',
@@ -58,11 +55,6 @@ export const nl: Messages = {
     mirrorHint:
       'De spelers in het water, de puck en de pijlen wisselen van kant; officials en wisselspelers blijven staan.',
     mirrored: 'Tactiek gespiegeld.',
-    tipsTitle: 'Eerste stappen',
-    tip1: 'Tik op een speler en sleep hem. Knijp in het bord om te zoomen.',
-    tip2: '‘+’ onder het bord voegt een stap toe, een kopie van de huidige: je verplaatst alleen wie beweegt.',
-    tip3: '‘⋯’ deelt de tactiek: link, afbeelding van de stap, QR-code, printbaar blad.',
-    tipsDone: 'Begrepen',
     poolDefault:
       'Bad voor nieuwe tactieken: {length} × {width} m, {depth} m diep.',
     poolRemember: 'Dit bad onthouden voor nieuwe tactieken',
@@ -135,8 +127,7 @@ export const nl: Messages = {
     blackSubs: 'Wisselspelers zwart',
     deckRefereeShown: 'Hoofdscheidsrechter, op de kant',
     formation: 'Opstelling',
-    formationHint:
-      'Zet de zes spelers in het water van één team neer, op de eigen helft, in de huidige stap. Van voor naar achter gelezen: 3-2-1 is drie aanvallers (linksvoor, midvoor, rechtsvoor), twee halfs en een achterste man: LV, MV, RV, LH, RH en A zodra ze benoemd zijn.',
+    formationHint: 'Zet het team op de eigen helft, in de huidige stap.',
     formationTeam: 'Team',
     formationPick: 'Opstelling',
     formationApply: 'Team neerzetten',
@@ -170,7 +161,6 @@ export const nl: Messages = {
     saved: '‘{name}’ opgeslagen.',
     saveFailed: 'Opslaan mislukt: de opslag weigerde.',
     new: 'Nieuwe tactiek',
-    newDone: 'Leeg bord, in startopstelling.',
     sharedOpened: 'Gedeelde tactiek geopend. Sla hem op om hem te bewaren.',
     sharedInvalid: 'Deze deellink is onleesbaar of onvolledig.',
     previous: 'Vorige stap',
@@ -256,10 +246,8 @@ export const nl: Messages = {
     token: 'Fiche',
     step: 'Stap',
     teams: 'Teams',
-    rules: 'Regels',
-    pool: 'Bad',
-    expand: 'Paneel vergroten',
-    collapse: 'Paneel verkleinen',
+    pitch: 'Veld',
+    addNote: 'Aanwijzing toevoegen',
     alerts: {
       one: '{count} waarschuwing',
       other: '{count} waarschuwingen',
@@ -318,8 +306,15 @@ export const nl: Messages = {
   },
   plus: {
     title: 'Meer',
+    groups: {
+      pool: 'Aan de badrand',
+      club: 'Mijn club',
+      app: 'Applicatie',
+    },
     settingsHint: 'Uiterlijk, taal, je gegevens, synchronisatie.',
-    accountHint: 'Inloggen, als er een synchronisatie is ingesteld.',
+    accountHintOn:
+      'Vind je tactieken, trainingen en notities terug op elk apparaat.',
+    accountHintOff: 'Accounts zijn niet ingeschakeld in deze installatie.',
     aboutHint: 'Wat de app doet, en haar zusters uit de familie.',
     lexiqueHint: 'De woorden van het spel, in vijf talen.',
     notesHint: 'Je trainingsnotities, training na training.',
@@ -463,6 +458,15 @@ export const nl: Messages = {
     issueTitle: 'Eenvoudige modus: wat er hapert',
     mailIntro: 'Wat er moeilijk is aan het bord, en op welk apparaat:',
   },
+  welcome: {
+    title: 'Welkom',
+    intro:
+      'Bereid een spelfase voor, laat ze zien aan de badrand, stuur ze naar je spelers.',
+    allExamples: 'Alle voorbeelden',
+    blank: 'Beginnen met een leeg bord',
+    modeSimple: 'Eenvoudige modus. De volledige modus staat onder ‘⋯’.',
+    modeAdvanced: 'Volledige modus. De eenvoudige modus staat onder ‘⋯’.',
+  },
   simple: {
     title: 'Eenvoudige modus',
     hint: 'Tik op een speler om hem in te stellen; sleep hem om hem te verplaatsen.',
@@ -470,12 +474,12 @@ export const nl: Messages = {
     dive: 'Duiken',
     surface: 'Naar boven',
     pass: 'Pass naar…',
+    puckShort: 'Puck',
+    passShort: 'Pass',
+    swimShort: 'Route',
     passPick: 'Tik op de speler die de pass ontvangt.',
     cancel: 'Annuleren',
     deselect: 'Deze speler niet meer kiezen',
-    welcome:
-      'Eenvoudige modus: zes tegen zes, pionnen, het belangrijkste onder je vinger. De volledige modus houdt al de rest.',
-    keep: 'Eenvoudige modus houden',
     toAdvanced: 'Volledige modus',
     toSimple: 'Eenvoudige modus',
     modeHint:
@@ -537,9 +541,7 @@ export const nl: Messages = {
     counter: 'Op de bodem',
     layer: 'De teller ‘Op de bodem’',
     title: 'Duiken of naar boven',
-    hint: 'Het hele team in het water, bij stap {step}. Wisselspelers blijven op de bank; een drager die bovenkomt, laat de puck los.',
-    teamDive: 'Het hele team duikt',
-    teamUp: 'Het hele team komt boven',
+    hint: 'Bij stap {step}; wisselspelers blijven op de bank.',
   },
   situations: {
     title: 'Spelsituaties uit het reglement',
@@ -587,8 +589,6 @@ export const nl: Messages = {
     print: 'Blad afdrukken',
     video: 'Video opnemen',
     recording: 'Bezig met opnemen…',
-    videoHint:
-      'De video wordt opgenomen vanuit de 3D-weergave: open die eerst.',
     videoNeeds3d: 'Open de 3D-weergave om de video op te nemen.',
     videoSaved: 'Video opgeslagen.',
     videoUnsupported: 'Deze browser kan geen video opnemen.',
@@ -694,7 +694,6 @@ export const nl: Messages = {
     carried: 'Een stap die je hierna toevoegt, houdt ze.',
   },
   learn: {
-    group: 'Leren',
     action: 'Jouw beurt',
     hint: 'Zet één speler opnieuw neer, stap voor stap.',
     oneStep: 'Er zijn minstens twee stappen nodig.',
@@ -936,7 +935,6 @@ export const nl: Messages = {
     emptyHint:
       'Een tactiek is een spelfase in stappen. Begin er een op het bord, of open een voorbeeld om te zien wat hij kan tonen.',
     open: 'Openen',
-    share: 'Delen',
     shareText: 'Een onderwaterhockeytactiek, om te openen in Mister UWH Tactic',
     copied: 'Link gekopieerd',
     export: 'Exporteren',

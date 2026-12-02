@@ -1,12 +1,13 @@
 /**
- * Les onglets du panneau contextuel, dans leur ordre d'affichage (ADR 0017).
+ * Les onglets du panneau contextuel, dans leur ordre d'affichage (ADR 0046).
  *
- * Cinq, rangés par OBJET : l'étape (ouverte en arrivant), le jeton (qui
- * s'ouvre au choix d'un joueur), les équipes, le règlement, le bassin.
- * L'apnée a rejoint la frise — c'est une affaire de temps —, l'affichage le
- * menu « Calques » posé sur le terrain.
+ * Quatre, rangés par OBJET : l'étape (ouverte en arrivant), le jeton (qui
+ * s'ouvre au choix d'un joueur), les équipes, le terrain. « Règles » et
+ * « Bassin » en faisaient deux pour douze contrôles : ils sont réunis dans
+ * « Terrain ». L'apnée est dans la frise — c'est une affaire de temps —,
+ * l'affichage dans le menu « Calques » posé sur le terrain (ADR 0017).
  */
-export const PANEL_TABS = ['step', 'token', 'teams', 'rules', 'pool'] as const;
+export const PANEL_TABS = ['step', 'token', 'teams', 'pitch'] as const;
 
 export type PanelTab = (typeof PANEL_TABS)[number];
 

@@ -20,6 +20,12 @@ export const newsStore = createVersionedStore<Seen>({
 interface NewsState {
   /** La carte est à montrer. */
   shown: boolean;
+  /**
+   * L'appareil n'avait jamais servi, à la première lecture de la page : c'est
+   * lui que l'accueil du premier lancement attend (`home/welcome.ts`,
+   * ADR 0047). Lu ici, avant que le lot ne soit marqué réglé.
+   */
+  newcomer: boolean;
   /** Fermer : ce lot est réglé, la carte ne revient qu'au suivant. */
   close: () => void;
 }
@@ -52,6 +58,7 @@ export function createNews(
     if (decided === 'newcomer') newsStore.save({ seen: lot });
     return {
       shown: decided === 'show',
+      newcomer: decided === 'newcomer',
       close: () => {
         newsStore.save({ seen: lot });
         set({ shown: false });

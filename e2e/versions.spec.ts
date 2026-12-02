@@ -17,7 +17,9 @@ const enregistrer = async (page: Page) => {
   await expect(page.getByText(/Enregistré/).first()).toBeVisible();
 };
 
-const etape2 = (page: Page) => page.getByRole('button', { name: /^Étape 2\b/ });
+// La pastille de la frise, pas la poignée du panneau (« Étape 2 / 2 · … »).
+const etape2 = (page: Page) =>
+  page.getByRole('button', { name: /^Étape 2(,|$)/ });
 
 test.describe('@critical les versions d’un schéma', () => {
   test('enregistrer, retoucher, réenregistrer, puis revenir à la version d’avant', async ({

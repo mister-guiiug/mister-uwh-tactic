@@ -1,6 +1,7 @@
 import { expect, test } from '@playwright/test';
 import { createTactic, playerId } from '../src/features/board/model.ts';
 import { encodeTactic } from '../src/features/board/share.ts';
+import { ouvrirOnglet } from './panneau.ts';
 
 /**
  * SUIVRE UN JOUEUR, VOIR TOUTE LA PHASE (ADR 0036) : sa nage d'un trait sur
@@ -27,7 +28,7 @@ test.describe('@critical suivre un joueur', () => {
       .getByRole('button', { name: /^Blanc 1,/ })
       .first()
       .click();
-    await page.getByRole('tab', { name: /^Jeton/ }).click();
+    await ouvrirOnglet(page, 'Jeton');
     await page.getByRole('button', { name: 'Suivre sa nage' }).click();
 
     const path = page.locator(`.uwh-path[data-path="${playerId('blanc', 1)}"]`);

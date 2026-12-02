@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react';
 import { boardStore, useBoard } from '../store.ts';
 import { playerId, type Step } from '../model.ts';
+import { useWrittenId } from '../written.ts';
 
 /** Les quatre gestes, dans l'ordre : descendre, le palet, une étape, lire. */
 export const GESTURES = ['dive', 'puck', 'step', 'play'] as const;
@@ -23,6 +24,14 @@ export interface GuideProgress {
   at: number;
   finished: boolean;
   target: GuideTarget | null;
+  /**
+   * LE GUIDE ATTEND (ADR 0047) : la phase du tableau est arrivée déjà écrite
+   * — un exemple, un schéma ouvert, un lien reçu. Ses quatre gestes sont ceux
+   * d'une première phase ; ils reviennent au premier tableau vide. D'ici là,
+   * il n'en reste que le doigt, sur « Lire » (`target`), le seul geste qui
+   * ait un sens sur une phase que l'on n'a pas écrite.
+   */
+  waiting: boolean;
 }
 
 const isField = (id: string) => !id.startsWith('arbitre') && id !== 'palet';
@@ -66,19 +75,34 @@ export function useGuideProgress(): GuideProgress {
   const steps = useBoard(s => s.tactic.steps);
   const index = useBoard(s => s.step);
   const selected = useBoard(s => s.selected);
-  const [played, setPlayed] = useState(false);
+  const docId = useBoard(s => s.doc.id);
+  const waiting = useWrittenId() === docId;
+  // LA PHASE LUE, ET LAQUELLE : un exemple joué ne vaut pas pour la phase
+  // qu'on écrira ensuite, dont le dernier geste reste à faire.
+  const [playedDoc, setPlayedDoc] = useState<string | null>(null);
 
   // La lecture lancée, une fois : on l'écoute dans le magasin plutôt que de
   // la recopier dans un effet à chaque rendu.
   useEffect(
     () =>
       boardStore.subscribe(state => {
-        if (state.playing && state.tactic.steps.length > 1) setPlayed(true);
+        if (state.playing && state.tactic.steps.length > 1) {
+          setPlayedDoc(state.doc.id);
+        }
       }),
     []
   );
 
+  const played = playedDoc === docId;
   const current = steps[index];
+  if (waiting) {
+    return {
+      at: -1,
+      finished: false,
+      target: !played && steps.length > 1 ? { control: 'play' } : null,
+      waiting,
+    };
+  }
   const met = [
     Object.entries(current?.poses ?? {}).some(
       ([id, pose]) => isField(id) && pose.surface === false
@@ -92,5 +116,6 @@ export function useGuideProgress(): GuideProgress {
     at,
     finished: at === -1,
     target: guideTarget(at, selected, current),
+    waiting,
   };
 }

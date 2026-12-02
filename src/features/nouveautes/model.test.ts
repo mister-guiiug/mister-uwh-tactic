@@ -47,12 +47,16 @@ describe('« Quoi de neuf » : les traces d’un usage', () => {
   });
 
   it.each([
-    // Un toucher sur la carte d'accueil — et toute la suite e2e le pose.
+    // Un toucher dans « ⋯ » ou Réglages — et toute la suite e2e le pose.
     [':mode'],
     // Écrit tout seul par le mode simple à la première ouverture.
     ['tableau'],
     // Le lot réglé lui-même, et ce qui n'est pas un geste.
     ['nouveautes'],
+    // L'accueil du premier lancement encore dû, et une phase arrivée écrite
+    // (ADR 0047) : un exemple regardé ne fait pas un habitué.
+    [':accueil'],
+    [':phase-recue'],
     [':usage-compte'],
   ])('« %s » n’en est pas une', key => {
     expect(usedBefore([key], neuf)).toBe(false);

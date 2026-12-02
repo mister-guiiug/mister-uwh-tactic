@@ -1,4 +1,5 @@
 import { expect, test, type Page } from '@playwright/test';
+import { ouvrirOnglet } from './panneau.ts';
 
 /**
  * QUI EST AU FOND (ADR 0042), de bout en bout, en mode complet : le jeton
@@ -44,10 +45,8 @@ test.describe('@critical qui est au fond', () => {
     page,
   }) => {
     await page.goto('/');
-    await page.getByRole('tab', { name: 'Équipes', exact: true }).click();
-    await page
-      .getByRole('button', { name: 'Toute l’équipe plonge (Blancs)' })
-      .click();
+    await ouvrirOnglet(page, 'Équipes');
+    await page.getByRole('button', { name: 'Plonger (Blancs)' }).click();
     await expect(chip(page, 'blanc')).toHaveText('6');
     await expect(chip(page, 'noir')).toHaveText('0');
     await expect(token(page, 'blanc-1')).toHaveAttribute(
@@ -66,7 +65,7 @@ test.describe('@critical qui est au fond', () => {
       'surface'
     );
     await expect(
-      page.getByRole('button', { name: 'Toute l’équipe plonge (Blancs)' })
+      page.getByRole('button', { name: 'Plonger (Blancs)' })
     ).toBeDisabled();
 
     await page.getByRole('button', { name: 'Annuler', exact: true }).click();
@@ -79,7 +78,7 @@ test.describe('@critical qui est au fond', () => {
 
   test('une sélection plonge puis remonte d’un geste', async ({ page }) => {
     await page.goto('/');
-    await page.getByRole('tab', { name: 'Jeton', exact: true }).click();
+    await ouvrirOnglet(page, 'Jeton');
     const panneau = page.getByRole('tabpanel');
     await panneau
       .getByRole('button', { name: 'Sélectionner les Noirs' })

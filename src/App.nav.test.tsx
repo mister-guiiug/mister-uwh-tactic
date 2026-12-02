@@ -51,10 +51,13 @@ beforeEach(() => {
   localStorage.setItem('dwc_locale', 'fr');
 });
 
+const matchMedia = window.matchMedia;
+
 afterEach(() => {
   cleanup();
   localStorage.clear();
   window.history.replaceState(null, '', '/');
+  window.matchMedia = matchMedia;
 });
 
 describe('sous un basename, la barre dit où l’on est', () => {
@@ -99,5 +102,66 @@ describe('sous un basename, la barre dit où l’on est', () => {
     const entree = monterSous('/seances/une-seance');
 
     expect(entree(/^Séances/)).toHaveAttribute('aria-current', 'page');
+  });
+});
+
+/**
+ * LE RAIL DU BUREAU SUIT LE RANGEMENT DE « PLUS » (ADR 0047) : après les
+ * trois entrées de chaque entraînement, le match, l'effectif et les notes,
+ * puis l'application, au pied du rail.
+ */
+describe('sur grand écran, le rail', () => {
+  beforeEach(() => {
+    // Dès 64 rem : trois régions, et le rail à la place de la barre basse.
+    window.matchMedia = (query: string) =>
+      ({
+        matches: query.includes('min-width: 64rem'),
+        media: query,
+        onchange: null,
+        addEventListener: () => {},
+        removeEventListener: () => {},
+        addListener: () => {},
+        removeListener: () => {},
+        dispatchEvent: () => false,
+      }) as MediaQueryList;
+  });
+
+  const liens = () =>
+    within(
+      screen.getByRole('navigation', { name: 'Navigation principale' })
+    ).getAllByRole('link');
+
+  it('range ses dix entrées par usage, l’application en dernier', () => {
+    monterSous('/schemas');
+    expect(
+      liens().map(
+        lien => lien.querySelector('[data-dwc="bottom-nav-label"]')?.textContent
+      )
+    ).toEqual([
+      'Tableau',
+      'Schémas',
+      'Séances',
+      'Match',
+      'Effectif',
+      'Notes',
+      'Lexique',
+      'Réglages',
+      'Compte',
+      'À propos',
+    ]);
+  });
+
+  it('le pied commence à l’application : le match n’y est plus', () => {
+    monterSous('/schemas');
+    const pied = liens().filter(lien =>
+      lien.classList.contains('uwh-nav-foot')
+    );
+    expect(pied).toHaveLength(1);
+    expect(pied[0]).toHaveAttribute('href', `${BASE}/lexique`);
+  });
+
+  it('marque « Match » comme page actuelle, sans passer par « Plus »', () => {
+    const entree = monterSous('/match');
+    expect(entree(/^Match/)).toHaveAttribute('aria-current', 'page');
   });
 });

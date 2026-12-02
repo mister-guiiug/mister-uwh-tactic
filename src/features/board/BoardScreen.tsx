@@ -46,8 +46,10 @@ import {
   type Tool,
   type View,
 } from './workspace/BoardToolbar.tsx';
+import type { ActionsSheet } from './workspace/ActionsMenu.tsx';
 import { ContextPanel, type SheetState } from './workspace/ContextPanel.tsx';
 import { LayersPopover } from './workspace/LayersPopover.tsx';
+import { ViewToggle } from './workspace/ViewToggle.tsx';
 import { TermText } from '../lexique/TermText.tsx';
 import { useSeancePlay } from '../seances/play.ts';
 import { useDescribeStep } from './useDescribeStep.ts';
@@ -95,14 +97,11 @@ const Inspector = lazy(() =>
 const TeamsPanel = lazy(() =>
   loadSecondary().then(m => ({ default: m.TeamsPanel }))
 );
-const RulesPanel = lazy(() =>
-  loadSecondary().then(m => ({ default: m.RulesPanel }))
+const PitchPanel = lazy(() =>
+  loadSecondary().then(m => ({ default: m.PitchPanel }))
 );
 const ApneaPanel = lazy(() =>
   loadSecondary().then(m => ({ default: m.ApneaPanel }))
-);
-const PoolPanel = lazy(() =>
-  loadSecondary().then(m => ({ default: m.PoolPanel }))
 );
 const ActionsMenu = lazy(() =>
   loadSecondary().then(m => ({ default: m.ActionsMenu }))
@@ -184,16 +183,19 @@ const typing = (target: EventTarget | null) =>
  * rangent au bas du panneau, pour que l'accueil tienne dans l'écran sans
  * défiler (ADR 0017).
  *
- * `notice` est une carte que l'accueil pose au-dessus du terrain — « Quoi de
- * neuf » (ADR 0039). Une carte à la fois : elle attend que le choix du mode
- * et le guide de la première phase soient passés, et l'avis sur le mode
- * simple attend qu'elle soit fermée.
+ * `welcome` et `notice` sont deux cartes que l'accueil pose au-dessus du
+ * terrain : celle du premier lancement (ADR 0047), et « Quoi de neuf »
+ * (ADR 0039). UNE CARTE À LA FOIS, dans cet ordre : l'accueil du premier
+ * lancement, le guide de la première phase, « Quoi de neuf », puis l'avis sur
+ * le mode simple. Chacune attend que la précédente soit passée.
  */
 export function BoardScreen({
   aside,
+  welcome,
   notice,
 }: {
   aside?: ReactNode;
+  welcome?: ReactNode;
   notice?: ReactNode;
 }) {
   const { t, fmt } = useI18n();
@@ -211,16 +213,23 @@ export function BoardScreen({
    * LE MODE SIMPLE (ADR 0020) : des pions, des gestes, une frise courte, ni
    * outils ni onglets. Il cache, il n'efface rien.
    */
-  const { mode, chosen, choose } = useUiMode();
+  const { mode, choose } = useUiMode();
   const simple = mode === 'simple';
   /** « Passe à… » : le passeur, en attendant qu'on touche le receveur. */
   const [passFrom, setPassFrom] = useState<string | null>(null);
   const [guided, setGuided] = useLocalStorage<boolean>(GUIDE_KEY, false);
   const guide = useGuideProgress();
-  const guiding = simple && chosen && !guided;
   // Une carte à la fois au-dessus du terrain : au téléphone, deux cartes
   // empilées ne laissaient presque rien au bassin (21/11/2026).
-  const noticeShown = !!notice && !(simple && !chosen) && !guiding;
+  const welcoming = !!welcome;
+  /*
+   * LE GUIDE EST CELUI D'UNE PREMIÈRE PHASE (ADR 0047) : il passe après
+   * l'accueil, et attend sur une phase arrivée déjà écrite — un exemple, un
+   * schéma ouvert. Il n'en reste alors que le doigt, sur « Lire ».
+   */
+  const guideOwed = simple && !welcoming && !guided;
+  const guiding = guideOwed && !guide.waiting;
+  const noticeShown = !!notice && !welcoming && !guiding;
   const [view, setView] = useState<View>('2d');
   const [camera, setCamera] = useState<CameraPreset>('tribune');
   const [tool, setTool] = useState<Tool>('select');
@@ -232,14 +241,27 @@ export function BoardScreen({
   const [tab, setTab] = useState<PanelTab>('step');
   /*
    * AU TÉLÉPHONE, LE PANNEAU EST UNE FEUILLE À CRANS (ADR 0017) : fermée,
-   * ses onglets restent visibles au-dessus de la barre basse.
+   * il n'en reste que la poignée, une ligne au-dessus de la barre basse
+   * (ADR 0046).
    */
   const compact = useMediaQuery('(max-width: 47.99rem)');
+  /*
+   * LE CHOIX DE LA VUE EST DANS LA RANGÉE D'OUTILS dès que le rail paraît
+   * (1 024 px), en mode complet. En deçà, et en mode simple, qui n'a pas de
+   * rangée, c'est un bouton posé sur le terrain (ADR 0045).
+   */
+  const roomy = useMediaQuery('(min-width: 64rem)');
+  const viewInToolbar = roomy && !simple;
   const [sheet, setSheet] = useState<SheetState>('peek');
   const [apneaOpen, setApneaOpen] = useState(false);
-  const [menu, setMenu] = useState(false);
-  /** Le menu n'est monté qu'une fois ouvert : son morceau attend jusque-là. */
+  /** « Partager » ou le menu court « ⋯ » : la feuille ouverte (ADR 0045). */
+  const [actionsSheet, setActionsSheet] = useState<ActionsSheet | null>(null);
+  /** Elles ne sont montées qu'une fois ouvertes : leur morceau attend. */
   const [menuMounted, setMenuMounted] = useState(false);
+  const openActions = (which: ActionsSheet) => {
+    setMenuMounted(true);
+    setActionsSheet(which);
+  };
   // L'impression : la feuille se monte, s'imprime, puis se démonte.
   const [printing, print] = usePrinting();
   /*
@@ -309,20 +331,19 @@ export function BoardScreen({
     if (presentRequested) queueMicrotask(onPresentRequest);
   }, [presentRequested]);
   /*
-   * LE MENU ET LES LIGNES DE LA PHASE, DEMANDÉS EN ARRIVANT (ADR 0039) : un
-   * lien de « Quoi de neuf » ouvre la fonction qu'il nomme. Le même chemin
+   * « PARTAGER » ET LES LIGNES DE LA PHASE, DEMANDÉS EN ARRIVANT (ADR 0039) :
+   * un lien de « Quoi de neuf » ouvre la fonction qu'il nomme. Le même chemin
    * que la présentation ; les lignes vivent dans la frise, qui reçoit un
    * compteur : chaque demande nouvelle ouvre son panneau.
    */
   const [linesRequest, setLinesRequest] = useState(0);
-  const openRequested = request.menu === true || request.lines === true;
+  const openRequested = request.share === true || request.lines === true;
   const onOpenRequest = useEffectEvent(() => {
-    const { menu: wantsMenu, lines: wantsLines } = boardRequest(location.state);
+    const { share: wantsShare, lines: wantsLines } = boardRequest(
+      location.state
+    );
     void navigate(location.pathname, { replace: true, state: null });
-    if (wantsMenu) {
-      setMenuMounted(true);
-      setMenu(true);
-    }
+    if (wantsShare) openActions('share');
     if (wantsLines) setLinesRequest(n => n + 1);
   });
   useEffect(() => {
@@ -388,35 +409,6 @@ export function BoardScreen({
   const showInspector = () => {
     setTab('token');
     if (compact && sheet === 'peek') setSheet('half');
-  };
-
-  /**
-   * REPARTIR À ZÉRO, PUIS POUVOIR REVENIR (ADR 0008). Une confirmation
-   * demandait « Repartir d'un tableau vierge ? » avant d'agir ; la
-   * notification garde de quoi rendre le tableau pendant huit secondes. Un
-   * dialogue rendait le geste lent, pas réversible.
-   */
-  const startOver = () => {
-    const previous = boardStore.getState().doc;
-    actions.reset({ lite: simple });
-    offerEffectif(boardStore.getState().tactic.id);
-    const toastId = `tableau-vierge-${previous.id}-${previous.updatedAt}`;
-    toast.show(
-      <span className="flex flex-wrap items-center gap-2">
-        {t('board.newDone')}
-        <Button
-          variant="ghost"
-          size="sm"
-          onClick={() => {
-            toast.dismiss(toastId);
-            actions.load(previous);
-          }}
-        >
-          {t('board.undo')}
-        </Button>
-      </span>,
-      { id: toastId, duration: 8_000 }
-    );
   };
 
   /** Double-clic ou Entrée sur un jeton : l'inspecteur, le nom en main. */
@@ -716,53 +708,30 @@ export function BoardScreen({
           simple ? 'uwh-workspace uwh-workspace--simple' : 'uwh-workspace'
         }
         // LE DOIGT DU GUIDE : le bouton du geste en cours porte un anneau.
-        data-guide={guiding ? guide.target?.control : undefined}
+        data-guide={guideOwed ? guide.target?.control : undefined}
       >
         <h2 className="sr-only">{t('board.title')}</h2>
         <WorkspaceBar
           saveState={saveState}
           onSave={() => void save()}
-          onMenu={() => {
-            setMenuMounted(true);
-            setMenu(true);
+          onPresent={() => {
+            noteUsage('presentedFromBoard');
+            void present();
           }}
+          onShare={() => openActions('share')}
+          onMenu={() => openActions('more')}
         />
-        {/* LE PREMIER LANCEMENT EN MODE SIMPLE le dit, sans rien bloquer : on
-          le garde, ou on passe en complet. Une fois choisi, plus rien. */}
-        {simple && !chosen ? (
-          <div
-            className="uwh-modecard"
-            role="region"
-            aria-label={t('simple.title')}
-          >
-            <p className="m-0">{t('simple.welcome')}</p>
-            <div className="uwh-row">
-              <Button
-                size="sm"
-                variant="primary"
-                onClick={() => choose('simple', 'accueil')}
-              >
-                {t('simple.keep')}
-              </Button>
-              <Button
-                size="sm"
-                variant="ghost"
-                onClick={() => choose('advanced', 'accueil')}
-              >
-                {t('simple.toAdvanced')}
-              </Button>
-            </div>
-          </div>
-        ) : null}
-        {/* Une fois le mode choisi, après quelques ouvertures : un avis. */}
         {/* Puis la première phase guidée ; l'avis ne vient qu'après elle. */}
         {guiding ? (
           <SimpleGuide progress={guide} onDone={() => setGuided(true)} />
         ) : null}
-        {/* « Quoi de neuf » (ADR 0039), le choix du mode et le guide passés ;
-          l'avis attend qu'elle soit fermée. */}
+        {/* « Quoi de neuf » (ADR 0039), l'accueil et le guide passés ; l'avis
+          sur le mode simple, après quelques ouvertures, attend qu'elle soit
+          fermée. */}
         {noticeShown ? notice : null}
-        {simple && chosen && guided && !noticeShown ? <SimpleFeedback /> : null}
+        {simple && guided && !welcoming && !noticeShown ? (
+          <SimpleFeedback />
+        ) : null}
         {/* Un schéma vient d'arriver : ses prénoms d'un geste, ou rien. */}
         {effectifOffered ? (
           <Suspense fallback={null}>
@@ -776,6 +745,7 @@ export function BoardScreen({
               <BoardToolbar
                 view={effectiveView}
                 onView={value => startSwitch(() => setView(value))}
+                showView={viewInToolbar}
                 allowBoth={wide}
                 show2d={show2d}
                 show3d={show3d}
@@ -796,6 +766,14 @@ export function BoardScreen({
               onPointerDown={presenting ? onSwipeStart : undefined}
               onPointerUp={presenting ? onSwipeEnd : undefined}
             >
+              {/* LE PREMIER LANCEMENT (ADR 0047) : ce que fait l'application,
+                  un exemple ou un tableau vide, sans demander de mode. POSÉ
+                  SUR LE TERRAIN, pas au-dessus : au-dessus, la carte prenait
+                  210 px au téléphone, le terrain se couchait à 177 px de
+                  haut, puis se redressait à la réponse. */}
+              {welcome && !presenting ? (
+                <div className="uwh-stage__welcome">{welcome}</div>
+              ) : null}
               {presenting ? (
                 <div className="uwh-present__bar">
                   <strong className="truncate">
@@ -850,6 +828,10 @@ export function BoardScreen({
                     ? 'uwh-stage__views uwh-split'
                     : 'uwh-stage__views'
                 }
+                // Sous l'accueil, le terrain attend : ni le clavier ni un
+                // lecteur d'écran n'atteignent un jeton que la carte cache
+                // (WCAG 2.4.11, ADR 0047).
+                inert={welcoming && !presenting}
               >
                 {show2d ? (
                   <Board2D
@@ -914,6 +896,17 @@ export function BoardScreen({
               {presenting ? null : (
                 <div className="uwh-stage__dock">
                   <LayersPopover eco={eco} onEco={setEco} />
+                  {/* LA 3D D'UN GESTE (ADR 0045), là où la rangée d'outils
+                      ne porte pas le choix de la vue : le mode simple, qui
+                      n'a pas de rangée, et les écrans étroits. */}
+                  {viewInToolbar ? null : (
+                    <ViewToggle
+                      is3d={show3d}
+                      onToggle={() =>
+                        startSwitch(() => setView(show3d ? '2d' : '3d'))
+                      }
+                    />
+                  )}
                 </div>
               )}
               {presenting ? (
@@ -1006,8 +999,7 @@ export function BoardScreen({
               >
                 {tab === 'token' ? <Inspector /> : null}
                 {tab === 'teams' ? <TeamsPanel /> : null}
-                {tab === 'rules' ? <RulesPanel /> : null}
-                {tab === 'pool' ? <PoolPanel /> : null}
+                {tab === 'pitch' ? <PitchPanel /> : null}
               </Suspense>
               {aside ? <div className="uwh-panel__aside">{aside}</div> : null}
             </ContextPanel>
@@ -1033,18 +1025,16 @@ export function BoardScreen({
         {menuMounted ? (
           <Suspense fallback={null}>
             <ActionsMenu
-              open={menu}
-              onClose={() => setMenu(false)}
+              sheet={actionsSheet}
+              onSheet={setActionsSheet}
               has3d={show3d}
               onPrint={() => {
                 noteUsage('printSheet');
                 print();
               }}
-              onPresent={() => void present()}
-              onNew={startOver}
               simple={simple}
               onMode={() => choose(simple ? 'advanced' : 'simple', 'menu')}
-              onView3d={() => startSwitch(() => setView(show3d ? '2d' : '3d'))}
+              compact={compact}
             />
           </Suspense>
         ) : null}

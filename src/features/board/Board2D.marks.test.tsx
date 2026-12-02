@@ -176,6 +176,7 @@ describe('la barre d’outils', () => {
         <BoardToolbar
           view="2d"
           onView={() => {}}
+          showView
           allowBoth={false}
           show2d
           show3d={false}

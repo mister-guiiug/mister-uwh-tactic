@@ -37,9 +37,8 @@ const fr = {
     workspace: 'Espace de travail',
     statusSaved: 'Enregistré',
     layers: 'Calques',
-    menuShare: 'Partager',
-    menuShow: 'Montrer',
-    menuSchema: 'Schéma',
+    share: 'Partager',
+    shareHint: 'Lien, image, vidéo, QR code, fiche à imprimer.',
     toolSelectShort: 'Choisir',
     toolMoveShort: 'Déplacer',
     cameraPovShort: 'Joueur',
@@ -50,8 +49,6 @@ const fr = {
     statusDirty: 'Modifié depuis l’enregistrement',
     statusDraft: 'Brouillon non enregistré',
     more: 'Plus d’actions',
-    menuTitle: 'Actions du schéma',
-    newHint: 'Repart d’un tableau vierge, à l’engagement.',
     presentHint: 'Plein écran, écran maintenu allumé.',
     steps: 'Étapes',
     stepChip: 'Étape {step}',
@@ -67,11 +64,6 @@ const fr = {
     mirrorHint:
       'Les joueurs dans l’eau, le palet et les flèches changent de côté ; officiels et remplaçants restent en place.',
     mirrored: 'Phase retournée.',
-    tipsTitle: 'Premiers pas',
-    tip1: 'Touchez un joueur, puis faites-le glisser. Pincez le tableau pour zoomer.',
-    tip2: '« + » sous le tableau ajoute une étape, copie de la courante : on ne déplace que ceux qui bougent.',
-    tip3: '« ⋯ » partage le schéma : lien, image de l’étape, QR code, fiche à imprimer.',
-    tipsDone: 'Compris',
     poolDefault:
       'Bassin des nouveaux schémas : {length} × {width} m, {depth} m de fond.',
     poolRemember: 'Retenir ce bassin pour les nouveaux schémas',
@@ -143,8 +135,7 @@ const fr = {
     blackSubs: 'Remplaçants noirs',
     deckRefereeShown: 'Arbitre de bord, sur la plage',
     formation: 'Composition',
-    formationHint:
-      'Place les six joueurs dans l’eau d’une équipe, dans sa moitié, sur l’étape en cours. Lue d’avant en arrière : 3-2-1, ce sont trois avants (ailier gauche, avant-centre, ailier droit), deux pivots, un arrière — AG, AC, AD, PG, PD, AR une fois nommés.',
+    formationHint: 'Place l’équipe dans sa moitié, sur l’étape en cours.',
     formationTeam: 'Équipe',
     formationPick: 'Composition',
     formationApply: 'Placer l’équipe',
@@ -178,7 +169,6 @@ const fr = {
     saved: '« {name} » enregistré.',
     saveFailed: 'Enregistrement impossible : le stockage a refusé.',
     new: 'Nouveau schéma',
-    newDone: 'Tableau vierge, à l’engagement.',
     sharedOpened: 'Schéma partagé ouvert. Enregistrez-le pour le garder.',
     sharedInvalid: 'Ce lien de partage est illisible ou incomplet.',
     previous: 'Étape précédente',
@@ -264,10 +254,8 @@ const fr = {
     token: 'Jeton',
     step: 'Étape',
     teams: 'Équipes',
-    rules: 'Règles',
-    pool: 'Bassin',
-    expand: 'Agrandir le panneau',
-    collapse: 'Réduire le panneau',
+    pitch: 'Terrain',
+    addNote: 'Ajouter une consigne',
     alerts: {
       one: '{count} alerte',
       other: '{count} alertes',
@@ -331,8 +319,15 @@ const fr = {
   },
   plus: {
     title: 'Plus',
+    groups: {
+      pool: 'Au bord du bassin',
+      club: 'Mon club',
+      app: 'Application',
+    },
     settingsHint: 'Apparence, langue, vos données, synchronisation.',
-    accountHint: 'Connexion, quand une synchronisation est configurée.',
+    accountHintOn:
+      'Retrouvez vos schémas, vos séances et vos notes sur chaque appareil.',
+    accountHintOff: 'Les comptes ne sont pas activés sur cette installation.',
     aboutHint: 'Ce que fait l’application, et ses sœurs de la famille.',
     lexiqueHint: 'Les mots du jeu, en cinq langues.',
     notesHint: 'Vos notes d’entraînement, au fil des séances.',
@@ -480,6 +475,16 @@ const fr = {
     issueTitle: 'Mode simple : ce qui bloque',
     mailIntro: 'Ce qui est difficile sur le tableau, et sur quel appareil :',
   },
+  /** L’accueil du premier lancement (ADR 0047). */
+  welcome: {
+    title: 'Bienvenue',
+    intro:
+      'Préparez une phase de jeu, montrez-la au bord du bassin, envoyez-la à vos joueurs.',
+    allExamples: 'Tous les exemples',
+    blank: 'Commencer sur un tableau vide',
+    modeSimple: 'Mode simple. Le mode complet est dans « ⋯ ».',
+    modeAdvanced: 'Mode complet. Le mode simple est dans « ⋯ ».',
+  },
   simple: {
     title: 'Mode simple',
     hint: 'Touchez un joueur pour le régler ; glissez-le pour le déplacer.',
@@ -487,12 +492,12 @@ const fr = {
     dive: 'Plonger',
     surface: 'Remonter',
     pass: 'Passe à…',
+    puckShort: 'Palet',
+    passShort: 'Passe',
+    swimShort: 'Nage',
     passPick: 'Touchez le joueur qui reçoit la passe.',
     cancel: 'Annuler',
     deselect: 'Ne plus choisir ce joueur',
-    welcome:
-      'Mode simple : six contre six, des pions, l’essentiel au doigt. Le mode complet garde tout le reste.',
-    keep: 'Garder le mode simple',
     toAdvanced: 'Mode complet',
     toSimple: 'Mode simple',
     modeHint:
@@ -555,9 +560,7 @@ const fr = {
     counter: 'Au fond',
     layer: 'Le compteur « Au fond »',
     title: 'Plonger ou remonter',
-    hint: 'Toute l’équipe dans l’eau, à l’étape {step}. Les remplaçants restent sur le banc ; un porteur qui remonte lâche le palet.',
-    teamDive: 'Toute l’équipe plonge',
-    teamUp: 'Toute l’équipe remonte',
+    hint: 'À l’étape {step} ; les remplaçants restent sur le banc.',
   },
   situations: {
     title: 'Situations du règlement',
@@ -605,7 +608,6 @@ const fr = {
     print: 'Imprimer la fiche',
     video: 'Enregistrer une vidéo',
     recording: 'Enregistrement…',
-    videoHint: 'La vidéo s’enregistre depuis la vue 3D : ouvrez-la d’abord.',
     videoNeeds3d: 'Ouvrez la vue 3D pour enregistrer la vidéo.',
     videoSaved: 'Vidéo enregistrée.',
     videoUnsupported: 'Ce navigateur ne sait pas enregistrer de vidéo.',
@@ -715,7 +717,6 @@ const fr = {
   },
   /** « À toi de jouer » (ADR 0022) : apprendre ses placements. */
   learn: {
-    group: 'Apprendre',
     action: 'À toi de jouer',
     hint: 'Replacez un joueur, étape par étape.',
     oneStep: 'Il faut au moins deux étapes.',
@@ -955,7 +956,6 @@ const fr = {
     emptyHint:
       'Un schéma est une phase de jeu en étapes. Commencez-en un sur le tableau, ou ouvrez un exemple pour voir ce qu’il sait montrer.',
     open: 'Ouvrir',
-    share: 'Partager',
     shareText:
       'Un schéma de hockey subaquatique, à ouvrir dans Mister UWH Tactic',
     copied: 'Lien copié',

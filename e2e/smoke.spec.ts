@@ -1,4 +1,5 @@
 import { expect, test } from '@playwright/test';
+import { ouvrirOnglet } from './panneau.ts';
 
 /**
  * Le SMOKE : ce qui doit marcher pour qu'une livraison ait un sens.
@@ -143,9 +144,9 @@ test.describe('@critical le cadre', () => {
     await expect(titre).toHaveText('Séances');
 
     /*
-     * Notes, effectif, lexique, réglages, compte et à propos : au pied du
-     * rail sur grand écran (ADR 0017), sous « Plus » au téléphone (ADR 0016,
-     * 0018).
+     * Notes, effectif, lexique, réglages, compte et à propos : sur le rail
+     * du grand écran (ADR 0017), sous « Plus » au téléphone (ADR 0016, 0018),
+     * dans le même rangement (ADR 0047).
      */
     const rare = async (nom: RegExp) => {
       const direct = barre.getByRole('link', { name: nom });
@@ -308,6 +309,9 @@ test.describe('@critical le cadre', () => {
 
     for (const route of ['/', '/a-propos']) {
       await page.goto(route);
+      // Sur l'accueil, le pied de page est au bas du panneau : au téléphone,
+      // sa poignée l'ouvre d'abord (ADR 0046).
+      if (route === '/') await ouvrirOnglet(page, 'Étape');
       await expect(pied, `pied de page attendu sur ${route}`).toBeVisible();
       for (const nom of liens) {
         await expect(

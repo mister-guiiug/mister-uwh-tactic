@@ -63,6 +63,9 @@ personne à la rediscuter.
 | [0042](./0042-qui-est-au-fond.md)                | Qui est au fond, d'un coup d'œil : l'ombre, l'onde, le compte           |
 | [0043](./0043-alertes-et-barre-de-lecture.md)    | Les alertes ont leur entrée, la barre de lecture se lit                 |
 | [0044](./0044-duree-dune-etape.md)               | La durée d'une étape est le temps pour y arriver                        |
+| [0045](./0045-presenter-partager-une-rangee.md)  | « Présenter » d'un geste, « Partager » en une feuille, une rangée       |
+| [0046](./0046-panneau-poignee-quatre-onglets.md) | Le panneau par usage : une poignée au téléphone, quatre onglets         |
+| [0047](./0047-premier-lancement-par-lexemple.md) | Un premier lancement par l'exemple, « Plus » rangé par usage            |
 
 ## Quand une application s'écarte
 

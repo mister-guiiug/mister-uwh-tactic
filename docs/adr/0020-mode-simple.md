@@ -89,3 +89,19 @@ effacer.**
     - Mesuré sur cinq téléphones : la hauteur ne change plus et le terrain
       ne tourne plus. Avec le guide, le terrain passe de 81 à 229 px à
       l'iPhone SE, de 99 à 319 au Galaxy S9+, de 177 à 325 à l'iPhone 14.
+
+- **02/12/2026** — **Le premier lancement ne demande plus le mode**
+  ([ADR 0047](./0047-premier-lancement-par-lexemple.md)). La carte « Garder
+  le mode simple / Mode complet » laisse sa place à un accueil : ce que fait
+  l'application, un exemple ou un tableau vide. La règle ne change pas — le
+  téléphone part en simple, le grand écran en complet —, et le choix reste
+  dans « ⋯ » et dans Réglages. Deux suites :
+  - **un exemple ouvert en mode simple part en six contre six**, comme un
+    schéma neuf ;
+  - **le guide attend sur une phase arrivée déjà écrite** : il n'en reste
+    que l'anneau, sur « Lire », et ses quatre gestes reviennent au premier
+    tableau vide.
+- **02/12/2026** — **La 3D ne se regarde plus depuis « ⋯ »** : un bouton
+  posé sur le terrain, à côté de « Calques », y mène d'un geste et en
+  revient. « Présenter » est dans la barre, en mode simple comme en mode
+  complet (ADR 0045).

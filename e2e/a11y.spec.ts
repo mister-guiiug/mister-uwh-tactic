@@ -4,6 +4,8 @@
 import { test, expect, type Page } from '@playwright/test';
 import AxeBuilder from '@axe-core/playwright';
 import { expectNoA11yViolations } from '@mister-guiiug/dev-pwa-config/playwright-a11y';
+import { ouvrirOnglet } from './panneau.ts';
+import { ouvrirPartager } from './gestes.ts';
 
 /*
  * CHAQUE ÉCRAN, ET PAS SEULEMENT L'ACCUEIL. Jusqu'au 06/11/2026, axe ne voyait
@@ -171,19 +173,36 @@ for (const theme of THEMES) {
     }
 
     /*
-     * CHAQUE ONGLET DU PANNEAU, LA FRISE D'APNÉE, « CALQUES » ET LE MENU.
+     * CHAQUE ONGLET DU PANNEAU, LA FRISE D'APNÉE, « CALQUES », LE MENU « ⋯ »
+     * ET LA FEUILLE « PARTAGER » (ADR 0045).
      * L'accueil ne montre qu'un onglet à la fois (ADR 0016) : un audit de la
      * page ouverte n'en voyait qu'un. Un jeton est sélectionné d'abord, pour
-     * que l'inspecteur montre ses champs. Au téléphone, toucher un onglet
-     * ouvre la feuille à mi-hauteur (ADR 0017).
+     * que l'inspecteur montre ses champs. Au téléphone, la poignée ouvre la
+     * feuille à mi-hauteur, et les onglets paraissent (ADR 0046).
+     *
+     * UN REPLI FERMÉ CACHE SES CONTRÔLES À L'AUDIT : « Équipes » et
+     * « Terrain » sont audités tels qu'ils s'ouvrent, puis toutes leurs
+     * sections dépliées.
      */
-    test('panneau du tableau : chaque onglet, et le menu', async ({ page }) => {
+    test('panneau du tableau : chaque onglet, le menu, le partage', async ({
+      page,
+    }) => {
       await page.goto('/');
       await page.getByRole('button', { name: /^Blanc 1,/ }).focus();
-      for (const onglet of ['Jeton', 'Étape', 'Équipes', 'Règles', 'Bassin']) {
-        await page.getByRole('tab', { name: onglet, exact: true }).click();
-        await expect(page.getByRole('tabpanel')).toBeVisible();
+      for (const onglet of ['Jeton', 'Étape', 'Équipes', 'Terrain']) {
+        await ouvrirOnglet(page, onglet);
+        const contenu = page.getByRole('tabpanel');
+        await expect(contenu).toBeVisible();
         await expectNoA11yViolations(page, AxeBuilder, expect);
+        const replis = contenu.locator(
+          'details.uwh-section:not([open]) > summary'
+        );
+        const fermes = await replis.count();
+        for (let i = 0; i < fermes; i++) await replis.first().click();
+        if (fermes > 0) {
+          await expect(replis).toHaveCount(0);
+          await expectNoA11yViolations(page, AxeBuilder, expect);
+        }
       }
       await page.getByRole('button', { name: /^Apnée/ }).click();
       await expect(page.getByRole('dialog', { name: 'Apnée' })).toBeVisible();
@@ -194,7 +213,12 @@ for (const theme of THEMES) {
       await expectNoA11yViolations(page, AxeBuilder, expect);
       await page.keyboard.press('Escape');
       await page.getByRole('button', { name: 'Plus d’actions' }).click();
-      await expect(page.getByRole('dialog')).toBeVisible();
+      await expect(
+        page.getByRole('dialog', { name: 'Plus d’actions' })
+      ).toBeVisible();
+      await expectNoA11yViolations(page, AxeBuilder, expect);
+      await page.keyboard.press('Escape');
+      await ouvrirPartager(page);
       await expectNoA11yViolations(page, AxeBuilder, expect);
     });
 
@@ -232,6 +256,12 @@ for (const theme of THEMES) {
       await expect(page.getByText(/Enregistré/).first()).toBeVisible();
 
       await page.goto('/schemas');
+      // La vignette et ses gestes d'abord — « Ouvrir », « Présenter », le
+      // menu (ADR 0045) : en sélection, ils sont masqués.
+      await expect(
+        page.getByRole('button', { name: 'Présenter', exact: true })
+      ).toBeVisible();
+      await expectNoA11yViolations(page, AxeBuilder, expect);
       await page
         .getByRole('button', { name: 'Sélectionner', exact: true })
         .click();

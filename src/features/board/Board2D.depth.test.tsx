@@ -178,11 +178,11 @@ describe('plonger ou remonter à plusieurs', () => {
     );
     const blancs = screen.getByRole('group', { name: 'Blancs' });
     const remonte = screen.getByRole('button', {
-      name: 'Toute l’équipe remonte (Noirs)',
+      name: 'Remonter (Noirs)',
     });
     expect(remonte).toBeDisabled();
     await userEvent.click(
-      screen.getByRole('button', { name: 'Toute l’équipe plonge (Blancs)' })
+      screen.getByRole('button', { name: 'Plonger (Blancs)' })
     );
     expect(
       [1, 2, 3, 4, 5, 6].every(n => poses()[W(n)]!.surface === false)
@@ -190,10 +190,10 @@ describe('plonger ou remonter à plusieurs', () => {
     expect(poses()[W(7)]!.surface).toBe(true);
     expect(poses()[B(1)]!.surface).toBe(true);
     expect(blancs).toContainElement(
-      screen.getByRole('button', { name: 'Toute l’équipe plonge (Blancs)' })
+      screen.getByRole('button', { name: 'Plonger (Blancs)' })
     );
     expect(
-      screen.getByRole('button', { name: 'Toute l’équipe plonge (Blancs)' })
+      screen.getByRole('button', { name: 'Plonger (Blancs)' })
     ).toBeDisabled();
     act(() => boardStore.getState().undo());
     expect(poses()[W(2)]!.surface).toBe(true);

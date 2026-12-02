@@ -8,6 +8,7 @@
     "vite.config.ts",
     "vitest.config.ts",
     "playwright.config.ts",
+    "e2e/origin.ts",
     "src/app/config/csp.ts"
   ]
 }

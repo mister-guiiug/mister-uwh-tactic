@@ -1,4 +1,5 @@
 import { expect, test, type Page } from '@playwright/test';
+import { presenter } from './gestes.ts';
 
 /**
  * LE FEUTRE DE LA PRÉSENTATION (ADR 0031) : on entoure, on trace, au doigt ou
@@ -25,13 +26,7 @@ test.describe('@critical le feutre de la présentation', () => {
       .getByRole('button', { name: 'Ajouter une étape' })
       .first()
       .click();
-    await page.getByRole('button', { name: 'Plus d’actions' }).click();
-    await page
-      .getByRole('button', { name: /^Présenter/ })
-      .first()
-      .click();
-    const presentation = page.getByRole('dialog', { name: /Présenter/ });
-    await expect(presentation).toBeVisible();
+    const presentation = await presenter(page);
     await presentation.getByRole('button', { name: 'Étape 1' }).click();
 
     const feutre = presentation.getByRole('button', {

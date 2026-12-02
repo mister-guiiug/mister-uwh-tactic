@@ -30,7 +30,7 @@ export interface News {
 export const NEWS: readonly News[] = [
   // Les variantes se créent en mode complet ; le simple les lit seulement.
   { id: 'variants', to: '/', state: { lines: true }, advancedOnly: true },
-  { id: 'playerLink', to: '/', state: { menu: true } },
+  { id: 'playerLink', to: '/', state: { share: true } },
   { id: 'printedCarnet', to: '/schemas' },
   { id: 'effectif', to: '/effectif' },
   { id: 'match', to: '/match' },

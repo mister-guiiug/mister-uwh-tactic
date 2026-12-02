@@ -1,4 +1,5 @@
 import { expect, test, type Page } from '@playwright/test';
+import { nouveauSchema } from './gestes.ts';
 
 /**
  * LES ÉTIQUETTES DE BOUT EN BOUT (ADR 0029) : l'entraîneur étiquette deux
@@ -17,8 +18,7 @@ const enregistrer = async (page: Page, nom: string) => {
 };
 
 const nouveau = async (page: Page, nom: string) => {
-  await page.getByRole('button', { name: 'Plus d’actions' }).click();
-  await page.getByRole('button', { name: /^Nouveau schéma/ }).click();
+  await nouveauSchema(page);
   await enregistrer(page, nom);
 };
 

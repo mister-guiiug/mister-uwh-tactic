@@ -1,6 +1,7 @@
 import { expect, test, type Page } from '@playwright/test';
 import AxeBuilder from '@axe-core/playwright';
 import { expectNoA11yViolations } from '@mister-guiiug/dev-pwa-config/playwright-a11y';
+import { ouvrirPartager, presenter } from './gestes.ts';
 
 /**
  * LES VARIANTES DE BOUT EN BOUT (ADR 0027) : « et si leur 2 monte ? ».
@@ -91,10 +92,7 @@ test.describe('@critical les variantes', () => {
     await expect(lignes).toBeVisible();
 
     // PRÉSENTER : à l'étape où la phase se sépare, un bouton par suite.
-    await page.getByRole('button', { name: 'Plus d’actions' }).click();
-    await page.getByRole('button', { name: /^Présenter/ }).click();
-    const presentation = page.getByRole('dialog', { name: 'Présenter' });
-    await expect(presentation).toBeVisible();
+    const presentation = await presenter(page);
     await page.keyboard.press('PageUp');
     const suite = presentation.getByRole('group', {
       name: 'Suite de la phase',
@@ -132,8 +130,8 @@ test.describe('@critical les variantes', () => {
     await expect(presentation).toHaveCount(0);
 
     // LE LIEN emporte les deux lignes.
-    await page.getByRole('button', { name: 'Plus d’actions' }).click();
-    await page.getByRole('button', { name: /^Partager le lien/ }).click();
+    const partage = await ouvrirPartager(page);
+    await partage.getByRole('button', { name: /^Partager le lien/ }).click();
     await expect
       .poll(() =>
         page.evaluate(() => (window as unknown as { __lien?: string }).__lien)

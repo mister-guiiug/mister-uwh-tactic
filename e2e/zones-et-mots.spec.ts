@@ -1,4 +1,6 @@
 import { expect, test } from '@playwright/test';
+import { nouveauSchema, ouvrirPartager } from './gestes.ts';
+import { ouvrirOnglet } from './panneau.ts';
 
 /**
  * LES ZONES ET LES MOTS, de bout en bout (ADR 0026) : une zone se trace d'un
@@ -58,7 +60,7 @@ test.describe('@critical les zones et les mots', () => {
     await expect(board.locator('[data-word]')).toHaveText('Pressing');
 
     // L'onglet « Étape » les liste : une étiquette pour la zone.
-    await page.getByRole('tab', { name: 'Étape' }).click();
+    await ouvrirOnglet(page, 'Étape');
     await page.getByLabel('Étiquette de la zone 1').fill('Couloir');
     await expect(board.locator('[data-zone]')).toContainText('Couloir');
     await expect(page.getByLabel('Mot 1', { exact: true })).toHaveValue(
@@ -66,19 +68,15 @@ test.describe('@critical les zones et les mots', () => {
     );
 
     // LE LIEN, tel que l'application le partage.
-    await page.getByRole('button', { name: 'Plus d’actions' }).click();
-    await page.getByRole('button', { name: /^Partager le lien/ }).click();
+    const partage = await ouvrirPartager(page);
+    await partage.getByRole('button', { name: /^Partager le lien/ }).click();
     const lien = await page
       .waitForFunction(() => window.__lien)
       .then(handle => handle.jsonValue() as Promise<string>);
     expect(lien).toMatch(/#s=/);
 
     // Un tableau vierge : plus rien sur le terrain.
-    await page.getByRole('button', { name: 'Plus d’actions' }).click();
-    await page.getByRole('button', { name: /^Nouveau schéma/ }).click();
-    await expect(
-      page.getByText('Tableau vierge, à l’engagement.')
-    ).toBeVisible();
+    await nouveauSchema(page);
     await expect(board.locator('[data-zone], [data-word]')).toHaveCount(0);
 
     // Le lien rouvert les ramène, étiquette comprise.

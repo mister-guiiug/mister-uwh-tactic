@@ -25,10 +25,14 @@ export type Seen = z.infer<typeof seenSchema>;
  * une séance, une note, l'effectif, un match, le bassin du club, les
  * premiers pas ou le guide fermés, l'économie d'énergie.
  *
- * PAS LE MODE CHOISI (`:mode`) : c'est un toucher sur la carte d'accueil, et
- * toute la suite e2e le pose d'office. PAS LE BROUILLON NU (`tableau`) : le
+ * PAS LE MODE CHOISI (`:mode`) : c'était un toucher sur la carte du premier
+ * lancement, c'en est un dans « ⋯ » ou Réglages depuis l'ADR 0047, et toute
+ * la suite e2e le pose d'office. PAS LE BROUILLON NU (`tableau`) : le
  * mode simple l'écrit tout seul à la première ouverture (six contre six) ;
  * c'est son contenu qui compte, lu à part (`usedBefore`).
+ *
+ * `:premiers-pas` N'EST PLUS ÉCRITE : sa carte a quitté le panneau (ADR
+ * 0046). Elle reste une trace sur l'appareil qui l'a fermée un jour.
  */
 export const TRACES = [
   'schemas',

@@ -1,6 +1,7 @@
 import { expect, test, type Page } from '@playwright/test';
 import AxeBuilder from '@axe-core/playwright';
 import { expectNoA11yViolations } from '@mister-guiiug/dev-pwa-config/playwright-a11y';
+import { E2E_ORIGIN } from './origin.ts';
 
 /**
  * « QUOI DE NEUF » DE BOUT EN BOUT (ADR 0039) : l'entraîneur qui revient
@@ -8,9 +9,13 @@ import { expectNoA11yViolations } from '@mister-guiiug/dev-pwa-config/playwright
  * sert de la nouveauté, la croix la range jusqu'au lot suivant ; celui qui
  * ouvre l'application pour la première fois ne la voit jamais.
  */
-const ORIGIN = 'http://localhost:4173';
+const ORIGIN = E2E_ORIGIN;
 
-/** Le mode complet, comme toute la suite, et ce qu'on y ajoute. */
+/**
+ * Le mode complet, comme toute la suite, et ce qu'on y ajoute. Un mode
+ * retenu, c'est aussi pas d'accueil du premier lancement (ADR 0047), qui
+ * passerait devant la carte : il a sa suite, `premier-lancement.spec.ts`.
+ */
 const appareil = (...items: { name: string; value: string }[]) => ({
   cookies: [],
   origins: [
@@ -63,6 +68,10 @@ test.describe('@critical quoi de neuf', () => {
     }) => {
       await accueil(page);
       await expect(carte(page)).toHaveCount(0);
+      // Ni l'accueil du premier lancement : le mode est retenu d'avance.
+      await expect(
+        page.getByRole('region', { name: 'Bienvenue', exact: true })
+      ).toHaveCount(0);
       // Une phase écrite et enregistrée depuis : ce sont des traces d'usage,
       // mais d'après le lot. Il n'avait rien à retrouver, et n'a toujours
       // rien à retrouver.
@@ -97,16 +106,19 @@ test.describe('@critical quoi de neuf', () => {
       await deplier(page);
       await expect(news.getByRole('link')).toHaveCount(5);
 
-      // Sur le tableau, la fonction s'ouvre : le menu « ⋯ »…
+      // Sur le tableau, la fonction s'ouvre : la feuille « Partager »…
       await news
         .getByRole('link', { name: /^Le lien pour les joueurs/ })
         .click();
-      const menu = page.getByRole('dialog', { name: 'Actions du schéma' });
+      const partage = page.getByRole('dialog', {
+        name: 'Partager',
+        exact: true,
+      });
       await expect(
-        menu.getByRole('button', { name: /^Lien pour les joueurs/ })
+        partage.getByRole('button', { name: /^Lien pour les joueurs/ })
       ).toBeVisible();
       await page.keyboard.press('Escape');
-      await expect(menu).toBeHidden();
+      await expect(partage).toBeHidden();
 
       // … et les lignes de la phase, dans la frise.
       await news.getByRole('link', { name: /^Les variantes/ }).click();

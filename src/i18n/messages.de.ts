@@ -29,9 +29,8 @@ export const de: Messages = {
     workspace: 'Arbeitsbereich',
     statusSaved: 'Gespeichert',
     layers: 'Ebenen',
-    menuShare: 'Teilen',
-    menuShow: 'Zeigen',
-    menuSchema: 'Spielzug',
+    share: 'Teilen',
+    shareHint: 'Link, Bild, Video, QR-Code, Blatt zum Ausdrucken.',
     toolSelectShort: 'Wählen',
     toolMoveShort: 'Bewegen',
     cameraPovShort: 'Spieler',
@@ -42,8 +41,6 @@ export const de: Messages = {
     statusDirty: 'Seit dem Speichern geändert',
     statusDraft: 'Ungespeicherter Entwurf',
     more: 'Weitere Aktionen',
-    menuTitle: 'Aktionen für den Spielzug',
-    newHint: 'Beginnt neu mit einer leeren Tafel, in Startaufstellung.',
     presentHint: 'Vollbild, der Bildschirm bleibt an.',
     steps: 'Schritte',
     stepChip: 'Schritt {step}',
@@ -59,11 +56,6 @@ export const de: Messages = {
     mirrorHint:
       'Die Spieler im Wasser, der Puck und die Pfeile wechseln die Seite; Offizielle und Wechselspieler bleiben, wo sie sind.',
     mirrored: 'Spielzug gespiegelt.',
-    tipsTitle: 'Erste Schritte',
-    tip1: 'Tippe einen Spieler an und zieh ihn. Zum Zoomen die Tafel mit zwei Fingern aufziehen.',
-    tip2: '„+“ unter der Tafel fügt einen Schritt hinzu, eine Kopie des aktuellen: Du bewegst nur, wer sich bewegt.',
-    tip3: '„⋯“ teilt den Spielzug: Link, Bild des Schritts, QR-Code, Blatt zum Ausdrucken.',
-    tipsDone: 'Verstanden',
     poolDefault:
       'Becken für neue Spielzüge: {length} × {width} m, {depth} m tief.',
     poolRemember: 'Dieses Becken für neue Spielzüge merken',
@@ -135,8 +127,7 @@ export const de: Messages = {
     blackSubs: 'Wechselspieler Schwarz',
     deckRefereeShown: 'Hauptschiedsrichter, am Beckenrand',
     formation: 'Aufstellung',
-    formationHint:
-      'Stellt die sechs Spieler einer Mannschaft im Wasser auf, in ihrer Hälfte, im aktuellen Schritt. Von vorn nach hinten gelesen: 3-2-1 sind drei Stürmer (links, Mitte, rechts), zwei Pivots und ein Verteidiger – LS, MS, RS, LP, RP und V, sobald benannt.',
+    formationHint: 'Stellt das Team in seine Hälfte, im aktuellen Schritt.',
     formationTeam: 'Mannschaft',
     formationPick: 'Aufstellung',
     formationApply: 'Mannschaft aufstellen',
@@ -170,7 +161,6 @@ export const de: Messages = {
     saved: '„{name}“ gespeichert.',
     saveFailed: 'Speichern nicht möglich: Der Speicher hat abgelehnt.',
     new: 'Neuer Spielzug',
-    newDone: 'Leere Tafel, in Startaufstellung.',
     sharedOpened:
       'Geteilter Spielzug geöffnet. Speichere ihn, um ihn zu behalten.',
     sharedInvalid: 'Dieser Link ist unlesbar oder unvollständig.',
@@ -258,10 +248,8 @@ export const de: Messages = {
     token: 'Spielstein',
     step: 'Schritt',
     teams: 'Mannschaften',
-    rules: 'Regeln',
-    pool: 'Becken',
-    expand: 'Bereich vergrößern',
-    collapse: 'Bereich verkleinern',
+    pitch: 'Spielfeld',
+    addNote: 'Anweisung hinzufügen',
     alerts: {
       one: '{count} Warnung',
       other: '{count} Warnungen',
@@ -319,8 +307,15 @@ export const de: Messages = {
   },
   plus: {
     title: 'Mehr',
+    groups: {
+      pool: 'Am Beckenrand',
+      club: 'Mein Verein',
+      app: 'Anwendung',
+    },
     settingsHint: 'Darstellung, Sprache, deine Daten, Synchronisierung.',
-    accountHint: 'Anmeldung, wenn eine Synchronisierung eingerichtet ist.',
+    accountHintOn:
+      'Finde deine Spielzüge, Trainings und Notizen auf jedem Gerät wieder.',
+    accountHintOff: 'Konten sind in dieser Installation nicht aktiviert.',
     aboutHint: 'Was die App macht, und ihre Schwestern aus der Familie.',
     lexiqueHint: 'Die Wörter des Spiels, in fünf Sprachen.',
     notesHint: 'Deine Trainingsnotizen, Einheit für Einheit.',
@@ -463,6 +458,15 @@ export const de: Messages = {
     issueTitle: 'Einfacher Modus: was hakt',
     mailIntro: 'Was an der Tafel schwierig ist, und auf welchem Gerät:',
   },
+  welcome: {
+    title: 'Willkommen',
+    intro:
+      'Bereite eine Spielphase vor, zeige sie am Beckenrand, schicke sie deinen Spielern.',
+    allExamples: 'Alle Beispiele',
+    blank: 'Mit einer leeren Tafel beginnen',
+    modeSimple: 'Einfacher Modus. Der vollständige Modus steht unter „⋯“.',
+    modeAdvanced: 'Vollständiger Modus. Der einfache Modus steht unter „⋯“.',
+  },
   simple: {
     title: 'Einfacher Modus',
     hint: 'Tippe einen Spieler an, um ihn einzustellen; zieh ihn, um ihn zu bewegen.',
@@ -470,12 +474,12 @@ export const de: Messages = {
     dive: 'Abtauchen',
     surface: 'Auftauchen',
     pass: 'Pass zu…',
+    puckShort: 'Puck',
+    passShort: 'Pass',
+    swimShort: 'Weg',
     passPick: 'Tippe den Spieler an, der den Pass bekommt.',
     cancel: 'Abbrechen',
     deselect: 'Diesen Spieler abwählen',
-    welcome:
-      'Einfacher Modus: sechs gegen sechs, Spielsteine, das Wichtigste unter dem Finger. Der vollständige Modus behält alles andere.',
-    keep: 'Einfachen Modus behalten',
     toAdvanced: 'Vollständiger Modus',
     toSimple: 'Einfacher Modus',
     modeHint:
@@ -538,9 +542,7 @@ export const de: Messages = {
     counter: 'Am Boden',
     layer: 'Der Zähler „Am Boden“',
     title: 'Abtauchen oder auftauchen',
-    hint: 'Das ganze Team im Wasser, in Schritt {step}. Wechselspieler bleiben auf der Bank; ein Träger, der auftaucht, lässt den Puck los.',
-    teamDive: 'Ganzes Team taucht ab',
-    teamUp: 'Ganzes Team taucht auf',
+    hint: 'In Schritt {step}; Wechselspieler bleiben auf der Bank.',
   },
   situations: {
     title: 'Situationen aus dem Regelwerk',
@@ -588,8 +590,6 @@ export const de: Messages = {
     print: 'Blatt drucken',
     video: 'Video aufnehmen',
     recording: 'Aufnahme läuft…',
-    videoHint:
-      'Das Video wird aus der 3D-Ansicht aufgenommen: Öffne sie zuerst.',
     videoNeeds3d: 'Öffne die 3D-Ansicht, um das Video aufzunehmen.',
     videoSaved: 'Video gespeichert.',
     videoUnsupported: 'Dieser Browser kann kein Video aufnehmen.',
@@ -695,7 +695,6 @@ export const de: Messages = {
     carried: 'Ein danach hinzugefügter Schritt behält sie.',
   },
   learn: {
-    group: 'Lernen',
     action: 'Du bist dran',
     hint: 'Stell einen Spieler neu auf, Schritt für Schritt.',
     oneStep: 'Es braucht mindestens zwei Schritte.',
@@ -940,7 +939,6 @@ export const de: Messages = {
     emptyHint:
       'Ein Spielzug ist eine Spielphase in Schritten. Beginne einen auf der Tafel oder öffne ein Beispiel, um zu sehen, was er zeigen kann.',
     open: 'Öffnen',
-    share: 'Teilen',
     shareText: 'Ein Unterwasserhockey-Spielzug, zu öffnen in Mister UWH Tactic',
     copied: 'Link kopiert',
     export: 'Exportieren',

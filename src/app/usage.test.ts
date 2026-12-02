@@ -20,6 +20,21 @@ describe('noteUsage', () => {
     expect(track).toHaveBeenCalledWith('creation', { objet: 'zone' });
   });
 
+  it('une présentation lancée dit d’où : le tableau, ou la bibliothèque', () => {
+    noteUsage('presentedFromBoard');
+    expect(track).toHaveBeenLastCalledWith('consultation', {
+      objet: 'presentation',
+      origine: 'tableau',
+    });
+    noteUsage('presentedFromLibrary');
+    expect(track).toHaveBeenLastCalledWith('consultation', {
+      objet: 'presentation',
+      origine: 'bibliotheque',
+    });
+    // Deux origines, deux gestes : l'une ne cache pas l'autre.
+    expect(track).toHaveBeenCalledTimes(2);
+  });
+
   it("n'envoie un geste qu'une fois par session", () => {
     noteUsage('pen');
     noteUsage('pen');

@@ -3,6 +3,7 @@ import AxeBuilder from '@axe-core/playwright';
 import { expectNoA11yViolations } from '@mister-guiiug/dev-pwa-config/playwright-a11y';
 import { speedOnly } from '../src/features/board/alertFixtures.ts';
 import { encodeTactic } from '../src/features/board/share.ts';
+import { E2E_ORIGIN } from './origin.ts';
 
 /** La pastille de l'étape 2 : son nom dit la famille de ses alertes. */
 const etape2 = (page: Page) =>
@@ -81,7 +82,7 @@ test.describe('@critical les alertes en mode simple', () => {
       cookies: [],
       origins: [
         {
-          origin: 'http://localhost:4173',
+          origin: E2E_ORIGIN,
           localStorage: [
             {
               name: 'mister-uwh-tactic:mode',

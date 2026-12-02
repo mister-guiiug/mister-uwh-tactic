@@ -4,6 +4,7 @@ import userEvent from '@testing-library/user-event';
 import { MemoryRouter, Route, Routes, useLocation } from 'react-router-dom';
 import { ToastProvider } from '@mister-guiiug/dev-pwa-config/react/toast';
 import { I18nProvider } from '../../i18n/index.ts';
+import { createTactic } from '../board/model.ts';
 import { boardStore } from '../board/store.ts';
 import { seancesStore } from '../../backend/local.ts';
 import { useSeances } from '../seances/store.ts';
@@ -99,6 +100,48 @@ describe('la palette de commandes', () => {
     await user.keyboard('{Enter}');
     expect(screen.getByTestId('ici')).toHaveTextContent(/^\/$/);
     expect(boardStore.getState().tactic.steps).toHaveLength(avant + 1);
+  });
+
+  /*
+   * « NOUVEAU SCHÉMA » A QUITTÉ LE MENU « ⋯ » DU TABLEAU (ADR 0045) : la
+   * palette le porte, avec la bibliothèque. Le brouillon qu'il remplace se
+   * rend, comme pour tout ce qui le remplace (ADR 0008).
+   */
+  it('« Nouveau schéma » repart d’un tableau vierge, et rend le brouillon', async () => {
+    const user = userEvent.setup();
+    boardStore
+      .getState()
+      .load(
+        createTactic({ id: 'brouillon', name: '', now: '2026-11-20T08:00Z' })
+      );
+    boardStore.getState().setName('Phase en cours');
+    boardStore.getState().addStep();
+    monter();
+    await user.keyboard('{Control>}k{/Control}');
+    await user.type(await screen.findByRole('combobox'), 'nouveau schema');
+    expect(screen.getAllByRole('option')[0]).toHaveTextContent(
+      'Nouveau schéma'
+    );
+    await user.keyboard('{Enter}');
+
+    expect(screen.getByTestId('ici')).toHaveTextContent(/^\/$/);
+    expect(boardStore.getState().doc.id).not.toBe('brouillon');
+    expect(boardStore.getState().tactic.steps).toHaveLength(1);
+    expect(
+      screen.getByText('Le brouillon du tableau a été remplacé.')
+    ).toBeInTheDocument();
+    await user.click(screen.getByRole('button', { name: 'Annuler' }));
+    expect(boardStore.getState().doc.name).toBe('Phase en cours');
+  });
+
+  it('« Créer un schéma », le mot de la bibliothèque, la trouve aussi', async () => {
+    const user = userEvent.setup();
+    monter();
+    await user.keyboard('{Control>}k{/Control}');
+    await user.type(await screen.findByRole('combobox'), 'creer un schema');
+    expect(screen.getAllByRole('option')[0]).toHaveTextContent(
+      'Nouveau schéma'
+    );
   });
 
   it('les mots du lexique ne paraissent qu’à la recherche', async () => {

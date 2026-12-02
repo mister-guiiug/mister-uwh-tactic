@@ -28,9 +28,8 @@ export const es: Messages = {
     workspace: 'Espacio de trabajo',
     statusSaved: 'Guardada',
     layers: 'Capas',
-    menuShare: 'Compartir',
-    menuShow: 'Mostrar',
-    menuSchema: 'Jugada',
+    share: 'Compartir',
+    shareHint: 'Enlace, imagen, video, código QR, ficha para imprimir.',
     toolSelectShort: 'Elegir',
     toolMoveShort: 'Mover',
     cameraPovShort: 'Jugador',
@@ -41,8 +40,6 @@ export const es: Messages = {
     statusDirty: 'Modificada desde que se guardó',
     statusDraft: 'Borrador sin guardar',
     more: 'Más acciones',
-    menuTitle: 'Acciones de la jugada',
-    newHint: 'Empieza de nuevo con una pizarra vacía, en posición de salida.',
     presentHint: 'Pantalla completa, sin que se apague.',
     steps: 'Pasos',
     stepChip: 'Paso {step}',
@@ -58,11 +55,6 @@ export const es: Messages = {
     mirrorHint:
       'Los jugadores en el agua, el disco y las flechas cambian de lado; los oficiales y los suplentes no se mueven.',
     mirrored: 'Jugada invertida.',
-    tipsTitle: 'Primeros pasos',
-    tip1: 'Toca un jugador y arrástralo. Pellizca la pizarra para hacer zoom.',
-    tip2: '«+» bajo la pizarra añade un paso, copia del actual: solo mueves a los que se mueven.',
-    tip3: '«⋯» comparte la jugada: enlace, imagen del paso, código QR, ficha para imprimir.',
-    tipsDone: 'Entendido',
     poolDefault:
       'Piscina de las jugadas nuevas: {length} × {width} m, {depth} m de profundidad.',
     poolRemember: 'Recordar esta piscina para las jugadas nuevas',
@@ -134,8 +126,7 @@ export const es: Messages = {
     blackSubs: 'Suplentes negros',
     deckRefereeShown: 'Árbitro principal, en el borde',
     formation: 'Formación',
-    formationHint:
-      'Coloca a los seis jugadores en el agua de un equipo, en su mitad, en el paso actual. Se lee de adelante hacia atrás: 3-2-1 son tres delanteros (izquierdo, centro y derecho), dos pívots y un defensa: DI, DC, DD, PI, PD y DF una vez nombrados.',
+    formationHint: 'Coloca al equipo en su mitad, en el paso actual.',
     formationTeam: 'Equipo',
     formationPick: 'Formación',
     formationApply: 'Colocar el equipo',
@@ -169,7 +160,6 @@ export const es: Messages = {
     saved: '«{name}» guardada.',
     saveFailed: 'No se pudo guardar: el almacenamiento lo rechazó.',
     new: 'Nueva jugada',
-    newDone: 'Pizarra vacía, en posición de salida.',
     sharedOpened: 'Jugada compartida abierta. Guárdala para conservarla.',
     sharedInvalid: 'Este enlace es ilegible o está incompleto.',
     previous: 'Paso anterior',
@@ -255,10 +245,8 @@ export const es: Messages = {
     token: 'Ficha',
     step: 'Paso',
     teams: 'Equipos',
-    rules: 'Reglas',
-    pool: 'Piscina',
-    expand: 'Ampliar el panel',
-    collapse: 'Reducir el panel',
+    pitch: 'Campo',
+    addNote: 'Añadir una consigna',
     alerts: {
       one: '{count} alerta',
       other: '{count} alertas',
@@ -317,8 +305,15 @@ export const es: Messages = {
   },
   plus: {
     title: 'Más',
+    groups: {
+      pool: 'Al borde de la piscina',
+      club: 'Mi club',
+      app: 'Aplicación',
+    },
     settingsHint: 'Apariencia, idioma, tus datos, sincronización.',
-    accountHint: 'Inicio de sesión, cuando hay una sincronización configurada.',
+    accountHintOn:
+      'Encuentra tus jugadas, sesiones y notas en cada dispositivo.',
+    accountHintOff: 'Las cuentas no están activadas en esta instalación.',
     aboutHint: 'Lo que hace la aplicación, y sus hermanas de la familia.',
     lexiqueHint: 'Las palabras del juego, en cinco idiomas.',
     notesHint: 'Tus notas de entrenamiento, sesión tras sesión.',
@@ -462,6 +457,15 @@ export const es: Messages = {
     issueTitle: 'Modo simple: lo que frena',
     mailIntro: 'Lo que es difícil en la pizarra, y en qué dispositivo:',
   },
+  welcome: {
+    title: 'Bienvenida',
+    intro:
+      'Prepara una fase de juego, muéstrala al borde de la piscina, envíasela a tus jugadores.',
+    allExamples: 'Todos los ejemplos',
+    blank: 'Empezar con una pizarra vacía',
+    modeSimple: 'Modo simple. El modo completo está en «⋯».',
+    modeAdvanced: 'Modo completo. El modo simple está en «⋯».',
+  },
   simple: {
     title: 'Modo simple',
     hint: 'Toca un jugador para ajustarlo; arrástralo para moverlo.',
@@ -469,12 +473,12 @@ export const es: Messages = {
     dive: 'Sumergirse',
     surface: 'Subir',
     pass: 'Pase a…',
+    puckShort: 'Disco',
+    passShort: 'Pase',
+    swimShort: 'Recorrido',
     passPick: 'Toca al jugador que recibe el pase.',
     cancel: 'Cancelar',
     deselect: 'Dejar de elegir a este jugador',
-    welcome:
-      'Modo simple: seis contra seis, fichas, lo esencial al alcance del dedo. El modo completo guarda todo lo demás.',
-    keep: 'Mantener el modo simple',
     toAdvanced: 'Modo completo',
     toSimple: 'Modo simple',
     modeHint:
@@ -536,9 +540,7 @@ export const es: Messages = {
     counter: 'En el fondo',
     layer: 'El contador «En el fondo»',
     title: 'Sumergirse o subir',
-    hint: 'Todo el equipo en el agua, en el paso {step}. Los suplentes se quedan en el banquillo; un portador que sube suelta el disco.',
-    teamDive: 'Todo el equipo se sumerge',
-    teamUp: 'Todo el equipo sube',
+    hint: 'En el paso {step}; los suplentes siguen en el banquillo.',
   },
   situations: {
     title: 'Situaciones del reglamento',
@@ -585,7 +587,6 @@ export const es: Messages = {
     print: 'Imprimir la ficha',
     video: 'Grabar un video',
     recording: 'Grabando…',
-    videoHint: 'El video se graba desde la vista 3D: ábrela primero.',
     videoNeeds3d: 'Abre la vista 3D para grabar el video.',
     videoSaved: 'Video guardado.',
     videoUnsupported: 'Este navegador no puede grabar video.',
@@ -691,7 +692,6 @@ export const es: Messages = {
     carried: 'Un paso añadido después de este los conserva.',
   },
   learn: {
-    group: 'Aprender',
     action: 'Te toca jugar',
     hint: 'Vuelve a colocar a un jugador, paso a paso.',
     oneStep: 'Hacen falta al menos dos pasos.',
@@ -932,7 +932,6 @@ export const es: Messages = {
     emptyHint:
       'Una jugada es una fase de juego en pasos. Empieza una en la pizarra, o abre un ejemplo para ver lo que puede mostrar.',
     open: 'Abrir',
-    share: 'Compartir',
     shareText:
       'Una jugada de hockey subacuático, para abrir en Mister UWH Tactic',
     copied: 'Enlace copiado',

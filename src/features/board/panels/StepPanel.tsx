@@ -1,4 +1,4 @@
-import { Suspense, lazy } from 'react';
+import { Suspense, lazy, useId } from 'react';
 import {
   ArrowLeft,
   ArrowRight,
@@ -22,7 +22,6 @@ import {
 } from '../model.ts';
 import { StepAlerts } from './StepAlerts.tsx';
 import { MAX_STEPS, boardStore, useBoard } from '../store.ts';
-import { FirstSteps } from './FirstSteps.tsx';
 import { TermsInNote } from '../../lexique/TermText.tsx';
 import { useDescribeStep } from '../useDescribeStep.ts';
 
@@ -35,12 +34,6 @@ interface Props {
   formatDistance: (metres: number) => string;
 }
 
-/**
- * L'ÉTAPE EN COURS : sa durée en jeu réel (l'apnée s'en déduit), sa
- * consigne, ses flèches, et ce qu'on fait des étapes — dupliquer, supprimer,
- * replacer à l'engagement. La vitesse de lecture est dans la frise, avec la
- * lecture qu'elle règle (ADR 0017).
- */
 /** Une décision en valeur de liste : `free:blanc`, `timeout`, ou vide. */
 const decisionValue = (decision: Decision | undefined) =>
   decision ? [decision.kind, decision.team].filter(Boolean).join(':') : '';
@@ -53,6 +46,19 @@ function parseDecision(value: string): Decision | null {
   return side ? { kind: known, team: side } : { kind: known };
 }
 
+/**
+ * L'ÉTAPE EN COURS, RANGÉE AUTOUR DE SA CONSIGNE (ADR 0046). La consigne est
+ * ce que l'entraîneur présente : elle vient en tête. Elle passait après une
+ * carte de conseils, « Ajouter une étape », « Supprimer l'étape », les
+ * flèches de déplacement et la durée — hors de l'écran à 1 280 × 800.
+ *
+ * Dans l'ordre : la consigne ; le temps de l'étape, sa durée en jeu réel
+ * (l'apnée s'en déduit) et l'arrêt de jeu ; ce qu'on fait de l'étape —
+ * ajouter, supprimer, déplacer ; ce qu'elle porte — ses alertes, ses flèches,
+ * ses zones et ses mots ; puis ce qui la rejoue autrement — la retourner, la
+ * replacer à l'engagement. La vitesse de lecture est dans la frise, avec la
+ * lecture qu'elle règle (ADR 0017).
+ */
 export function StepPanel({ formatDistance }: Props) {
   const { t, fmt, m } = useI18n();
   const toast = useToast();
@@ -61,52 +67,40 @@ export function StepPanel({ formatDistance }: Props) {
   const current = useBoard(s => s.tactic.steps[s.step]!);
   const actions = boardStore.getState();
   const describe = useDescribeStep();
+  const stepsId = useId();
 
   return (
     <div className="uwh-stack">
-      <FirstSteps />
-      <p className="m-0 font-semibold">
-        {t('board.stepOf', { step: step + 1, total })}
-        <span className="uwh-muted font-normal">
-          {' · '}
-          {fmt.plural(total, m.board.stepCount, { count: total })}
-        </span>
-      </p>
-      <div className="uwh-row">
-        <Button
-          variant="outline"
-          disabled={total >= MAX_STEPS}
-          onClick={actions.addStep}
-        >
-          <CopyPlus size={18} aria-hidden="true" />
-          {t('board.addStep')}
-        </Button>
-        <Button
-          variant="ghost"
-          disabled={total < 2}
-          onClick={actions.removeStep}
-        >
-          <Trash2 size={18} aria-hidden="true" />
-          {t('board.removeStep')}
-        </Button>
-        <Button
-          variant="ghost"
-          iconOnly
-          aria-label={t('board.moveStepEarlier')}
-          disabled={step === 0}
-          onClick={() => actions.moveStep(-1)}
-        >
-          <ArrowLeft size={18} aria-hidden="true" />
-        </Button>
-        <Button
-          variant="ghost"
-          iconOnly
-          aria-label={t('board.moveStepLater')}
-          disabled={step >= total - 1}
-          onClick={() => actions.moveStep(1)}
-        >
-          <ArrowRight size={18} aria-hidden="true" />
-        </Button>
+      <div className="uwh-stack uwh-stack--tight">
+        <TextAreaField
+          label={t('board.note', { step: step + 1 })}
+          placeholder={t('board.notePlaceholder')}
+          rows={3}
+          maxLength={280}
+          value={current.note}
+          onChange={event => actions.setNote(event.target.value)}
+        />
+        <TermsInNote text={current.note} />
+        {/* UNE CONSIGNE VIDE SE REMPLIT D'UN GESTE (ADR 0030) : le texte dit
+            ce que montre l'étape ; l'entraîneur le retouche. Collé au champ
+            qu'il remplit. */}
+        {current.note.trim() === '' ? (
+          <>
+            <Button
+              variant="outline"
+              size="sm"
+              onClick={() => {
+                const state = boardStore.getState();
+                actions.setNote(
+                  describe(state.tactic, state.step).slice(0, 280)
+                );
+              }}
+            >
+              {t('describe.suggest')}
+            </Button>
+            <p className="uwh-muted m-0">{t('describe.suggestHint')}</p>
+          </>
+        ) : null}
       </div>
       <TextField
         label={t('board.duration', { step: step + 1 })}
@@ -122,32 +116,6 @@ export function StepPanel({ formatDistance }: Props) {
           }
         }}
       />
-      <TextAreaField
-        label={t('board.note', { step: step + 1 })}
-        placeholder={t('board.notePlaceholder')}
-        rows={3}
-        maxLength={280}
-        value={current.note}
-        onChange={event => actions.setNote(event.target.value)}
-      />
-      <TermsInNote text={current.note} />
-      {/* UNE CONSIGNE VIDE SE REMPLIT D'UN GESTE (ADR 0030) : le texte dit
-          ce que montre l'étape ; l'entraîneur le retouche. */}
-      {current.note.trim() === '' ? (
-        <div className="uwh-stack uwh-stack--tight">
-          <Button
-            variant="outline"
-            size="sm"
-            onClick={() => {
-              const state = boardStore.getState();
-              actions.setNote(describe(state.tactic, state.step).slice(0, 280));
-            }}
-          >
-            {t('describe.suggest')}
-          </Button>
-          <p className="uwh-muted m-0">{t('describe.suggestHint')}</p>
-        </div>
-      ) : null}
       {/* L'ARRÊT DE JEU : l'alarme sous-marine, et ce que l'arbitre décide.
           Il se lit sur le tableau, en présentation aussi. */}
       <SelectField
@@ -176,6 +144,50 @@ export function StepPanel({ formatDistance }: Props) {
               ))
         )}
       </SelectField>
+      {/* CE QU'ON FAIT DE L'ÉTAPE, sous son rang dans la phase. */}
+      <section className="uwh-stack uwh-stack--tight" aria-labelledby={stepsId}>
+        <h3 className="uwh-subtitle" id={stepsId}>
+          {t('board.stepOf', { step: step + 1, total })}
+          {' · '}
+          {fmt.plural(total, m.board.stepCount, { count: total })}
+        </h3>
+        <div className="uwh-row">
+          <Button
+            variant="outline"
+            disabled={total >= MAX_STEPS}
+            onClick={actions.addStep}
+          >
+            <CopyPlus size={18} aria-hidden="true" />
+            {t('board.addStep')}
+          </Button>
+          <Button
+            variant="ghost"
+            disabled={total < 2}
+            onClick={actions.removeStep}
+          >
+            <Trash2 size={18} aria-hidden="true" />
+            {t('board.removeStep')}
+          </Button>
+          <Button
+            variant="ghost"
+            iconOnly
+            aria-label={t('board.moveStepEarlier')}
+            disabled={step === 0}
+            onClick={() => actions.moveStep(-1)}
+          >
+            <ArrowLeft size={18} aria-hidden="true" />
+          </Button>
+          <Button
+            variant="ghost"
+            iconOnly
+            aria-label={t('board.moveStepLater')}
+            disabled={step >= total - 1}
+            onClick={() => actions.moveStep(1)}
+          >
+            <ArrowRight size={18} aria-hidden="true" />
+          </Button>
+        </div>
+      </section>
       <StepAlerts />
       {current.arrows.length > 0 ? (
         <section className="uwh-stack uwh-stack--tight">

@@ -1,4 +1,5 @@
 import { expect, test, type Page } from '@playwright/test';
+import { nouveauSchema } from './gestes.ts';
 
 /**
  * UNE SÉANCE DE BOUT EN BOUT (ADR 0018) : deux schémas de la bibliothèque
@@ -19,8 +20,7 @@ test.describe('@critical les séances', () => {
   }) => {
     await page.goto('/');
     await enregistrer(page, 'Sortie de mur');
-    await page.getByRole('button', { name: 'Plus d’actions' }).click();
-    await page.getByRole('button', { name: /^Nouveau schéma/ }).click();
+    await nouveauSchema(page);
     await enregistrer(page, 'Relais au fond');
 
     await page.goto('/seances');
@@ -78,8 +78,7 @@ test.describe('@critical les séances', () => {
   }) => {
     await page.goto('/');
     await enregistrer(page, 'Sortie de mur');
-    await page.getByRole('button', { name: 'Plus d’actions' }).click();
-    await page.getByRole('button', { name: /^Nouveau schéma/ }).click();
+    await nouveauSchema(page);
     await enregistrer(page, 'Relais au fond');
 
     await page.goto('/seances');

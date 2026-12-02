@@ -3,9 +3,10 @@
  * (`navigate('/', { state })`, `<Link state>`). Le tableau efface la demande
  * de l'historique, puis l'exécute : un retour en arrière ne la rejoue pas.
  *
- * - `present` : la présentation — une séance, la palette, le lien « pour les
- *   joueurs » (ADR 0018, 0035) ;
- * - `menu` : le menu « ⋯ », où sont le partage et le lien pour les joueurs ;
+ * - `present` : la présentation — une vignette de la bibliothèque, une
+ *   séance, la palette, le lien « pour les joueurs » (ADR 0018, 0035, 0045) ;
+ * - `share` : la feuille « Partager », où est le lien pour les joueurs
+ *   (ADR 0045) ;
  * - `lines` : les lignes de la phase, depuis la frise (ADR 0027).
  *
  * Les deux dernières viennent de « Quoi de neuf » (ADR 0039) : un lien de la
@@ -13,7 +14,7 @@
  */
 export interface BoardRequest {
   present?: boolean;
-  menu?: boolean;
+  share?: boolean;
   lines?: boolean;
 }
 
