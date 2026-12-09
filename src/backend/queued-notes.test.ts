@@ -298,3 +298,92 @@ describe('la file d’écritures hors ligne', () => {
     expect(file.getSnapshot()).toMatchObject({ status: 'synced', dead: 0 });
   });
 });
+
+describe('settled() : la file vraiment vide, avant une déconnexion', () => {
+  /** Un dépôt dont la PREMIÈRE écriture attend qu'on la libère. */
+  function depotLent() {
+    const ecrites: string[] = [];
+    let liberer!: () => void;
+    const porte = new Promise<void>(resolve => {
+      liberer = resolve;
+    });
+    let premiere = true;
+    const repository: NotesRepository = {
+      load: async () => ({ notes: [] }),
+      add: async n => {
+        if (premiere) {
+          premiere = false;
+          await porte;
+        }
+        ecrites.push(n.id);
+      },
+      remove: async id => {
+        ecrites.push(`-${id}`);
+      },
+      clear: async () => {},
+      export: async () => null,
+      import: async () => ({ notes: [] }),
+    };
+    return { repository, ecrites, liberer: () => liberer() };
+  }
+
+  it('un flush() pendant un drain rend le drain EN COURS, qui emporte la suite', async () => {
+    // Bugbot (#53) affirmait qu'un second flush() rend aussitôt {0,0,0} :
+    // c'était vrai avant le socle du 07/11/2026 (`sync-queue.js`, `flush`).
+    // Ce test fige le comportement actuel, sur lequel la déconnexion compte.
+    const depot = depotLent();
+    const file = fileSur(depot.repository, () => true, 'test-settled-');
+
+    await file.notes.add(note('a')); // son drain reste bloqué sur le dépôt
+    await file.notes.remove('b'); // enfilée pendant ce drain
+
+    const attente = file.settled(5_000);
+    let rendu = false;
+    void attente.then(() => {
+      rendu = true;
+    });
+    await Promise.resolve();
+    expect(rendu).toBe(false);
+
+    depot.liberer();
+    await expect(attente).resolves.toBe(true);
+    await file.drained();
+    expect(file.queue.pending()).toBe(0);
+    expect(depot.ecrites).toEqual(['a', '-b']);
+  });
+
+  it('un drain interrompu par un échec passager : drained() rend, settled() dit « pas vide »', async () => {
+    // Le cas qui justifie settled() : la file s'arrête sur une erreur
+    // serveur et programme un rejeu. drained() est rendu ; l'écriture, elle,
+    // attend encore — se déconnecter là, c'est la voir refusée sans session.
+    const depot = depotFactice();
+    const file = fileSur(depot.repository, () => true, 'test-settled-2-');
+    depot.refuser(new Error('Internal Server Error'));
+
+    await file.notes.remove('n1');
+    await file.drained();
+    expect(file.queue.pending()).toBe(1);
+    await expect(file.settled(20)).resolves.toBe(false);
+
+    depot.refuser(null);
+    await expect(file.settled(5_000)).resolves.toBe(true);
+    expect(depot.retirees).toEqual(['n1']);
+  });
+
+  it('hors ligne : rend tout de suite, rien ne partira', async () => {
+    const depot = depotFactice();
+    const file = fileSur(depot.repository, () => false, 'test-settled-3-');
+    await file.notes.add(note('a'));
+
+    await expect(file.settled(5_000)).resolves.toBe(false);
+  });
+
+  it('file déjà vide : rend true tout de suite', async () => {
+    const file = fileSur(
+      depotFactice().repository,
+      () => true,
+      'test-settled-4-'
+    );
+    await expect(file.settled(5_000)).resolves.toBe(true);
+  });
+});
