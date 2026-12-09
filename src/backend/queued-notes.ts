@@ -48,6 +48,19 @@ export interface QueuedNotes {
    * plutôt qu'une observation.
    */
   drained: () => Promise<void>;
+  /**
+   * LA FILE VRAIMENT VIDE — ou hors ligne, où rien ne partira —, au plus
+   * `limitMs`. Rend `true` si plus rien n'attend, `false` à l'échéance.
+   *
+   * `drained()` dit qu'un drain est FINI, pas que la file est vide : un
+   * drain s'arrête sur un échec passager (erreur serveur) et programme un
+   * rejeu, l'écriture toujours en file. Avant une déconnexion, c'est la file
+   * qui compte — partie après, l'écriture serait refusée sans session.
+   * (Un `flush()` lancé pendant un drain rend, lui, le drain en cours : le
+   * socle le fait depuis le 07/11/2026 ; Bugbot l'a cru, sur la #53, rendu
+   * aussitôt.)
+   */
+  settled: (limitMs: number) => Promise<boolean>;
 }
 
 export interface QueuedNotesOptions {
@@ -303,6 +316,30 @@ export function createQueuedNotes(
     drained: async () => {
       await drain;
     },
+    settled: limitMs =>
+      new Promise<boolean>(resolve => {
+        const vide = () => queue.pending() === 0;
+        const fini = () => vide() || !isOnline();
+        if (fini()) {
+          resolve(vide());
+          return;
+        }
+        // Chaque retrait de la file publie un nouvel instantané (`pending`
+        // change) : c'est lui qu'on écoute, pas une promesse de drain.
+        const verifier = () => {
+          if (fini()) conclure(vide());
+        };
+        const minuterie = setTimeout(() => conclure(vide()), limitMs);
+        function conclure(resultat: boolean) {
+          listeners.delete(verifier);
+          clearTimeout(minuterie);
+          resolve(resultat);
+        }
+        listeners.add(verifier);
+        // Pousser, au cas où aucun drain ne courrait ; s'il en court un, ce
+        // `flush()` rend le drain en cours, et l'écoute fait le reste.
+        void queue.flush().then(verifier, verifier);
+      }),
     start() {
       // `online` est déjà écouté par la file (elle draine) ; ces deux-là ne
       // servent qu'à TEINTER l'indicateur, y compris quand il n'y a rien en

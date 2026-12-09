@@ -45,7 +45,9 @@ vers le compte quand une session est rangée sur l'appareil**
   remettait la note dans la liste de l'autre compte.
 - **« Se déconnecter » solde le sursis AVANT la session**
   (`settleNotesBeforeSignOut`) : l'effacement est enfilé, la file a trois
-  secondes pour l'envoyer, puis la session s'en va. Soldé après, il partait
+  secondes pour être VIDE (`settled`) — pas seulement pour finir un drain, qui
+  s'arrête sur une erreur serveur en laissant l'écriture en file —, puis la
+  session s'en va. Soldé après, il partait
   sans session et la base le refusait (relevé par Bugbot sur la #52). Une
   session qui se termine autrement — jeton expiré, déconnexion dans un autre
   onglet — ne passe pas par ce bouton : l'effacement refusé est alors rangé

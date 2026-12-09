@@ -317,7 +317,9 @@ export const SIGN_OUT_DRAIN_MS = 3_000;
  * c'est-à-dire APRÈS la déconnexion, il partait au serveur sans session ; la
  * base refusait, et la note revenait à la connexion suivante.
  *
- * La suppression est enfilée, puis la file a `drainMs` pour l'envoyer. Hors
+ * La suppression est enfilée, puis la file a `drainMs` pour être VIDE — pas
+ * seulement pour finir un drain, qui s'arrête sur un échec passager en
+ * laissant l'écriture en file. Hors
  * ligne, elle ne part pas : on se déconnecte quand même — retenir quelqu'un
  * qui veut partir n'est pas une option —, et le refus qui suivra sera montré
  * à la prochaine connexion, avec « Réessayer ».
@@ -327,16 +329,8 @@ export async function settleNotesBeforeSignOut(
 ): Promise<void> {
   try {
     await useNotes.getState().flushRemovals();
-    const drain = notesSync?.drained();
-    if (!drain) return;
-    let minuterie: ReturnType<typeof setTimeout> | undefined;
-    await Promise.race([
-      drain,
-      new Promise<void>(resolve => {
-        minuterie = setTimeout(resolve, drainMs);
-      }),
-    ]);
-    clearTimeout(minuterie);
+    // La FILE vide, pas seulement un drain fini (`settled`).
+    await notesSync?.settled(drainMs);
   } catch (cause) {
     log.warn('sursis non soldé avant la déconnexion', { cause });
   }

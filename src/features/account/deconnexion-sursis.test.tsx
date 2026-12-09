@@ -64,8 +64,9 @@ describe('se déconnecter avec une note en sursis', () => {
       }),
     };
     vi.spyOn(backend.notes, 'pin').mockReturnValue(figee);
-    vi.spyOn(notesSync!, 'drained').mockImplementation(async () => {
+    vi.spyOn(notesSync!, 'settled').mockImplementation(async () => {
       journal.push('file vidée');
+      return true;
     });
     useNotes.setState({
       notes: [
@@ -95,8 +96,10 @@ describe('se déconnecter avec une note en sursis', () => {
 
   it('une file qui ne se vide pas ne retient pas la déconnexion', async () => {
     const { notesSync, settleNotesBeforeSignOut } = await enModeDistant();
-    vi.spyOn(notesSync!, 'drained').mockReturnValue(new Promise(() => {}));
+    const attendre = vi.spyOn(notesSync!, 'settled');
 
     await expect(settleNotesBeforeSignOut(20)).resolves.toBeUndefined();
+    // L'échéance est celle qu'on passe : la file ne retient pas plus.
+    expect(attendre).toHaveBeenCalledWith(20);
   });
 });
