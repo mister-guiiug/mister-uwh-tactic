@@ -1,7 +1,12 @@
 import { create } from 'zustand';
 import { createId } from '@mister-guiiug/dev-pwa-config/id';
 import { createLogger } from '@mister-guiiug/dev-pwa-config/logger';
-import { backend, coverage, onAccountChange } from '../../backend/index.ts';
+import {
+  backend,
+  coverage,
+  notesSync,
+  onAccountChange,
+} from '../../backend/index.ts';
 import { compteSurAppareil } from '../../backend/supabase-schemas.ts';
 import type { Note, NotesRepository } from '../../backend/ports.ts';
 
@@ -302,3 +307,37 @@ export function followNotes(): () => void {
 }
 
 if (typeof window !== 'undefined') followNotes();
+
+/** Ce qu'on attend au plus le drain de la file avant de se déconnecter. */
+export const SIGN_OUT_DRAIN_MS = 3_000;
+
+/**
+ * AVANT DE SE DÉCONNECTER, LE SURSIS EST SOLDÉ — tant que la session est là
+ * (ADR 0051). Relevé par Bugbot sur la #52 : soldé au changement de compte,
+ * c'est-à-dire APRÈS la déconnexion, il partait au serveur sans session ; la
+ * base refusait, et la note revenait à la connexion suivante.
+ *
+ * La suppression est enfilée, puis la file a `drainMs` pour l'envoyer. Hors
+ * ligne, elle ne part pas : on se déconnecte quand même — retenir quelqu'un
+ * qui veut partir n'est pas une option —, et le refus qui suivra sera montré
+ * à la prochaine connexion, avec « Réessayer ».
+ */
+export async function settleNotesBeforeSignOut(
+  drainMs = SIGN_OUT_DRAIN_MS
+): Promise<void> {
+  try {
+    await useNotes.getState().flushRemovals();
+    const drain = notesSync?.drained();
+    if (!drain) return;
+    let minuterie: ReturnType<typeof setTimeout> | undefined;
+    await Promise.race([
+      drain,
+      new Promise<void>(resolve => {
+        minuterie = setTimeout(resolve, drainMs);
+      }),
+    ]);
+    clearTimeout(minuterie);
+  } catch (cause) {
+    log.warn('sursis non soldé avant la déconnexion', { cause });
+  }
+}

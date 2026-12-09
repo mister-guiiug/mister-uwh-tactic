@@ -8,6 +8,7 @@ import { useI18n } from '../../i18n/index.ts';
 import { useRole } from '../../auth/index.ts';
 import { coverage } from '../../backend/index.ts';
 import { DangerZone } from './DangerZone.tsx';
+import { settleNotesBeforeSignOut } from '../notes/store.ts';
 
 /**
  * L'écran de compte — le formulaire que quatre applications avaient écrit
@@ -65,7 +66,14 @@ export function AccountScreen() {
               admin ? <Badge tone="info">{t('account.admin')}</Badge> : null
             }
           />
-          <Button variant="outline" onClick={() => void signOut()}>
+          <Button
+            variant="outline"
+            onClick={() =>
+              // Le sursis d'une note supprimée part AVANT la session : après,
+              // la base refuserait l'effacement (ADR 0051).
+              void settleNotesBeforeSignOut().finally(() => void signOut())
+            }
+          >
             {t('account.signOut')}
           </Button>
           <p className="m-0 mt-3 text-supporting">{t('account.privacy')}</p>
