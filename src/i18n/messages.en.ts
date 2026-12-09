@@ -14,6 +14,18 @@ export const en: Messages = {
       'Underwater hockey tactics board: place players, referees and puck, share your plays and see them in 3D.',
     loadingScreen: 'Loading the screen',
   },
+  storage: {
+    full: {
+      schema: 'Not saved: this device is out of space.',
+      seance: 'Session not saved: this device is out of space.',
+      brouillon: 'Draft not saved: this device is out of space.',
+    },
+    export: 'Export',
+    createAccount: 'Create an account',
+    used: 'On this device: {app} KB used by the app.',
+    usedOrigin:
+      'On this device: {app} KB used by the app, {origin} KB by all the apps of the family.',
+  },
   nav: {
     more: 'More',
     home: 'Board',

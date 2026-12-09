@@ -1,6 +1,10 @@
 import { createStore, type StoreApi } from 'zustand/vanilla';
 import { useStore } from 'zustand';
 import { createVersionedStore } from '@mister-guiiug/dev-pwa-config/versioned-store';
+import {
+  reportDeviceFull,
+  reportDraftWritten,
+} from '../../backend/device-space.ts';
 import { createUuid } from '@mister-guiiug/dev-pwa-config/id';
 import { formationSlots, type Formation } from './formations.ts';
 import { defenseStep } from './defense.ts';
@@ -1637,8 +1641,19 @@ let timer: ReturnType<typeof setTimeout> | undefined;
 boardStore.subscribe((state, previous) => {
   if (state.doc === previous.doc) return;
   clearTimeout(timer);
-  timer = setTimeout(() => draftStore.save(boardStore.getState().doc), 300);
+  timer = setTimeout(saveDraft, 300);
 });
+
+/**
+ * UN BROUILLON NON ÉCRIT SE DIT (ADR 0048). Le `localStorage` que la famille
+ * partage peut être plein : `save` rend alors `false`, et le tableau le dit
+ * — une fois par épisode, pas à chaque geste (`device-space.ts`).
+ */
+function saveDraft(): void {
+  const doc = boardStore.getState().doc;
+  if (draftStore.save(doc)) reportDraftWritten();
+  else reportDeviceFull({ what: 'brouillon', tactic: doc });
+}
 
 export function useBoard<T>(selector: (state: BoardState) => T): T {
   return useStore(boardStore, selector);

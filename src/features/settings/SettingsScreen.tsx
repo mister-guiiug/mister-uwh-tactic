@@ -10,17 +10,14 @@ import { PrivacyNotice } from '@mister-guiiug/dev-pwa-config/react/privacy-notic
 import { SegmentedControl } from '@mister-guiiug/dev-pwa-config/react/segmented-control';
 import { useThemeContext } from '@mister-guiiug/dev-pwa-config/react/theme-provider';
 import { useUiMode, type UiMode } from '../board/mode.ts';
-import {
-  dateSlug,
-  downloadJson,
-  downloadText,
-} from '@mister-guiiug/dev-pwa-config/download';
+import { dateSlug, downloadText } from '@mister-guiiug/dev-pwa-config/download';
 import { loadLocale, useI18n, type Locale } from '../../i18n/index.ts';
 import { LOCALE_NAMES } from '../../i18n/names.ts';
 import { backend, coverage } from '../../backend/index.ts';
 import { useNotes } from '../notes/store.ts';
 import { useSchemas } from '../schemas/store.ts';
-import { toLibraryFile } from '../schemas/file.ts';
+import { exportLibrary } from '../stockage/exportLibrary.ts';
+import { deviceUsage } from '../../backend/device-space.ts';
 import { configReport } from '../../app/config/env.ts';
 
 /**
@@ -72,6 +69,13 @@ export function SettingsScreen() {
   const [pending, setPending] = useState<string | null>(null);
   const [imported, setImported] = useState<number | null>(null);
   const [failed, setFailed] = useState(false);
+  /**
+   * LA PLACE OCCUPÉE (ADR 0048) : le `localStorage` d'environ 5 Mo est
+   * partagé par toute la famille, et plein, il refuse d'écrire. Lue à
+   * l'ouverture, relue après un import ou un effacement.
+   */
+  const [usage, setUsage] = useState(deviceUsage);
+  const ko = (octets: number) => fmt.number(Math.ceil(octets / 1024));
 
   const exportNotes = async () => {
     const json = await backend.notes.export();
@@ -83,6 +87,7 @@ export function SettingsScreen() {
     const count = await importJson(json);
     setImported(count);
     setFailed(count === null);
+    setUsage(deviceUsage());
   };
 
   const onFile = async (event: ChangeEvent<HTMLInputElement>) => {
@@ -170,9 +175,7 @@ export function SettingsScreen() {
           <Button
             variant="outline"
             disabled={!schemasReady || schemas.length === 0}
-            onClick={() =>
-              downloadJson(toLibraryFile(schemas), `schemas-${dateSlug()}.json`)
-            }
+            onClick={() => exportLibrary(schemas)}
           >
             {t('settings.exportSchemas')}
           </Button>
@@ -206,6 +209,14 @@ export function SettingsScreen() {
             {t('settings.reset')}
           </Button>
         </div>
+        <p className="m-0 mt-3 text-supporting">
+          {usage.origin > usage.app
+            ? t('storage.usedOrigin', {
+                app: ko(usage.app),
+                origin: ko(usage.origin),
+              })
+            : t('storage.used', { app: ko(usage.app) })}
+        </p>
         {imported !== null && (
           <p role="status" className="m-0 mt-3 text-supporting">
             {fmt.plural(imported, m.settings.imported, { count: imported })}
@@ -291,7 +302,7 @@ export function SettingsScreen() {
         title={t('settings.resetConfirm')}
         message={t('settings.resetBody')}
         onConfirm={() => {
-          void clear();
+          void clear().then(() => setUsage(deviceUsage()));
           setConfirming(false);
         }}
         onCancel={() => setConfirming(false)}

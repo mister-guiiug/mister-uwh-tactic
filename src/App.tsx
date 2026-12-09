@@ -38,6 +38,7 @@ import { AboutScreen } from './features/about/AboutScreen.tsx';
 import { useSharedSeance } from './features/seances/useSharedSeance.ts';
 import { useSharedCarnet } from './features/carnet/useSharedCarnet.ts';
 import { useChromeMetrics } from './app/useChromeMetrics.ts';
+import { DeviceFullAlert } from './features/stockage/DeviceFullAlert.tsx';
 
 /**
  * LE CADRE : `AppShell` du socle (en-tête, contenu borné, barre basse).
@@ -327,6 +328,9 @@ export function Shell() {
         <>
           <ConnectionBanner />
           <CommandPalette />
+          {/* « Non enregistré : la place manque » (ADR 0048), d'où que
+              vienne l'écriture refusée. */}
+          <DeviceFullAlert />
         </>
       }
       afterMain={

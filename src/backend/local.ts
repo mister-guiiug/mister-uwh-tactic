@@ -11,6 +11,12 @@ import {
   type SchemasSnapshot,
 } from './ports.ts';
 import { notesStoreOptions } from './notes-file.ts';
+import {
+  DeviceFullError,
+  ESPACE,
+  reportDeviceFull,
+  type DeviceFull,
+} from './device-space.ts';
 import { migrateTactic, type Tactic } from '../features/board/model.ts';
 import {
   SEANCE_VERSION,
@@ -18,9 +24,6 @@ import {
   type Seance,
   type SeancesSnapshot,
 } from '../features/seances/model.ts';
-
-/** L'espace de l'application dans le `localStorage` que la famille partage. */
-const ESPACE = 'mister-uwh-tactic';
 
 /**
  * L'adaptateur local : `versioned-store` du socle, pas `localStorage` nu.
@@ -51,7 +54,11 @@ export const notesStore = createVersionedStore<NotesSnapshot>({
  */
 export interface Shelf<T> {
   load(): T[];
-  save(items: T[]): void;
+  /**
+   * `false` : rien n'a été écrit — le `localStorage`, que toute la famille
+   * partage, est plein (ADR 0048). C'est le retour de `save` du socle.
+   */
+  save(items: T[]): boolean;
 }
 
 /**
@@ -148,11 +155,11 @@ export function casesOf<S, T>({
       .filter((owner): owner is string => owner !== undefined);
   }
 
+  // LE REFUS DU STOCKAGE PLEIN REMONTE (ADR 0048) : `save` du socle rend
+  // `false` quand rien n'est écrit, et l'étagère le rend à son tour.
   const shelf = (magasin: SeededVersionedStore<S>): Shelf<T> => ({
     load: () => items(magasin.load()),
-    save: liste => {
-      magasin.save(wrap(liste));
-    },
+    save: liste => magasin.save(wrap(liste)),
   });
 
   const shelves: Shelves<T> = {
@@ -256,14 +263,25 @@ export const seanceShelves = seances.shelves;
 export function shelfIn<T extends { id: string }>(shelf: Shelf<T>) {
   return {
     list: (): T[] => shelf.load(),
-    save(item: T): void {
+    /** `false` : la place manque, rien n'a été écrit (ADR 0048). */
+    save(item: T): boolean {
       const rest = shelf.load().filter(s => s.id !== item.id);
-      shelf.save([item, ...rest]);
+      return shelf.save([item, ...rest]);
     },
-    remove(id: string): void {
-      shelf.save(shelf.load().filter(s => s.id !== id));
+    remove(id: string): boolean {
+      return shelf.save(shelf.load().filter(s => s.id !== id));
     },
   };
+}
+
+/**
+ * UNE ÉCRITURE QUI N'A PAS PRIS SE DIT (ADR 0048) : l'écran est prévenu — il
+ * affiche « Non enregistré », avec de quoi exporter —, et le port rejette.
+ * `event` dit ce qui n'a pas été écrit.
+ */
+export function refuseDeviceFull(event: DeviceFull): never {
+  reportDeviceFull(event);
+  throw new DeviceFullError(event.what);
 }
 
 /**
@@ -273,6 +291,7 @@ export function shelfIn<T extends { id: string }>(shelf: Shelf<T>) {
  */
 function localLibrary<T extends { id: string }>(
   shelf: Shelf<T>,
+  full: (item: T) => DeviceFull,
   history?: DocumentHistory<T>
 ): LibraryRepository<T> {
   const appareil = shelfIn(shelf);
@@ -280,7 +299,9 @@ function localLibrary<T extends { id: string }>(
     list: async () => appareil.list(),
     save: async item => {
       const previous = appareil.list().find(s => s.id === item.id);
-      appareil.save(item);
+      // Rien d'écrit, rien dans l'historique : la version d'avant reste le
+      // schéma enregistré.
+      if (!appareil.save(item)) refuseDeviceFull(full(item));
       history?.saved(null, previous, item);
     },
     remove: async id => {
@@ -329,7 +350,11 @@ export function createLocalBackend(
       // refusé sans rien effacer.
       import: async json => notesStore.import(json),
     },
-    schemas: localLibrary(schemaShelves.device, schemaHistory),
-    seances: localLibrary(seanceShelves.device),
+    schemas: localLibrary(
+      schemaShelves.device,
+      tactic => ({ what: 'schema', tactic }),
+      schemaHistory
+    ),
+    seances: localLibrary(seanceShelves.device, () => ({ what: 'seance' })),
   };
 }

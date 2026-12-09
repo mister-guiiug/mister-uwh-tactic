@@ -18,6 +18,18 @@ export const de: Messages = {
       'Taktiktafel für Unterwasserhockey: Spieler, Schiedsrichter und Puck platzieren, Spielzüge teilen und in 3D ansehen.',
     loadingScreen: 'Bildschirm wird geladen',
   },
+  storage: {
+    full: {
+      schema: 'Nicht gespeichert: Auf diesem Gerät fehlt der Platz.',
+      seance: 'Training nicht gespeichert: Auf diesem Gerät fehlt der Platz.',
+      brouillon: 'Entwurf nicht gespeichert: Auf diesem Gerät fehlt der Platz.',
+    },
+    export: 'Exportieren',
+    createAccount: 'Konto erstellen',
+    used: 'Auf diesem Gerät: {app} KB von der App belegt.',
+    usedOrigin:
+      'Auf diesem Gerät: {app} KB von der App belegt, {origin} KB von allen Apps der Familie.',
+  },
   nav: {
     more: 'Mehr',
     home: 'Tafel',

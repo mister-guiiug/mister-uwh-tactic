@@ -17,6 +17,18 @@ export const es: Messages = {
       'Pizarra táctica de hockey subacuático: coloca jugadores, árbitros y disco, comparte tus jugadas y míralas en 3D.',
     loadingScreen: 'Cargando la pantalla',
   },
+  storage: {
+    full: {
+      schema: 'No guardado: falta espacio en este dispositivo.',
+      seance: 'Sesión no guardada: falta espacio en este dispositivo.',
+      brouillon: 'Borrador no guardado: falta espacio en este dispositivo.',
+    },
+    export: 'Exportar',
+    createAccount: 'Crear una cuenta',
+    used: 'En este dispositivo: {app} KB usados por la aplicación.',
+    usedOrigin:
+      'En este dispositivo: {app} KB usados por la aplicación, {origin} KB por todas las aplicaciones de la familia.',
+  },
   nav: {
     more: 'Más',
     home: 'Pizarra',

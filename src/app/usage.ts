@@ -50,6 +50,20 @@ export const USAGE = {
   recording: [OPERATION, { nom: 'enregistrement_direct', etape: 'lancee' }],
   defense: [OPERATION, { nom: 'placement_defense', etape: 'reussie' }],
   versionRestored: [OPERATION, { nom: 'version', etape: 'reussie' }],
+  // LA PLACE MANQUE SUR L'APPAREIL (ADR 0048) : ce qui n'a pas été écrit.
+  // Combien de sessions s'y heurtent dira s'il faut passer à IndexedDB.
+  deviceFullSchema: [
+    OPERATION,
+    { nom: 'enregistrement_appareil', etape: 'echouee', objet: 'schema' },
+  ],
+  deviceFullSeance: [
+    OPERATION,
+    { nom: 'enregistrement_appareil', etape: 'echouee', objet: 'seance' },
+  ],
+  deviceFullDraft: [
+    OPERATION,
+    { nom: 'enregistrement_appareil', etape: 'echouee', objet: 'brouillon' },
+  ],
   follow: [CONSULTATION, { objet: 'nage_joueur' }],
   allPaths: [CONSULTATION, { objet: 'nages_phase' }],
   versions: [CONSULTATION, { objet: 'versions' }],

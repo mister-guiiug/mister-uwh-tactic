@@ -3902,3 +3902,20 @@ button.uwh-link {
     font-size: var(--text-supporting-size);
   }
 }
+
+/*
+ * « NON ENREGISTRÉ : LA PLACE MANQUE » (ADR 0048) : le message, puis ses
+ * deux gestes — le toast du socle n'en porte qu'un. Des liens portés par des
+ * boutons, comme l'action du toast : un texte souligné, pas un aplat.
+ */
+.uwh-device-full {
+  display: flex;
+  flex-direction: column;
+  gap: var(--spacing-1);
+}
+
+.uwh-device-full__actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--spacing-1) var(--spacing-4);
+}

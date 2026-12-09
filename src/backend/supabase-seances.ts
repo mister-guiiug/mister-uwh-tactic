@@ -21,6 +21,7 @@ import type { SeancesRepository } from './ports.ts';
  * pas. Ils suivent le même compte par leur propre table.
  */
 const sync = createDocumentSync<Seance>({
+  full: () => ({ what: 'seance' }),
   table: 'seances',
   shelves: seanceShelves,
   version: SEANCE_VERSION,

@@ -17,6 +17,20 @@ export const nl: Messages = {
       'Tactiekbord voor onderwaterhockey: zet spelers, scheidsrechters en puck neer, deel je tactieken en bekijk ze in 3D.',
     loadingScreen: 'Scherm laden',
   },
+  storage: {
+    full: {
+      schema: 'Niet opgeslagen: er is geen ruimte meer op dit apparaat.',
+      seance:
+        'Training niet opgeslagen: er is geen ruimte meer op dit apparaat.',
+      brouillon:
+        'Concept niet opgeslagen: er is geen ruimte meer op dit apparaat.',
+    },
+    export: 'Exporteren',
+    createAccount: 'Account aanmaken',
+    used: 'Op dit apparaat: {app} KB gebruikt door de app.',
+    usedOrigin:
+      'Op dit apparaat: {app} KB gebruikt door de app, {origin} KB door alle apps van de familie.',
+  },
   nav: {
     more: 'Meer',
     home: 'Bord',

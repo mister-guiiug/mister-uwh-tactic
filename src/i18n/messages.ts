@@ -26,6 +26,19 @@ const fr = {
       'Tableau tactique de hockey subaquatique : placez joueurs, arbitres et palet, partagez vos schémas et visualisez-les en 3D.',
     loadingScreen: 'Chargement de l’écran',
   },
+  // LA PLACE SUR L'APPAREIL (ADR 0048).
+  storage: {
+    full: {
+      schema: 'Non enregistré : la place manque sur cet appareil.',
+      seance: 'Séance non enregistrée : la place manque sur cet appareil.',
+      brouillon: 'Brouillon non enregistré : la place manque sur cet appareil.',
+    },
+    export: 'Exporter',
+    createAccount: 'Créer un compte',
+    used: 'Sur cet appareil : {app} Ko utilisés par l’application.',
+    usedOrigin:
+      'Sur cet appareil : {app} Ko utilisés par l’application, {origin} Ko par toutes les applications de la famille.',
+  },
   nav: {
     more: 'Plus',
     home: 'Tableau',
