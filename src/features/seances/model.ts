@@ -12,6 +12,8 @@ export const SEANCE_LIMITS = {
   items: 20,
   note: 280,
   minutes: { min: 1, max: 60, default: 5 },
+  /** Le bilan (ADR 0050) : une page, pas un journal. */
+  bilan: 2000,
 } as const;
 
 /**
@@ -35,6 +37,15 @@ export const seanceSchema = z.object({
   items: z.array(seanceItemSchema).max(SEANCE_LIMITS.items),
   /** ISO 8601, comme celui d'un schéma. */
   updatedAt: z.string(),
+  /**
+   * LE BILAN DE LA SÉANCE (ADR 0050) : ce qui a marché, ce qui reste à
+   * travailler. Facultatif — une séance enregistrée avant lui reste valide —
+   * et PRIVÉ : il voyage avec le compte, dans `data`, mais ni le lien (pour
+   * modifier comme pour les joueurs) ni la feuille imprimée ne le portent.
+   */
+  bilan: z.string().max(SEANCE_LIMITS.bilan).optional(),
+  /** ISO 8601 : la dernière retouche du bilan, pas de la séance. */
+  bilanAt: z.string().optional(),
 });
 
 export const seancesSnapshotSchema = z.object({
@@ -56,6 +67,29 @@ export function createSeance(
     items: [],
     updatedAt: now,
   };
+}
+
+/** La séance a-t-elle un bilan écrit ? Des espaces ne font pas un bilan. */
+export const hasBilan = (seance: Seance) => !!seance.bilan?.trim();
+
+/**
+ * Les séances qui ont un bilan, la plus récemment écrite d'abord — l'instant
+ * du bilan, pas celui de la séance : retoucher une consigne ne fait pas
+ * remonter un vieux bilan.
+ */
+export function seancesWithBilan(seances: readonly Seance[]): Seance[] {
+  const at = (seance: Seance) => seance.bilanAt ?? seance.updatedAt;
+  return seances.filter(hasBilan).sort((a, b) => at(b).localeCompare(at(a)));
+}
+
+/**
+ * Le bilan réécrit, borné et daté. Vidé, il disparaît du document avec sa
+ * date : la séance redevient celle d'avant le bilan.
+ */
+export function withBilan(seance: Seance, text: string, now: string): Seance {
+  const { bilan: _bilan, bilanAt: _bilanAt, ...rest } = seance;
+  if (!text) return rest;
+  return { ...rest, bilan: text.slice(0, SEANCE_LIMITS.bilan), bilanAt: now };
 }
 
 /** La durée prévue : la somme des phases, en minutes. */

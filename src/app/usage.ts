@@ -44,6 +44,8 @@ export const USAGE = {
   // Une passe qui transmet le palet (ADR 0041), en mode simple ou complet.
   pass: [CREATION, { objet: 'passe' }],
   tag: [CREATION, { objet: 'etiquette' }],
+  // Le bilan d'une séance (ADR 0050) : qu'il s'écrive, jamais ce qu'il dit.
+  bilan: [CREATION, { objet: 'bilan' }],
   pen: [CREATION, { objet: 'trait_feutre' }],
   recording: [OPERATION, { nom: 'enregistrement_direct', etape: 'lancee' }],
   defense: [OPERATION, { nom: 'placement_defense', etape: 'reussie' }],

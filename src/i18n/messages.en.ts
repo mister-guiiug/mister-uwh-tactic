@@ -396,6 +396,12 @@ export const en: Messages = {
       'It opens in presentation: players move from one phase to the next and swipe through the steps, without anything being added to their library.',
     playerOpened:
       'Session “{name}”: move from one phase to the next. It is not added to your sessions.',
+    bilan: 'Session review',
+    bilanPlaceholder: 'What worked, what still needs work',
+    bilanHint:
+      'Just for you: it follows your account, but neither the links nor the printed sheet carry it.',
+    bilanSaved: 'Review edited on {when}',
+    writeBilan: 'Write the review',
   },
   follow: {
     start: 'Follow their swim',
@@ -996,6 +1002,11 @@ export const en: Messages = {
     },
     stale:
       'Network unavailable: this is the copy saved {when}. Notes may have changed since.',
+    bilansTitle: 'Session reviews',
+    bilansEmpty:
+      'No review yet: write one in a session’s editor, below its phases.',
+    bilansToSeances: 'Open sessions',
+    bilanOn: 'Written on {when}',
   },
   settings: {
     dataHint:

@@ -325,3 +325,52 @@ describe('le lien pour les joueurs d’une séance', () => {
     expect(useSeancePlay.getState().seanceId).toBeNull();
   });
 });
+
+/**
+ * LE BILAN EST PRIVÉ (ADR 0050) : ni le lien pour les joueurs, ni celui pour
+ * modifier ne le portent — ni dans l'enveloppe, ni une fois relue.
+ */
+describe('le bilan d’une séance ne part dans aucun lien', () => {
+  const library = new Map([
+    ['sortie', sortie],
+    ['relais', relais],
+  ]);
+  const BILAN = 'Romain décroche trop tôt ; la sortie de mur reste lente.';
+  const avecBilan: Seance = {
+    ...seance([phase('sortie', 7, 'vite'), phase('relais', 4)]),
+    bilan: BILAN,
+    bilanAt: NOW,
+  };
+
+  it('l’enveloppe ne le porte pas', () => {
+    const compact = toCompactSeance(avecBilan, library);
+    const texte = JSON.stringify(compact);
+    expect(texte).not.toContain('Romain');
+    expect(texte).not.toContain(NOW);
+    expect(Object.keys(compact).sort()).toEqual(['n', 'p', 't', 'v']);
+    // Lisible, le lien serait l'enveloppe encodée : rien du bilan non plus.
+    expect(encodeJson(compact)).toBe(
+      encodeJson(toCompactSeance(seance(avecBilan.items), library))
+    );
+  });
+
+  it('ni le lien pour les joueurs, ni le lien pour modifier', async () => {
+    const urls = await seanceShareUrls(avecBilan, library, BASE);
+    const sansBilan = await seanceShareUrls(
+      seance(avecBilan.items),
+      library,
+      BASE
+    );
+    // Le même lien, octet pour octet, que la séance sans bilan.
+    expect(urls).toEqual(sansBilan);
+    for (const url of [urls.players, urls.edit]) {
+      const { seance: lue } = await decodeSharedSeance(
+        seanceCodeFromHash(url.slice(BASE.length))!,
+        { newId: compteur(), now: NOW }
+      );
+      expect(lue.bilan).toBeUndefined();
+      expect(lue.bilanAt).toBeUndefined();
+      expect(lue.items[0]).toMatchObject({ minutes: 7, note: 'vite' });
+    }
+  });
+});

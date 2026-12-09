@@ -17,8 +17,9 @@ Le contexte mesuré, la décision, ses conséquences — **y compris désagréab
 — et ce qu'elle écarte. Une décision qui ne dit pas ce qu'elle refuse n'aide
 personne à la rediscuter.
 
-| #                                                  | Décision                                                                |
+| ------------------------------------------------   | ----------------------------------------------------------------------- |
 | -------------------------------------------------- | ----------------------------------------------------------------------- |
+| #                                                  | Décision                                                                |
 | [0001](./0001-routeur.md)                          | Routeur par CHEMIN, pas par `#`                                         |
 | [0002](./0002-etat-et-persistance.md)              | Zustand pour l'état vivant, magasin versionné pour ce qui survit        |
 | [0003](./0003-i18n.md)                             | i18n du socle, deux langues, formateurs liés à la locale                |
@@ -67,6 +68,7 @@ personne à la rediscuter.
 | [0046](./0046-panneau-poignee-quatre-onglets.md)   | Le panneau par usage : une poignée au téléphone, quatre onglets         |
 | [0047](./0047-premier-lancement-par-lexemple.md)   | Un premier lancement par l'exemple, « Plus » rangé par usage            |
 | [0049](./0049-ne-vivent-que-dans-ce-navigateur.md) | « Ces N schémas ne vivent que dans ce navigateur », une fois par palier |
+| [0050](./0050-bilan-dans-la-seance.md)             | Le bilan dans la séance, privé ; les notes libres restent               |
 
 ## Quand une application s'écarte
 

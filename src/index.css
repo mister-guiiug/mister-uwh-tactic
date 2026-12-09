@@ -3194,6 +3194,26 @@ button.uwh-link {
   font-weight: 600;
 }
 
+/*
+ * LES BILANS DES SÉANCES, sous les notes (ADR 0050) : le nom mène à la
+ * séance ; le texte garde ses retours à la ligne et tient en quatre lignes —
+ * il se lit en entier dans l'éditeur.
+ */
+.uwh-bilan__name {
+  font-weight: 600;
+}
+
+.uwh-bilan__text {
+  display: -webkit-box;
+  margin: var(--spacing-1) 0 0;
+  overflow: hidden;
+  white-space: pre-line;
+  overflow-wrap: anywhere;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 4;
+  line-clamp: 4;
+}
+
 /* ── Panneaux ancrés, et ce qui flotte sur le terrain (ADR 0017) ───────── */
 
 .uwh-popover {

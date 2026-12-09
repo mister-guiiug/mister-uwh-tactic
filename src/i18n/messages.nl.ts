@@ -406,6 +406,12 @@ export const nl: Messages = {
       'Hij opent in presentatie: spelers gaan van de ene fase naar de andere en vegen door de stappen, zonder dat er iets in hun bibliotheek komt.',
     playerOpened:
       'Training ‘{name}’: ga van de ene fase naar de andere. Ze wordt niet bij je trainingen bewaard.',
+    bilan: 'Evaluatie van de training',
+    bilanPlaceholder: 'Wat werkte, waar nog aan gewerkt moet worden',
+    bilanHint:
+      'Alleen voor jou: ze volgt je account, maar de links en het geprinte blad nemen haar niet mee.',
+    bilanSaved: 'Evaluatie gewijzigd op {when}',
+    writeBilan: 'Evaluatie schrijven',
   },
   follow: {
     start: 'Zijn zwemroute volgen',
@@ -1012,6 +1018,11 @@ export const nl: Messages = {
     },
     stale:
       'Netwerk niet beschikbaar: dit is de kopie opgeslagen {when}. De notities kunnen sindsdien veranderd zijn.',
+    bilansTitle: 'Evaluaties van de trainingen',
+    bilansEmpty:
+      'Nog geen evaluatie: je schrijft ze in de editor van een training, onder de fases.',
+    bilansToSeances: 'Trainingen openen',
+    bilanOn: 'Geschreven op {when}',
   },
   settings: {
     dataHint:

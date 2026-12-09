@@ -17,6 +17,9 @@ interface Props {
  * séance est ce qu'on plastifie pour le bord du bassin, où le téléphone ne
  * va pas.
  *
+ * LE BILAN N'Y EST PAS (ADR 0050) : la feuille se plastifie et s'affiche au
+ * bord du bassin, sous les yeux des joueurs ; le bilan est à l'entraîneur.
+ *
  * Invisible à l'écran, seule visible à l'impression (`uwh-print` dans
  * `index.css`). Une phase dont le schéma a disparu le dit, plutôt que de
  * laisser un trou dans la numérotation.

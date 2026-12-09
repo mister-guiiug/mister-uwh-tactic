@@ -406,6 +406,12 @@ export const de: Messages = {
       'Er öffnet sich in der Präsentation: Die Spieler gehen von einer Phase zur nächsten und wischen durch die Schritte, ohne dass etwas in ihrer Bibliothek landet.',
     playerOpened:
       'Training „{name}“: Geh von einer Phase zur nächsten. Es wird nicht bei deinen Trainings abgelegt.',
+    bilan: 'Fazit des Trainings',
+    bilanPlaceholder: 'Was geklappt hat, woran noch zu arbeiten ist',
+    bilanHint:
+      'Nur für dich: Es folgt deinem Konto, aber weder die Links noch das gedruckte Blatt nehmen es mit.',
+    bilanSaved: 'Fazit geändert am {when}',
+    writeBilan: 'Fazit schreiben',
   },
   follow: {
     start: 'Schwimmweg verfolgen',
@@ -1016,6 +1022,11 @@ export const de: Messages = {
     },
     stale:
       'Netzwerk nicht verfügbar: Das ist die Kopie, gespeichert {when}. Die Notizen können sich seitdem geändert haben.',
+    bilansTitle: 'Fazits der Trainings',
+    bilansEmpty:
+      'Noch kein Fazit: Es wird im Editor eines Trainings geschrieben, unter seinen Phasen.',
+    bilansToSeances: 'Trainings öffnen',
+    bilanOn: 'Geschrieben am {when}',
   },
   settings: {
     dataHint:

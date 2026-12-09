@@ -421,6 +421,13 @@ const fr = {
       'Il s’ouvre en présentation : les joueurs passent d’une phase à l’autre et tournent les étapes, sans rien ranger dans leur bibliothèque.',
     playerOpened:
       'Séance « {name} » : passez d’une phase à l’autre. Elle n’est pas rangée dans vos séances.',
+    /** Le bilan de la séance (ADR 0050) : privé, il ne part dans aucun lien. */
+    bilan: 'Bilan de la séance',
+    bilanPlaceholder: 'Ce qui a marché, ce qui reste à travailler',
+    bilanHint:
+      'Pour vous seul : il suit votre compte, mais ni les liens ni la feuille imprimée ne l’emportent.',
+    bilanSaved: 'Bilan modifié le {when}',
+    writeBilan: 'Écrire le bilan',
   },
   /** L'étape racontée (ADR 0030) : écrite à partir du schéma. */
   /** Suivre un joueur sur toute la phase (ADR 0036). */
@@ -1043,6 +1050,12 @@ const fr = {
     },
     stale:
       'Réseau indisponible : voici la copie enregistrée {when}. Les notes ont pu changer depuis.',
+    /** Les bilans des séances (ADR 0050), sous les notes libres. */
+    bilansTitle: 'Bilans des séances',
+    bilansEmpty:
+      'Aucun bilan pour l’instant : il s’écrit dans l’éditeur d’une séance, sous ses phases.',
+    bilansToSeances: 'Ouvrir les séances',
+    bilanOn: 'Écrit le {when}',
   },
   settings: {
     dataHint:

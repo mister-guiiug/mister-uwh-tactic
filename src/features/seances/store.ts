@@ -6,6 +6,7 @@ import {
   SEANCE_LIMITS,
   createSeance,
   moveItem,
+  withBilan,
   type Seance,
   type SeanceItem,
 } from './model.ts';
@@ -42,6 +43,8 @@ interface SeancesState {
   removeItem: (id: string, index: number) => void;
   moveItem: (id: string, from: number, to: number) => void;
   updateItem: (id: string, index: number, patch: Partial<SeanceItem>) => void;
+  /** Le bilan de la séance (ADR 0050), écrit à la frappe comme la consigne. */
+  writeBilan: (id: string, text: string) => void;
   /** « Ajouter à mon compte » ; rend combien y sont entrées. */
   adopt: (ids: readonly string[]) => Promise<number>;
 }
@@ -187,6 +190,9 @@ export const useSeances = create<SeancesState>()((set, get) => {
           };
         }),
       })),
+
+    writeBilan: (id, text) =>
+      change(id, seance => withBilan(seance, text, new Date().toISOString())),
 
     /**
      * « AJOUTER À MON COMPTE », pour des séances restées sur l'appareil. LES

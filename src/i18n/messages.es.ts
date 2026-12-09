@@ -405,6 +405,12 @@ export const es: Messages = {
       'Se abre en presentación: los jugadores pasan de una fase a otra y recorren los pasos, sin guardar nada en su biblioteca.',
     playerOpened:
       'Sesión «{name}»: pasa de una fase a otra. No se guarda en tus sesiones.',
+    bilan: 'Balance de la sesión',
+    bilanPlaceholder: 'Lo que funcionó, lo que queda por trabajar',
+    bilanHint:
+      'Solo para ti: sigue a tu cuenta, pero ni los enlaces ni la hoja impresa lo llevan.',
+    bilanSaved: 'Balance modificado el {when}',
+    writeBilan: 'Escribir el balance',
   },
   follow: {
     start: 'Seguir su recorrido',
@@ -1010,6 +1016,11 @@ export const es: Messages = {
     },
     stale:
       'Red no disponible: esta es la copia guardada {when}. Las notas pueden haber cambiado desde entonces.',
+    bilansTitle: 'Balances de las sesiones',
+    bilansEmpty:
+      'Aún no hay balances: se escriben en el editor de una sesión, bajo sus fases.',
+    bilansToSeances: 'Abrir las sesiones',
+    bilanOn: 'Escrito el {when}',
   },
   settings: {
     dataHint:
