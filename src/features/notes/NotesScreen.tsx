@@ -39,6 +39,7 @@ export function NotesScreen() {
   // page blanche. C'est un piège déjà rencontré dans le parc.
   const notes = useNotes(state => state.notes);
   const ready = useNotes(state => state.ready);
+  const account = useNotes(state => state.account);
   const error = useNotes(state => state.error);
   const load = useNotes(state => state.load);
   const add = useNotes(state => state.add);
@@ -132,11 +133,12 @@ export function NotesScreen() {
       {error ? <ErrorBanner message={error} className="mt-4" /> : null}
 
       {/* L'ÉTAT DE LA FILE, quand il y a un réseau à traverser. En local il
-          n'y en a pas : `notesSync` est `null` et rien n'est rendu — un
+          n'y en a pas : `notesSync` est `null` — ni sans compte, où les notes sont
+          sur l'appareil (ADR 0051) — et rien n'est rendu — un
           indicateur qui dirait « à jour » sans jamais rien attendre serait du
           décor. Le rendu conditionnel est ICI, pas dans le composant : un
           crochet ne s'appelle pas sous condition. */}
-      {notesSync ? (
+      {notesSync && account ? (
         <div className="mt-4">
           <SyncState sync={notesSync} onResync={() => void load()} />
         </div>
@@ -145,7 +147,7 @@ export function NotesScreen() {
       {/* LA COPIE DATÉE, même règle : il n'y en a qu'en mode distant. Hors
           ligne, la liste vient du dernier état que le serveur a confirmé — et
           l'écran le dit, avec sa date (ADR 0013). */}
-      {notesCache ? (
+      {notesCache && account ? (
         <StaleCopy cache={notesCache} onRetry={load} className="mt-4" />
       ) : null}
 

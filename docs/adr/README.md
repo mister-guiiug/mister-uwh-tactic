@@ -69,6 +69,7 @@ personne à la rediscuter.
 | [0048](./0048-place-pleine-sur-lappareil.md)       | Quand la place manque sur l'appareil, l'écran le dit                    |
 | [0049](./0049-ne-vivent-que-dans-ce-navigateur.md) | « Ces N schémas ne vivent que dans ce navigateur », une fois par palier |
 | [0050](./0050-bilan-dans-la-seance.md)             | Le bilan dans la séance, privé ; les notes libres restent               |
+| [0051](./0051-notes-sans-compte-sur-lappareil.md)  | Sans compte, les notes restent sur l'appareil                           |
 
 ## Quand une application s'écarte
 
