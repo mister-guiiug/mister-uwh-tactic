@@ -9,8 +9,22 @@ import {
   type DeviceWrite,
 } from '../../backend/device-space.ts';
 import { noteUsage, type Usage } from '../../app/usage.ts';
+import type { Tactic } from '../board/model.ts';
+import { boardStore } from '../board/store.ts';
 import { useSchemas } from '../schemas/store.ts';
 import { exportLibrary } from './exportLibrary.ts';
+
+/**
+ * LE SCHÉMA À EMPORTER, LU AU CLIC. Le toast reste ouvert pendant qu'on
+ * continue de dessiner, et le brouillon ne réalerte pas dans l'épisode : la
+ * copie de l'alerte vieillit. Si le tableau montre toujours ce schéma, c'est
+ * son état présent qui part, pas celui du premier refus.
+ */
+function schemaToExport(refused?: Tactic): Tactic | undefined {
+  if (!refused) return undefined;
+  const present = boardStore.getState().doc;
+  return present.id === refused.id ? present : refused;
+}
 
 /** Un seul message à la fois : le suivant remplace le précédent. */
 export const DEVICE_FULL_TOAST = 'uwh-device-full';
@@ -49,7 +63,10 @@ export function DeviceFullAlert() {
         const exporter = async () => {
           const bibliotheque = useSchemas.getState();
           if (!bibliotheque.ready) await bibliotheque.load();
-          exportLibrary(useSchemas.getState().schemas, event.tactic);
+          exportLibrary(
+            useSchemas.getState().schemas,
+            schemaToExport(event.tactic)
+          );
           fermer();
         };
         toast.show(

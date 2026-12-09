@@ -172,6 +172,28 @@ describe('« Enregistrer » quand la place manque', () => {
     // Le geste fait, le message se referme.
     expect(screen.queryByText(PLEIN)).toBeNull();
   });
+
+  it('« Exporter » emporte le tableau tel qu’il est, pas tel qu’au premier refus', async () => {
+    const user = userEvent.setup();
+    monter();
+    plein();
+    const nom = screen.getByRole('textbox', { name: 'Nom du schéma' });
+    await user.type(nom, ' A');
+    expect(
+      await screen.findByText(
+        'Brouillon non enregistré : la place manque sur cet appareil.'
+      )
+    ).toBeInTheDocument();
+    // On continue de dessiner, l'alerte ouverte : le brouillon ne réalerte pas.
+    await user.type(nom, 'BC');
+    await act(() => new Promise(resolve => setTimeout(resolve, 400)));
+    await user.click(screen.getByRole('button', { name: 'Exporter' }));
+
+    const [fichier] = vi.mocked(downloadJson).mock.calls[0]!;
+    const [premier] = (fichier as { tactics: { id: string; name: string }[] })
+      .tactics;
+    expect(premier).toMatchObject({ id: 'plein-1', name: 'Sortie de mur ABC' });
+  });
 });
 
 describe('une séance, le brouillon', () => {
