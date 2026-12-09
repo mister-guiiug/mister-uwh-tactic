@@ -23,6 +23,7 @@ import { useLocalStorage } from '@mister-guiiug/dev-pwa-config/react/use-local-s
 import { createUuid } from '@mister-guiiug/dev-pwa-config/id';
 import { useI18n } from '../../i18n/index.ts';
 import { useSchemas } from '../schemas/store.ts';
+import { isDeviceFull } from '../../backend/device-space.ts';
 import { Board2D } from './Board2D.tsx';
 import { PrintSheet } from './PrintSheet.tsx';
 import { apneaTable, overLimit } from './apnea.ts';
@@ -521,8 +522,12 @@ export function BoardScreen({
       // Le document, toutes ses lignes : pas la seule ligne affichée.
       await saveSchema({ ...boardStore.getState().doc, name });
       toast.show(t('board.saved', { name }), { tone: 'success' });
-    } catch {
-      toast.show(t('board.saveFailed'), { tone: 'error' });
+    } catch (error) {
+      // La place manque (ADR 0048) : `DeviceFullAlert` le dit déjà, avec
+      // de quoi exporter. Jamais « Enregistré » quand rien n'est écrit.
+      if (!isDeviceFull(error)) {
+        toast.show(t('board.saveFailed'), { tone: 'error' });
+      }
     }
   };
 

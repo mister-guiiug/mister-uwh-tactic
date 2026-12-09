@@ -164,6 +164,29 @@ describe('les séances d’un compte, sur Supabase', () => {
     expect(schemasSyncStore.load().ops).toEqual([]);
   });
 
+  /**
+   * LE BILAN VOYAGE DANS `data` (ADR 0050) : la colonne garde le document
+   * entier, la migration 0007 n'a pas à changer. Écrit sur l'ordinateur, il
+   * revient sur la tablette.
+   */
+  it('le bilan part dans le document, et revient sur un autre appareil', async () => {
+    const distant = serveur();
+    const { seances } = adaptateur(distant);
+    const avecBilan: Seance = {
+      ...seance(A, 'Mardi'),
+      bilan: 'Les relais tiennent.',
+      bilanAt: T2,
+    };
+
+    await seances.save(avecBilan);
+    expect(distant.lignes.get(A)?.data).toEqual(avecBilan);
+
+    // Un autre appareil : rien sur place, tout vient de la table.
+    localStorage.clear();
+    const ailleurs = adaptateur(distant).seances;
+    expect(await ailleurs.list()).toEqual([avecBilan]);
+  });
+
   it('hors ligne, l’écriture attend, puis part à la lecture suivante', async () => {
     const distant = serveur();
     const { seances, etat } = adaptateur(distant, { enLigne: false });

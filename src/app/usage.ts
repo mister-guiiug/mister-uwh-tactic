@@ -44,10 +44,26 @@ export const USAGE = {
   // Une passe qui transmet le palet (ADR 0041), en mode simple ou complet.
   pass: [CREATION, { objet: 'passe' }],
   tag: [CREATION, { objet: 'etiquette' }],
+  // Le bilan d'une séance (ADR 0050) : qu'il s'écrive, jamais ce qu'il dit.
+  bilan: [CREATION, { objet: 'bilan' }],
   pen: [CREATION, { objet: 'trait_feutre' }],
   recording: [OPERATION, { nom: 'enregistrement_direct', etape: 'lancee' }],
   defense: [OPERATION, { nom: 'placement_defense', etape: 'reussie' }],
   versionRestored: [OPERATION, { nom: 'version', etape: 'reussie' }],
+  // LA PLACE MANQUE SUR L'APPAREIL (ADR 0048) : ce qui n'a pas été écrit.
+  // Combien de sessions s'y heurtent dira s'il faut passer à IndexedDB.
+  deviceFullSchema: [
+    OPERATION,
+    { nom: 'enregistrement_appareil', etape: 'echouee', objet: 'schema' },
+  ],
+  deviceFullSeance: [
+    OPERATION,
+    { nom: 'enregistrement_appareil', etape: 'echouee', objet: 'seance' },
+  ],
+  deviceFullDraft: [
+    OPERATION,
+    { nom: 'enregistrement_appareil', etape: 'echouee', objet: 'brouillon' },
+  ],
   follow: [CONSULTATION, { objet: 'nage_joueur' }],
   allPaths: [CONSULTATION, { objet: 'nages_phase' }],
   versions: [CONSULTATION, { objet: 'versions' }],
@@ -90,6 +106,15 @@ export const USAGE = {
     { objet: 'accueil', choix: 'tous_les_exemples' },
   ],
   welcomeBlank: [CONSULTATION, { objet: 'accueil', choix: 'tableau_vide' }],
+  // LA LIGNE « NE VIVENT QUE DANS CE NAVIGATEUR » (ADR 0049) : montrée, puis
+  // ce qu'on en fait. Le rapport des deux derniers au premier dira si elle
+  // fait exporter, ou ouvrir un compte — ou si on la ferme sans la lire.
+  keepShown: [CONSULTATION, { objet: 'rappel_export' }],
+  keepExported: [
+    EXPORT,
+    { format: 'json', objet: 'bibliotheque', origine: 'rappel' },
+  ],
+  keepAccount: [CONSULTATION, { objet: 'compte', origine: 'rappel' }],
 } as const satisfies Record<
   string,
   readonly [Geste, Readonly<Record<string, string>>]

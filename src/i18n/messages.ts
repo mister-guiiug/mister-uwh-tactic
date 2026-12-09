@@ -26,6 +26,19 @@ const fr = {
       'Tableau tactique de hockey subaquatique : placez joueurs, arbitres et palet, partagez vos schémas et visualisez-les en 3D.',
     loadingScreen: 'Chargement de l’écran',
   },
+  // LA PLACE SUR L'APPAREIL (ADR 0048).
+  storage: {
+    full: {
+      schema: 'Non enregistré : la place manque sur cet appareil.',
+      seance: 'Séance non enregistrée : la place manque sur cet appareil.',
+      brouillon: 'Brouillon non enregistré : la place manque sur cet appareil.',
+    },
+    export: 'Exporter',
+    createAccount: 'Créer un compte',
+    used: 'Sur cet appareil : {app} Ko utilisés par l’application.',
+    usedOrigin:
+      'Sur cet appareil : {app} Ko utilisés par l’application, {origin} Ko par toutes les applications de la famille.',
+  },
   nav: {
     more: 'Plus',
     home: 'Tableau',
@@ -421,6 +434,13 @@ const fr = {
       'Il s’ouvre en présentation : les joueurs passent d’une phase à l’autre et tournent les étapes, sans rien ranger dans leur bibliothèque.',
     playerOpened:
       'Séance « {name} » : passez d’une phase à l’autre. Elle n’est pas rangée dans vos séances.',
+    /** Le bilan de la séance (ADR 0050) : privé, il ne part dans aucun lien. */
+    bilan: 'Bilan de la séance',
+    bilanPlaceholder: 'Ce qui a marché, ce qui reste à travailler',
+    bilanHint:
+      'Pour vous seul : il suit votre compte, mais ni les liens ni la feuille imprimée ne l’emportent.',
+    bilanSaved: 'Bilan modifié le {when}',
+    writeBilan: 'Écrire le bilan',
   },
   /** L'étape racontée (ADR 0030) : écrite à partir du schéma. */
   /** Suivre un joueur sur toute la phase (ADR 0036). */
@@ -910,6 +930,16 @@ const fr = {
     },
     current: 'Ouvert dans le tableau',
     exportAll: 'Exporter la bibliothèque',
+    // La ligne « ne vivent que dans ce navigateur » (ADR 0049).
+    keepLine: {
+      one: 'Ce schéma ne vit que dans ce navigateur.',
+      other: 'Ces {count} schémas ne vivent que dans ce navigateur.',
+    },
+    keepExport: 'Exporter',
+    keepAccount: 'Créer un compte',
+    keepClose: 'Fermer le rappel',
+    keepExported:
+      'Bibliothèque exportée : gardez le fichier ailleurs que dans ce navigateur.',
     importedMany: {
       one: '{count} schéma importé.',
       other: '{count} schémas importés.',
@@ -1013,10 +1043,10 @@ const fr = {
     loading: 'Chargement des notes',
     empty: 'Aucune note pour le moment.',
     emptyHint:
-      'Une consigne, un retour de séance, ce qu’il faudra dire au prochain entraînement.',
+      'Une consigne, ce qu’il faudra dire au prochain entraînement. Le bilan d’une séance s’écrit dans la séance.',
     add: 'Ajouter',
     field: 'Nouvelle note',
-    placeholder: 'Consigne, retour de séance…',
+    placeholder: 'Consigne, idée pour le prochain entraînement…',
     remove: 'Supprimer',
     removed: 'Note supprimée',
     undo: 'Annuler',
@@ -1033,6 +1063,12 @@ const fr = {
     },
     stale:
       'Réseau indisponible : voici la copie enregistrée {when}. Les notes ont pu changer depuis.',
+    /** Les bilans des séances (ADR 0050), sous les notes libres. */
+    bilansTitle: 'Bilans des séances',
+    bilansEmpty:
+      'Aucun bilan pour l’instant : il s’écrit dans l’éditeur d’une séance, sous ses phases.',
+    bilansToSeances: 'Ouvrir les séances',
+    bilanOn: 'Écrit le {when}',
   },
   settings: {
     dataHint:

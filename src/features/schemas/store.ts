@@ -1,6 +1,8 @@
 import { create } from 'zustand';
 import { createLogger } from '@mister-guiiug/dev-pwa-config/logger';
-import { backend, onAccountChange } from '../../backend/index.ts';
+import { backend, coverage, onAccountChange } from '../../backend/index.ts';
+import { isDeviceFull } from '../../backend/device-space.ts';
+import { compteSurAppareil } from '../../backend/supabase-schemas.ts';
 import type { Tactic } from '../board/model.ts';
 
 const log = createLogger('schemas');
@@ -9,6 +11,12 @@ interface SchemasState {
   schemas: Tactic[];
   /** Ceux de l'appareil, hors du compte connecté ; vide sans compte. */
   outside: Tactic[];
+  /**
+   * La liste lue est celle d'un compte connecté : elle est gardée chez
+   * Supabase, et la ligne « ne vivent que dans ce navigateur » se tait
+   * (ADR 0049). Fausse en local, et sans compte.
+   */
+  account: boolean;
   ready: boolean;
   error: string | null;
   load: () => Promise<void>;
@@ -20,6 +28,16 @@ interface SchemasState {
 
 const byRecent = (a: Tactic, b: Tactic) =>
   b.updatedAt.localeCompare(a.updatedAt);
+
+/**
+ * LA BIBLIOTHÈQUE LUE EST-ELLE CELLE D'UN COMPTE ? La même question que se
+ * pose le backend pour choisir sa case (`caseOuverte`, `backend/index.ts`) :
+ * en mode distant, la session rangée sous la case de CE projet ; en local,
+ * jamais — une session `sb-*` y serait celle d'une autre app de la famille.
+ * Lue sans réseau ni SDK : hors ligne, un compte connecté le reste.
+ */
+const onAccount = () =>
+  coverage.kind === 'supabase' && compteSurAppareil() !== null;
 
 const message = (error: unknown) =>
   error instanceof Error ? error.message : String(error);
@@ -38,11 +56,15 @@ let lecture = 0;
 export const useSchemas = create<SchemasState>()((set, get) => ({
   schemas: [],
   outside: [],
+  account: false,
   ready: false,
   error: null,
 
   load: async () => {
     const mienne = ++lecture;
+    // Lu AVANT la liste, comme le backend lit sa case : c'est la liste de
+    // ce compte-là, ou de l'appareil, qui va revenir.
+    const account = onAccount();
     try {
       // Dans cet ordre : la lecture du compte reprend d'abord à l'appareil
       // ce qui est déjà à lui, et ce qui reste est vraiment « hors compte ».
@@ -52,6 +74,7 @@ export const useSchemas = create<SchemasState>()((set, get) => ({
       set({
         schemas: [...schemas].sort(byRecent),
         outside: [...outside].sort(byRecent),
+        account,
         ready: true,
         error: null,
       });
@@ -76,7 +99,12 @@ export const useSchemas = create<SchemasState>()((set, get) => ({
     try {
       await backend.schemas.save(tactic);
     } catch (error) {
-      set({ schemas: before, error: message(error) });
+      // La place qui manque est dite par l'alerte traduite (ADR 0048) ; le
+      // bandeau répéterait en français le message de l'erreur.
+      set({
+        schemas: before,
+        error: isDeviceFull(error) ? null : message(error),
+      });
       throw error;
     }
   },

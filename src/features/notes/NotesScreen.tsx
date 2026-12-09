@@ -12,6 +12,7 @@ import { notesCache, notesSync } from '../../backend/index.ts';
 import { useNotes } from './store.ts';
 import { SyncState } from './SyncState.tsx';
 import { StaleCopy } from './StaleCopy.tsx';
+import { BilansSection } from './BilansSection.tsx';
 
 /** L'identifiant de la notification d'une note : un sursis, une notification. */
 const undoToastId = (id: string) => `note-supprimee-${id}`;
@@ -22,6 +23,10 @@ const undoToastId = (id: string) => `note-supprimee-${id}`;
  * parce qu'il apporte ce que le tableau n'a pas encore : la persistance
  * derrière un port avec sa variante Supabase, la file hors ligne, et une
  * suppression qu'on peut ANNULER.
+ *
+ * SOUS LES NOTES LIBRES, LES BILANS DES SÉANCES (ADR 0050) : le retour de
+ * séance s'écrit désormais dans la séance elle-même ; cet écran les
+ * rassemble, et garde les notes qui ne se rattachent à aucune.
  *
  * L'accroche et le pied de page de la famille sont partis avec l'accueil :
  * la règle du 06/09/2026 les veut sur l'accueil et sur À propos, et nulle
@@ -194,6 +199,8 @@ export function NotesScreen() {
           </ul>
         </>
       )}
+
+      <BilansSection className="mt-8" />
     </>
   );
 }

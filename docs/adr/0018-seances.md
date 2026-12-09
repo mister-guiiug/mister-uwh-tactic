@@ -173,3 +173,7 @@ l'appareil », « elle ne se partage pas par un lien » — sont levés le
     plastifie pour le bord du bassin, là où le téléphone ne va pas. La
     mécanique « monter, imprimer, démonter » est partagée avec la fiche de
     la phase (`app/usePrinting.ts`).
+
+- **09/12/2026** — **Le retour de séance s'écrit dans la séance** : un
+  bilan, privé, sous ses phases, et rassemblé dans les Notes du coach, qui
+  gardent leurs notes libres (ADR 0050).

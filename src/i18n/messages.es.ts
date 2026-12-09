@@ -17,6 +17,18 @@ export const es: Messages = {
       'Pizarra táctica de hockey subacuático: coloca jugadores, árbitros y disco, comparte tus jugadas y míralas en 3D.',
     loadingScreen: 'Cargando la pantalla',
   },
+  storage: {
+    full: {
+      schema: 'No guardado: falta espacio en este dispositivo.',
+      seance: 'Sesión no guardada: falta espacio en este dispositivo.',
+      brouillon: 'Borrador no guardado: falta espacio en este dispositivo.',
+    },
+    export: 'Exportar',
+    createAccount: 'Crear una cuenta',
+    used: 'En este dispositivo: {app} KB usados por la aplicación.',
+    usedOrigin:
+      'En este dispositivo: {app} KB usados por la aplicación, {origin} KB por todas las aplicaciones de la familia.',
+  },
   nav: {
     more: 'Más',
     home: 'Pizarra',
@@ -405,6 +417,12 @@ export const es: Messages = {
       'Se abre en presentación: los jugadores pasan de una fase a otra y recorren los pasos, sin guardar nada en su biblioteca.',
     playerOpened:
       'Sesión «{name}»: pasa de una fase a otra. No se guarda en tus sesiones.',
+    bilan: 'Balance de la sesión',
+    bilanPlaceholder: 'Lo que funcionó, lo que queda por trabajar',
+    bilanHint:
+      'Solo para ti: sigue a tu cuenta, pero ni los enlaces ni la hoja impresa lo llevan.',
+    bilanSaved: 'Balance modificado el {when}',
+    writeBilan: 'Escribir el balance',
   },
   follow: {
     start: 'Seguir su recorrido',
@@ -886,6 +904,15 @@ export const es: Messages = {
     },
     current: 'Abierta en la pizarra',
     exportAll: 'Exportar la biblioteca',
+    keepLine: {
+      one: 'Esta jugada solo existe en este navegador.',
+      other: 'Estas {count} jugadas solo existen en este navegador.',
+    },
+    keepExport: 'Exportar',
+    keepAccount: 'Crear una cuenta',
+    keepClose: 'Cerrar el aviso',
+    keepExported:
+      'Biblioteca exportada: guarda el archivo fuera de este navegador.',
     importedMany: {
       one: '{count} jugada importada.',
       other: '{count} jugadas importadas.',
@@ -984,7 +1011,7 @@ export const es: Messages = {
       'Una consigna, un balance de la sesión, lo que habrá que decir en el próximo entrenamiento.',
     add: 'Añadir',
     field: 'Nueva nota',
-    placeholder: 'Consigna, balance de la sesión…',
+    placeholder: 'Consigna, idea para el próximo entrenamiento…',
     remove: 'Eliminar',
     removed: 'Nota eliminada',
     undo: 'Deshacer',
@@ -1001,6 +1028,11 @@ export const es: Messages = {
     },
     stale:
       'Red no disponible: esta es la copia guardada {when}. Las notas pueden haber cambiado desde entonces.',
+    bilansTitle: 'Balances de las sesiones',
+    bilansEmpty:
+      'Aún no hay balances: se escriben en el editor de una sesión, bajo sus fases.',
+    bilansToSeances: 'Abrir las sesiones',
+    bilanOn: 'Escrito el {when}',
   },
   settings: {
     dataHint:

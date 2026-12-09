@@ -9,6 +9,8 @@ import {
 import userEvent from '@testing-library/user-event';
 import { MemoryRouter, Route, Routes } from 'react-router-dom';
 import { ToastProvider } from '@mister-guiiug/dev-pwa-config/react/toast';
+import { trackEvent } from '@mister-guiiug/dev-pwa-config/analytics';
+import { resetUsageForTests } from '../../app/usage.ts';
 import { I18nProvider } from '../../i18n/index.ts';
 import { createTactic } from '../board/model.ts';
 import { useSchemas } from '../schemas/store.ts';
@@ -16,6 +18,10 @@ import { SeancesScreen } from './SeancesScreen.tsx';
 import { seanceCodeFromHash } from './link.ts';
 import { decodeSharedSeance } from './share.ts';
 import { flushSeances, useSeances } from './store.ts';
+
+vi.mock('@mister-guiiug/dev-pwa-config/analytics', () => ({
+  trackEvent: vi.fn(() => true),
+}));
 
 const sortie = createTactic({ id: 'sortie', name: 'Sortie de mur' });
 const relais = createTactic({ id: 'relais', name: 'Relais au fond' });
@@ -139,6 +145,74 @@ describe('l’écran des séances', () => {
     await waitFor(() =>
       expect(document.querySelector('.uwh-print--seance')).toBeNull()
     );
+    print.mockRestore();
+  });
+
+  /**
+   * LE BILAN (ADR 0050) : sous les phases, avec son libellé et la date de sa
+   * dernière retouche ; il s'écrit dans le document de la séance — donc
+   * avec elle sur l'appareil et dans le compte —, et la mesure dit qu'il a
+   * servi, jamais ce qu'il dit.
+   */
+  it('écrit le bilan de la séance, daté, dans son document', async () => {
+    resetUsageForTests();
+    vi.mocked(trackEvent).mockClear();
+    const user = userEvent.setup();
+    const { create, addItem } = useSeances.getState();
+    create('s', 'Jeudi');
+    addItem('s', 'sortie');
+    monter('/seances/s');
+
+    const champ = screen.getByRole('textbox', { name: 'Bilan de la séance' });
+    expect(champ).toHaveAttribute('maxLength', '2000');
+    // Sous la liste des phases.
+    expect(
+      screen.getByRole('list').compareDocumentPosition(champ) &
+        Node.DOCUMENT_POSITION_FOLLOWING
+    ).toBeTruthy();
+    expect(screen.queryByText(/Bilan modifié le/)).toBeNull();
+
+    await user.type(champ, 'Relais solides.');
+    const seance = useSeances.getState().seances.find(s => s.id === 's')!;
+    expect(seance.bilan).toBe('Relais solides.');
+    expect(seance.bilanAt).toEqual(expect.any(String));
+    expect(screen.getByText(/^Bilan modifié le /)).toBeInTheDocument();
+    expect(champ).toHaveAccessibleDescription(
+      'Pour vous seul : il suit votre compte, mais ni les liens ni la feuille imprimée ne l’emportent.'
+    );
+    // Une fois par session, quelle que soit la longueur du texte.
+    expect(trackEvent).toHaveBeenCalledWith('creation', { objet: 'bilan' });
+    expect(
+      vi.mocked(trackEvent).mock.calls.filter(([, p]) => p?.objet === 'bilan')
+    ).toHaveLength(1);
+
+    // Écrit sur l'appareil par le port, avec la séance.
+    flushSeances();
+    await useSeances.getState().load();
+    expect(useSeances.getState().seances[0]?.bilan).toBe('Relais solides.');
+
+    // Vidé, il disparaît du document avec sa date.
+    await user.clear(champ);
+    expect(
+      'bilan' in useSeances.getState().seances.find(s => s.id === 's')!
+    ).toBe(false);
+  });
+
+  it('la feuille imprimée ne porte pas le bilan', async () => {
+    const user = userEvent.setup();
+    const print = vi.spyOn(window, 'print').mockImplementation(() => {});
+    const { create, addItem, writeBilan } = useSeances.getState();
+    create('s', 'Jeudi');
+    addItem('s', 'sortie');
+    writeBilan('s', 'Romain décroche trop tôt.');
+    monter('/seances/s');
+    await user.click(screen.getByRole('button', { name: 'Imprimer' }));
+    await waitFor(() => expect(print).toHaveBeenCalledTimes(1));
+    const feuille = document.querySelector('.uwh-print--seance');
+    expect(feuille).toHaveTextContent('Phase 1 / 1 · Sortie de mur · 5 min');
+    expect(feuille).not.toHaveTextContent('Romain');
+    expect(feuille).not.toHaveTextContent('Bilan');
+    fireEvent(window, new Event('afterprint'));
     print.mockRestore();
   });
 

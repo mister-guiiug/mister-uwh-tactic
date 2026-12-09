@@ -17,6 +17,20 @@ export const nl: Messages = {
       'Tactiekbord voor onderwaterhockey: zet spelers, scheidsrechters en puck neer, deel je tactieken en bekijk ze in 3D.',
     loadingScreen: 'Scherm laden',
   },
+  storage: {
+    full: {
+      schema: 'Niet opgeslagen: er is geen ruimte meer op dit apparaat.',
+      seance:
+        'Training niet opgeslagen: er is geen ruimte meer op dit apparaat.',
+      brouillon:
+        'Concept niet opgeslagen: er is geen ruimte meer op dit apparaat.',
+    },
+    export: 'Exporteren',
+    createAccount: 'Account aanmaken',
+    used: 'Op dit apparaat: {app} KB gebruikt door de app.',
+    usedOrigin:
+      'Op dit apparaat: {app} KB gebruikt door de app, {origin} KB door alle apps van de familie.',
+  },
   nav: {
     more: 'Meer',
     home: 'Bord',
@@ -406,6 +420,12 @@ export const nl: Messages = {
       'Hij opent in presentatie: spelers gaan van de ene fase naar de andere en vegen door de stappen, zonder dat er iets in hun bibliotheek komt.',
     playerOpened:
       'Training ‘{name}’: ga van de ene fase naar de andere. Ze wordt niet bij je trainingen bewaard.',
+    bilan: 'Evaluatie van de training',
+    bilanPlaceholder: 'Wat werkte, waar nog aan gewerkt moet worden',
+    bilanHint:
+      'Alleen voor jou: ze volgt je account, maar de links en het geprinte blad nemen haar niet mee.',
+    bilanSaved: 'Evaluatie gewijzigd op {when}',
+    writeBilan: 'Evaluatie schrijven',
   },
   follow: {
     start: 'Zijn zwemroute volgen',
@@ -889,6 +909,15 @@ export const nl: Messages = {
     },
     current: 'Geopend op het bord',
     exportAll: 'Bibliotheek exporteren',
+    keepLine: {
+      one: 'Deze tactiek bestaat alleen in deze browser.',
+      other: 'Deze {count} tactieken bestaan alleen in deze browser.',
+    },
+    keepExport: 'Exporteren',
+    keepAccount: 'Account aanmaken',
+    keepClose: 'Herinnering sluiten',
+    keepExported:
+      'Bibliotheek geëxporteerd: bewaar het bestand ergens anders dan in deze browser.',
     importedMany: {
       one: '{count} tactiek geïmporteerd.',
       other: '{count} tactieken geïmporteerd.',
@@ -986,7 +1015,7 @@ export const nl: Messages = {
       'Een aanwijzing, een terugblik op de training, wat je bij de volgende training moet zeggen.',
     add: 'Toevoegen',
     field: 'Nieuwe notitie',
-    placeholder: 'Aanwijzing, terugblik op de training…',
+    placeholder: 'Aanwijzing, idee voor de volgende training…',
     remove: 'Verwijderen',
     removed: 'Notitie verwijderd',
     undo: 'Ongedaan maken',
@@ -1003,6 +1032,11 @@ export const nl: Messages = {
     },
     stale:
       'Netwerk niet beschikbaar: dit is de kopie opgeslagen {when}. De notities kunnen sindsdien veranderd zijn.',
+    bilansTitle: 'Evaluaties van de trainingen',
+    bilansEmpty:
+      'Nog geen evaluatie: je schrijft ze in de editor van een training, onder de fases.',
+    bilansToSeances: 'Trainingen openen',
+    bilanOn: 'Geschreven op {when}',
   },
   settings: {
     dataHint:

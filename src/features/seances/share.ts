@@ -89,6 +89,12 @@ export interface SharedSeance {
   schemas: Tactic[];
 }
 
+/**
+ * LE BILAN NE PART PAS (ADR 0050) — ni dans le lien pour modifier, ni dans
+ * celui pour les joueurs : il est à l'entraîneur qui l'a écrit. Les champs
+ * qui partent sont nommés un par un ci-dessous ; un champ ajouté à la séance
+ * n'entre pas dans le lien sans qu'on l'y écrive.
+ */
 export function toCompactSeance(
   seance: Seance,
   library: ReadonlyMap<string, Tactic>

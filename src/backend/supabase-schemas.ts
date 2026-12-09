@@ -34,6 +34,7 @@ export type SupabaseSchemasOptions = SupabaseDocumentsOptions;
  * la synchronisation les prévient, elle ne les envoie pas.
  */
 const sync = createDocumentSync<Tactic>({
+  full: tactic => ({ what: 'schema', tactic }),
   table: 'schemas',
   shelves: schemaShelves,
   version: TACTIC_VERSION,

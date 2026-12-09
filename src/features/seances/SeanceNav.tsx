@@ -1,5 +1,12 @@
 import { useEffect } from 'react';
-import { ChevronLeft, ChevronRight, Pause, Play } from 'lucide-react';
+import { useNavigate } from 'react-router-dom';
+import {
+  ChevronLeft,
+  ChevronRight,
+  NotebookPen,
+  Pause,
+  Play,
+} from 'lucide-react';
 import { Button } from '@mister-guiiug/dev-pwa-config/react/button';
 import { useI18n } from '../../i18n/index.ts';
 import { boardStore } from '../board/store.ts';
@@ -20,6 +27,7 @@ import { useSeances } from './store.ts';
  */
 export function SeanceNav() {
   const { t } = useI18n();
+  const navigate = useNavigate();
   const { seanceId, guest, index, goTo, clock } = useSeancePlay();
   const stored = useSeances(state =>
     state.seances.find(s => s.id === seanceId)
@@ -66,6 +74,25 @@ export function SeanceNav() {
   const hasPrevious = seance.items.some((_, i) => i < index && playable(i));
   const hasNext = seance.items.some((_, i) => i > index && playable(i));
   const time = formatClock(left);
+
+  /*
+   * « ÉCRIRE LE BILAN » (ADR 0050), à la dernière phase : la séance finie,
+   * l'éditeur rouvre sous ses phases, où le bilan s'écrit. La présentation
+   * s'arrête d'abord, plein écran compris — le tableau, démonté, ne le
+   * rendrait plus. Pas pour une séance reçue par le lien pour les joueurs :
+   * elle n'est pas rangée, il n'y a pas d'éditeur où écrire.
+   */
+  const toBilan =
+    !guest && stored && !hasNext
+      ? () => {
+          const id = stored.id;
+          useSeancePlay.getState().stop();
+          if (document.fullscreenElement) {
+            void document.exitFullscreen().catch(() => undefined);
+          }
+          void navigate(`/seances/${id}`);
+        }
+      : null;
 
   return (
     <div className="uwh-seance-nav">
@@ -142,6 +169,12 @@ export function SeanceNav() {
       >
         <ChevronRight size={22} aria-hidden="true" />
       </Button>
+      {toBilan ? (
+        <Button variant="outline" size="sm" onClick={toBilan}>
+          <NotebookPen size={18} aria-hidden="true" />
+          {t('seances.writeBilan')}
+        </Button>
+      ) : null}
     </div>
   );
 }

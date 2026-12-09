@@ -102,3 +102,20 @@ describe('la bibliothèque suit le compte (ADR 0015)', () => {
     expect(useSchemas.getState().outside).toEqual([]);
   });
 });
+
+describe('la liste lue dit si elle est celle d’un compte (ADR 0049)', () => {
+  it('en local, jamais — même avec la session d’une autre app de la famille', async () => {
+    localStorage.setItem(
+      'sb-autre-auth-token',
+      JSON.stringify({ user: { id: 'quelqu-un' }, access_token: 'x' })
+    );
+    vi.spyOn(backend.schemas, 'list').mockResolvedValue([schema('a', 'A')]);
+    vi.spyOn(backend.schemas, 'outside').mockResolvedValue([]);
+    useSchemas.setState({ account: true });
+
+    await useSchemas.getState().load();
+
+    expect(useSchemas.getState().account).toBe(false);
+    localStorage.removeItem('sb-autre-auth-token');
+  });
+});

@@ -1,5 +1,6 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { act, fireEvent, render, screen } from '@testing-library/react';
+import { MemoryRouter, Route, Routes, useParams } from 'react-router-dom';
 import { I18nProvider } from '../../i18n/index.ts';
 import { createTactic } from '../board/model.ts';
 import { boardStore } from '../board/store.ts';
@@ -42,10 +43,19 @@ afterEach(() => {
   useSchemas.setState({ schemas: [], ready: false });
 });
 
+function Editeur() {
+  return <p>Éditeur de {useParams().id}</p>;
+}
+
 const monter = () =>
   render(
     <I18nProvider>
-      <SeanceNav />
+      <MemoryRouter initialEntries={['/']}>
+        <Routes>
+          <Route path="/" element={<SeanceNav />} />
+          <Route path="/seances/:id" element={<Editeur />} />
+        </Routes>
+      </MemoryRouter>
     </I18nProvider>
   );
 
@@ -105,6 +115,31 @@ describe('le chronomètre de la séance', () => {
 });
 
 /**
+ * « ÉCRIRE LE BILAN » (ADR 0050) : à la dernière phase, la présentation
+ * s'arrête et l'éditeur de la séance rouvre, là où le bilan s'écrit.
+ */
+describe('à la fin de la présentation, le bilan', () => {
+  it('n’est proposé qu’à la dernière phase', () => {
+    monter();
+    expect(
+      screen.queryByRole('button', { name: 'Écrire le bilan' })
+    ).toBeNull();
+    fireEvent.click(screen.getByRole('button', { name: 'Phase suivante' }));
+    expect(
+      screen.getByRole('button', { name: 'Écrire le bilan' })
+    ).toBeInTheDocument();
+  });
+
+  it('arrête la présentation et ramène à l’éditeur de la séance', () => {
+    useSeancePlay.getState().start('s1', 1);
+    monter();
+    fireEvent.click(screen.getByRole('button', { name: 'Écrire le bilan' }));
+    expect(screen.getByText('Éditeur de s1')).toBeInTheDocument();
+    expect(useSeancePlay.getState().seanceId).toBeNull();
+  });
+});
+
+/**
  * UNE SÉANCE REÇUE PAR LE LIEN POUR LES JOUEURS (ADR 0040) n'est pas dans
  * la bibliothèque : la barre la lit dans la présentation, schémas compris.
  */
@@ -140,6 +175,15 @@ describe('une séance reçue pour les joueurs', () => {
     expect(useSeances.getState().seances.map(s => s.id)).not.toContain('recue');
     fireEvent.click(screen.getByRole('button', { name: 'Phase précédente' }));
     expect(boardStore.getState().tactic.name).toBe('Engagement');
+  });
+
+  it('ne propose pas d’écrire un bilan : elle n’est pas rangée', () => {
+    monter();
+    fireEvent.click(screen.getByRole('button', { name: 'Phase suivante' }));
+    expect(screen.getByText('Phase 2 / 2')).toBeInTheDocument();
+    expect(
+      screen.queryByRole('button', { name: 'Écrire le bilan' })
+    ).toBeNull();
   });
 
   it('la séance reçue l’emporte sur la bibliothèque', () => {

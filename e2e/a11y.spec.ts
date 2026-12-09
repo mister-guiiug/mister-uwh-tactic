@@ -5,7 +5,7 @@ import { test, expect, type Page } from '@playwright/test';
 import AxeBuilder from '@axe-core/playwright';
 import { expectNoA11yViolations } from '@mister-guiiug/dev-pwa-config/playwright-a11y';
 import { ouvrirOnglet } from './panneau.ts';
-import { ouvrirPartager } from './gestes.ts';
+import { nouveauSchema, ouvrirPartager } from './gestes.ts';
 
 /*
  * CHAQUE ÉCRAN, ET PAS SEULEMENT L'ACCUEIL. Jusqu'au 06/11/2026, axe ne voyait
@@ -237,6 +237,29 @@ for (const theme of THEMES) {
       const panneau = page.getByRole('dialog', { name: 'Ouvrir un exemple' });
       await expect(
         panneau.getByRole('list', { name: 'Exercices' })
+      ).toBeVisible();
+      await expectNoA11yViolations(page, AxeBuilder, expect);
+    });
+
+    /*
+     * « CES N SCHÉMAS NE VIVENT QUE DANS CE NAVIGATEUR » (ADR 0049) : la
+     * ligne ne paraît qu'à cinq schémas, et l'audit de la bibliothèque n'en
+     * voit qu'un. Son texte et ses boutons, dans les deux thèmes.
+     */
+    test('ligne « ne vivent que dans ce navigateur »', async ({ page }) => {
+      await page.goto('/');
+      for (let i = 1; i <= 5; i++) {
+        if (i > 1) await nouveauSchema(page);
+        await page.getByLabel('Nom du schéma').fill(`Phase ${i}`);
+        await page
+          .getByRole('button', { name: /^Enregistrer/ })
+          .first()
+          .click();
+        await expect(page.getByText(/Enregistré/).first()).toBeVisible();
+      }
+      await page.goto('/schemas');
+      await expect(
+        page.getByText('Ces 5 schémas ne vivent que dans ce navigateur.')
       ).toBeVisible();
       await expectNoA11yViolations(page, AxeBuilder, expect);
     });

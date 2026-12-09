@@ -14,6 +14,18 @@ export const en: Messages = {
       'Underwater hockey tactics board: place players, referees and puck, share your plays and see them in 3D.',
     loadingScreen: 'Loading the screen',
   },
+  storage: {
+    full: {
+      schema: 'Not saved: this device is out of space.',
+      seance: 'Session not saved: this device is out of space.',
+      brouillon: 'Draft not saved: this device is out of space.',
+    },
+    export: 'Export',
+    createAccount: 'Create an account',
+    used: 'On this device: {app} KB used by the app.',
+    usedOrigin:
+      'On this device: {app} KB used by the app, {origin} KB by all the apps of the family.',
+  },
   nav: {
     more: 'More',
     home: 'Board',
@@ -396,6 +408,12 @@ export const en: Messages = {
       'It opens in presentation: players move from one phase to the next and swipe through the steps, without anything being added to their library.',
     playerOpened:
       'Session “{name}”: move from one phase to the next. It is not added to your sessions.',
+    bilan: 'Session review',
+    bilanPlaceholder: 'What worked, what still needs work',
+    bilanHint:
+      'Just for you: it follows your account, but neither the links nor the printed sheet carry it.',
+    bilanSaved: 'Review edited on {when}',
+    writeBilan: 'Write the review',
   },
   follow: {
     start: 'Follow their swim',
@@ -874,6 +892,15 @@ export const en: Messages = {
     },
     current: 'Open on the board',
     exportAll: 'Export the library',
+    keepLine: {
+      one: 'This play only lives in this browser.',
+      other: 'These {count} plays only live in this browser.',
+    },
+    keepExport: 'Export',
+    keepAccount: 'Create an account',
+    keepClose: 'Dismiss the reminder',
+    keepExported:
+      'Library exported: keep the file somewhere other than this browser.',
     importedMany: {
       one: '{count} play imported.',
       other: '{count} plays imported.',
@@ -970,7 +997,7 @@ export const en: Messages = {
     emptyHint: 'A cue, a session debrief, what to say at the next practice.',
     add: 'Add',
     field: 'New note',
-    placeholder: 'Cue, session debrief…',
+    placeholder: 'Cue, idea for the next practice…',
     remove: 'Delete',
     removed: 'Note deleted',
     undo: 'Undo',
@@ -987,6 +1014,11 @@ export const en: Messages = {
     },
     stale:
       'Network unavailable: this is the copy saved {when}. Notes may have changed since.',
+    bilansTitle: 'Session reviews',
+    bilansEmpty:
+      'No review yet: write one in a session’s editor, below its phases.',
+    bilansToSeances: 'Open sessions',
+    bilanOn: 'Written on {when}',
   },
   settings: {
     dataHint:

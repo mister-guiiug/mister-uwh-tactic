@@ -59,6 +59,24 @@ describe('noteUsage', () => {
     expect(track).toHaveBeenCalledTimes(2);
   });
 
+  it('la ligne « ne vivent que dans ce navigateur » : montrée, puis ce qu’on en fait', () => {
+    noteUsage('keepShown');
+    expect(track).toHaveBeenLastCalledWith('consultation', {
+      objet: 'rappel_export',
+    });
+    noteUsage('keepExported');
+    expect(track).toHaveBeenLastCalledWith('export', {
+      format: 'json',
+      objet: 'bibliotheque',
+      origine: 'rappel',
+    });
+    noteUsage('keepAccount');
+    expect(track).toHaveBeenLastCalledWith('consultation', {
+      objet: 'compte',
+      origine: 'rappel',
+    });
+  });
+
   it('ne porte aucune valeur libre : ni espace, ni plus de 40 caractères', () => {
     for (const [, params] of Object.values(USAGE)) {
       for (const value of Object.values(params)) {

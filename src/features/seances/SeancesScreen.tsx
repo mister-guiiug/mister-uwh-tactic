@@ -15,6 +15,7 @@ import { EmptyState } from '@mister-guiiug/dev-pwa-config/react/empty-state';
 import { ErrorBanner } from '@mister-guiiug/dev-pwa-config/react/error-banner';
 import {
   SelectField,
+  TextAreaField,
   TextField,
 } from '@mister-guiiug/dev-pwa-config/react/field';
 import { Sheet } from '@mister-guiiug/dev-pwa-config/react/sheet';
@@ -455,6 +456,8 @@ function SeanceEditor({ id }: { id: string }) {
         </p>
       ) : null}
 
+      <SeanceBilan seance={seance} />
+
       <div className="uwh-seance__actions">
         <Button
           variant="primary"
@@ -495,6 +498,43 @@ function SeanceEditor({ id }: { id: string }) {
         />
       ) : null}
       {printing ? <SeancePrint seance={seance} library={library} /> : null}
+    </div>
+  );
+}
+
+/**
+ * LE BILAN DE LA SÉANCE (ADR 0050) : ce qui a marché, ce qui reste à
+ * travailler. Écrit à la frappe, comme une consigne — la même demi-seconde
+ * de calme avant l'écriture. PRIVÉ : ni les liens ni la feuille imprimée ne
+ * le portent, et la phrase sous le champ le dit.
+ */
+function SeanceBilan({ seance }: { seance: Seance }) {
+  const { t, fmt } = useI18n();
+  const writeBilan = useSeances(state => state.writeBilan);
+  return (
+    <div className="uwh-stack">
+      <TextAreaField
+        label={t('seances.bilan')}
+        hint={t('seances.bilanHint')}
+        placeholder={t('seances.bilanPlaceholder')}
+        maxLength={SEANCE_LIMITS.bilan}
+        rows={5}
+        value={seance.bilan ?? ''}
+        onChange={event => {
+          writeBilan(seance.id, event.target.value);
+          if (event.target.value.trim()) noteUsage('bilan');
+        }}
+      />
+      {seance.bilanAt ? (
+        <p className="uwh-muted m-0 text-supporting">
+          {t('seances.bilanSaved', {
+            when: fmt.dateTime(seance.bilanAt, {
+              dateStyle: 'medium',
+              timeStyle: 'short',
+            }),
+          })}
+        </p>
+      ) : null}
     </div>
   );
 }

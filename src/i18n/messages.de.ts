@@ -18,6 +18,18 @@ export const de: Messages = {
       'Taktiktafel für Unterwasserhockey: Spieler, Schiedsrichter und Puck platzieren, Spielzüge teilen und in 3D ansehen.',
     loadingScreen: 'Bildschirm wird geladen',
   },
+  storage: {
+    full: {
+      schema: 'Nicht gespeichert: Auf diesem Gerät fehlt der Platz.',
+      seance: 'Training nicht gespeichert: Auf diesem Gerät fehlt der Platz.',
+      brouillon: 'Entwurf nicht gespeichert: Auf diesem Gerät fehlt der Platz.',
+    },
+    export: 'Exportieren',
+    createAccount: 'Konto erstellen',
+    used: 'Auf diesem Gerät: {app} KB von der App belegt.',
+    usedOrigin:
+      'Auf diesem Gerät: {app} KB von der App belegt, {origin} KB von allen Apps der Familie.',
+  },
   nav: {
     more: 'Mehr',
     home: 'Tafel',
@@ -406,6 +418,12 @@ export const de: Messages = {
       'Er öffnet sich in der Präsentation: Die Spieler gehen von einer Phase zur nächsten und wischen durch die Schritte, ohne dass etwas in ihrer Bibliothek landet.',
     playerOpened:
       'Training „{name}“: Geh von einer Phase zur nächsten. Es wird nicht bei deinen Trainings abgelegt.',
+    bilan: 'Fazit des Trainings',
+    bilanPlaceholder: 'Was geklappt hat, woran noch zu arbeiten ist',
+    bilanHint:
+      'Nur für dich: Es folgt deinem Konto, aber weder die Links noch das gedruckte Blatt nehmen es mit.',
+    bilanSaved: 'Fazit geändert am {when}',
+    writeBilan: 'Fazit schreiben',
   },
   follow: {
     start: 'Schwimmweg verfolgen',
@@ -893,6 +911,15 @@ export const de: Messages = {
     },
     current: 'Auf der Tafel geöffnet',
     exportAll: 'Bibliothek exportieren',
+    keepLine: {
+      one: 'Dieser Spielzug existiert nur in diesem Browser.',
+      other: 'Diese {count} Spielzüge existieren nur in diesem Browser.',
+    },
+    keepExport: 'Exportieren',
+    keepAccount: 'Konto erstellen',
+    keepClose: 'Hinweis schließen',
+    keepExported:
+      'Bibliothek exportiert: Bewahre die Datei außerhalb dieses Browsers auf.',
     importedMany: {
       one: '{count} Spielzug importiert.',
       other: '{count} Spielzüge importiert.',
@@ -990,7 +1017,7 @@ export const de: Messages = {
       'Eine Anweisung, eine Nachbesprechung, was du beim nächsten Training sagen willst.',
     add: 'Hinzufügen',
     field: 'Neue Notiz',
-    placeholder: 'Anweisung, Nachbesprechung…',
+    placeholder: 'Anweisung, Idee für das nächste Training…',
     remove: 'Löschen',
     removed: 'Notiz gelöscht',
     undo: 'Rückgängig',
@@ -1007,6 +1034,11 @@ export const de: Messages = {
     },
     stale:
       'Netzwerk nicht verfügbar: Das ist die Kopie, gespeichert {when}. Die Notizen können sich seitdem geändert haben.',
+    bilansTitle: 'Fazits der Trainings',
+    bilansEmpty:
+      'Noch kein Fazit: Es wird im Editor eines Trainings geschrieben, unter seinen Phasen.',
+    bilansToSeances: 'Trainings öffnen',
+    bilanOn: 'Geschrieben am {when}',
   },
   settings: {
     dataHint:

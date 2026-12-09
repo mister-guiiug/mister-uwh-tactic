@@ -8,6 +8,7 @@ import {
   storedSupabaseSession,
 } from '@mister-guiiug/dev-pwa-config/auth/stored-session';
 import {
+  refuseDeviceFull,
   shelfIn,
   type DocumentHistory,
   type Shelf,
@@ -15,6 +16,7 @@ import {
 } from './local.ts';
 import { supabase, type ErreurBase, type SupabaseLike } from './supabase.ts';
 import type { AdoptResult, LibraryRepository } from './ports.ts';
+import type { DeviceFull } from './device-space.ts';
 
 /**
  * UN DOCUMENT QU'ON REMPLACE EN ENTIER : un schéma (ADR 0015), une séance
@@ -55,6 +57,11 @@ export interface DocumentKind<T extends Document> {
    * l'effacement d'un compte. Facultatif : les séances n'en ont pas.
    */
   history?: DocumentHistory<T>;
+  /**
+   * Ce qu'on dit à l'écran quand la place manque sur l'appareil pour ce
+   * document (ADR 0048) : sa sorte, et le schéma à exporter s'il en est un.
+   */
+  full: (doc: T) => DeviceFull;
 }
 
 export interface SupabaseDocumentsOptions {
@@ -225,7 +232,7 @@ type Verdict = { ok: true } | { ok: false; refus: boolean; message: string };
  * a seulement gagné, en version 2, l'instant de chaque geste.
  */
 export function createDocumentSync<T extends Document>(kind: DocumentKind<T>) {
-  const { table, shelves, history } = kind;
+  const { table, shelves, history, full } = kind;
   const log = createLogger(table);
 
   const syncStore = createVersionedStore<Attente>({
@@ -886,7 +893,15 @@ export function createDocumentSync<T extends Document>(kind: DocumentKind<T>) {
           (compte
             ? shelves.device.load().find(t => t.id === doc.id)
             : undefined);
-        etagere.save(doc);
+        if (!etagere.save(doc)) {
+          // SANS COMPTE, L'APPAREIL ÉTAIT LE SEUL ENDROIT (ADR 0048) : rien
+          // n'est écrit, le port le dit. Avec un compte, l'envoi part quand
+          // même — le serveur gardera ce que l'appareil n'a pas pu garder.
+          if (!compte) refuseDeviceFull(full(doc));
+          log.warn('copie du compte non écrite : la place manque', {
+            id: doc.id,
+          });
+        }
         history?.saved(compte, avant, doc);
         await apresEcriture(
           compte,
