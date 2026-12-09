@@ -3,7 +3,7 @@ import { createId } from '@mister-guiiug/dev-pwa-config/id';
 import { createLogger } from '@mister-guiiug/dev-pwa-config/logger';
 import { backend, coverage, onAccountChange } from '../../backend/index.ts';
 import { compteSurAppareil } from '../../backend/supabase-schemas.ts';
-import type { Note } from '../../backend/ports.ts';
+import type { Note, NotesRepository } from '../../backend/ports.ts';
 
 const log = createLogger('notes');
 
@@ -80,6 +80,19 @@ interface NotesState {
  */
 let reprieve: ReturnType<typeof setTimeout> | null = null;
 
+/**
+ * LA CIBLE DU SURSIS, figée au geste (ADR 0051) : appareil ou compte, celle
+ * d'où la note a quitté l'écran. Pas de l'état non plus — elle ne se rend pas.
+ */
+let cibleSursis: NotesRepository | null = null;
+
+/**
+ * LA LECTURE EN COURS, numérotée. Une lecture partie avant un changement de
+ * compte reviendrait APRÈS, et remettrait à l'écran les notes du compte qui
+ * vient de partir : seule la dernière partie a le droit d'écrire l'état.
+ */
+let lecture = 0;
+
 function cancelReprieve() {
   if (reprieve !== null) clearTimeout(reprieve);
   reprieve = null;
@@ -127,8 +140,10 @@ export const useNotes = create<NotesState>((set, get) => ({
     // Lu AVANT la liste, comme le port lit sa cible : c'est la liste de ce
     // compte-là, ou de l'appareil, qui va revenir.
     const account = onAccount();
+    const mienne = ++lecture;
     try {
       const snapshot = await backend.notes.load();
+      if (mienne !== lecture) return; // une lecture plus récente fait foi
       // LA NOTE EN SURSIS A QUITTÉ L'ÉCRAN, et une relecture ne la rend pas :
       // la base l'a encore, puisque rien n'est écrit avant `UNDO_MS`. Le
       // retour du réseau relit tout seul (ADR 0013) ; sans ce filtre, elle
@@ -141,6 +156,7 @@ export const useNotes = create<NotesState>((set, get) => ({
         error: null,
       });
     } catch (cause) {
+      if (mienne !== lecture) return;
       log.error('lecture des notes', { cause });
       set({
         ready: true,
@@ -186,6 +202,7 @@ export const useNotes = create<NotesState>((set, get) => ({
     if (index < 0) return;
     const note = notes[index]!;
 
+    cibleSursis = backend.notes.pin?.() ?? backend.notes;
     set({ notes: notes.filter(n => n.id !== id), pending: { note, index } });
     cancelReprieve();
     reprieve = setTimeout(() => void get().commitRemove(id), UNDO_MS);
@@ -216,7 +233,9 @@ export const useNotes = create<NotesState>((set, get) => ({
       0,
       encours.note
     );
-    await persist(() => backend.notes.remove(id), precedent, set);
+    const cible = cibleSursis ?? backend.notes;
+    cibleSursis = null;
+    await persist(() => cible.remove(id), precedent, set);
   },
 
   async flushRemovals() {
@@ -268,11 +287,17 @@ export const useNotes = create<NotesState>((set, get) => ({
 
 /**
  * LES NOTES SUIVENT LE COMPTE (ADR 0051) : relues à l'entrée et à la sortie
- * d'un compte, comme les schémas et les séances — seulement une fois lues.
+ * d'un compte, comme les schémas et les séances — dès qu'une lecture a été
+ * lancée, même pas encore revenue : la relire la rend caduque.
+ *
+ * LE SURSIS EST SOLDÉ D'ABORD, vers sa cible figée. Laissé ouvert, « Annuler »
+ * remettrait la note dans la liste de l'autre compte.
  */
 export function followNotes(): () => void {
   return onAccountChange(() => {
-    if (useNotes.getState().ready) void useNotes.getState().load();
+    if (lecture === 0) return;
+    const notes = useNotes.getState();
+    void notes.flushRemovals().then(() => useNotes.getState().load());
   });
 }
 

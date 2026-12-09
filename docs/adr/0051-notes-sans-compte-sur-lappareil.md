@@ -33,7 +33,16 @@ vers le compte quand une session est rangée sur l'appareil**
   que les schémas), pas capturé à la création : une connexion ou une
   déconnexion change la cible sans reconstruire le backend.
 - **Le magasin des notes suit le compte** (`followNotes`) : il se relit à
-  l'entrée et à la sortie d'un compte, comme les schémas et les séances.
+  l'entrée et à la sortie d'un compte, comme les schémas et les séances —
+  dès qu'une lecture a été lancée, même pas encore revenue.
+- **Seule la dernière lecture fait foi.** Les lectures sont numérotées : une
+  lecture partie avant un changement de compte, revenue après, ne remet pas à
+  l'écran les notes du compte parti (relevé par Bugbot sur la #51).
+- **Un geste différé aboutit là où il a été fait.** La suppression en sursis
+  part huit secondes après le geste (ADR 0008) ; le port fige sa cible au
+  geste (`pin()`), et un changement de compte la solde d'abord, vers cette
+  cible. Sans cela, elle effaçait dans l'autre magasin, et « Annuler »
+  remettait la note dans la liste de l'autre compte.
 - **L'état de la file et la copie datée ne s'affichent qu'avec un compte.**
   Sans compte, rien n'attend le réseau : « Synchronisé » serait du décor.
 

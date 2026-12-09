@@ -81,4 +81,17 @@ describe('les notes suivent le compte ouvert sur l’appareil', () => {
     expect(device.load).toHaveBeenCalledTimes(2);
     expect(account.load).toHaveBeenCalledTimes(1);
   });
+
+  it('pin() fige la cible du geste : une connexion ne la change plus', async () => {
+    const device = repo('appareil');
+    const account = repo('compte');
+    let owner: string | null = null;
+    const notes = createAccountNotes({ device, account, owner: () => owner });
+
+    const figee = notes.pin!();
+    owner = 'u-1';
+    await figee.remove('n1');
+    expect(device.remove).toHaveBeenCalledWith('n1');
+    expect(account.remove).not.toHaveBeenCalled();
+  });
 });
