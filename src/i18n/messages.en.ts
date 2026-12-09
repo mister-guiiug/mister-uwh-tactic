@@ -985,7 +985,7 @@ export const en: Messages = {
     emptyHint: 'A cue, a session debrief, what to say at the next practice.',
     add: 'Add',
     field: 'New note',
-    placeholder: 'Cue, session debrief…',
+    placeholder: 'Cue, idea for the next practice…',
     remove: 'Delete',
     removed: 'Note deleted',
     undo: 'Undo',

@@ -1030,10 +1030,10 @@ const fr = {
     loading: 'Chargement des notes',
     empty: 'Aucune note pour le moment.',
     emptyHint:
-      'Une consigne, un retour de séance, ce qu’il faudra dire au prochain entraînement.',
+      'Une consigne, ce qu’il faudra dire au prochain entraînement. Le bilan d’une séance s’écrit dans la séance.',
     add: 'Ajouter',
     field: 'Nouvelle note',
-    placeholder: 'Consigne, retour de séance…',
+    placeholder: 'Consigne, idée pour le prochain entraînement…',
     remove: 'Supprimer',
     removed: 'Note supprimée',
     undo: 'Annuler',

@@ -999,7 +999,7 @@ export const es: Messages = {
       'Una consigna, un balance de la sesión, lo que habrá que decir en el próximo entrenamiento.',
     add: 'Añadir',
     field: 'Nueva nota',
-    placeholder: 'Consigna, balance de la sesión…',
+    placeholder: 'Consigna, idea para el próximo entrenamiento…',
     remove: 'Eliminar',
     removed: 'Nota eliminada',
     undo: 'Deshacer',

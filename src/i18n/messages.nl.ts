@@ -1001,7 +1001,7 @@ export const nl: Messages = {
       'Een aanwijzing, een terugblik op de training, wat je bij de volgende training moet zeggen.',
     add: 'Toevoegen',
     field: 'Nieuwe notitie',
-    placeholder: 'Aanwijzing, terugblik op de training…',
+    placeholder: 'Aanwijzing, idee voor de volgende training…',
     remove: 'Verwijderen',
     removed: 'Notitie verwijderd',
     undo: 'Ongedaan maken',

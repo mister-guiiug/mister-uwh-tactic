@@ -1005,7 +1005,7 @@ export const de: Messages = {
       'Eine Anweisung, eine Nachbesprechung, was du beim nächsten Training sagen willst.',
     add: 'Hinzufügen',
     field: 'Neue Notiz',
-    placeholder: 'Anweisung, Nachbesprechung…',
+    placeholder: 'Anweisung, Idee für das nächste Training…',
     remove: 'Löschen',
     removed: 'Notiz gelöscht',
     undo: 'Rückgängig',
