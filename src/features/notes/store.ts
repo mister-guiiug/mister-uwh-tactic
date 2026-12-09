@@ -1,10 +1,18 @@
 import { create } from 'zustand';
 import { createId } from '@mister-guiiug/dev-pwa-config/id';
 import { createLogger } from '@mister-guiiug/dev-pwa-config/logger';
-import { backend } from '../../backend/index.ts';
+import { backend, coverage, onAccountChange } from '../../backend/index.ts';
+import { compteSurAppareil } from '../../backend/supabase-schemas.ts';
 import type { Note } from '../../backend/ports.ts';
 
 const log = createLogger('notes');
+
+/**
+ * UN COMPTE EST OUVERT SUR CET APPAREIL — en mode distant seulement : en local,
+ * une session `sb-*` serait celle d'une autre application de la famille.
+ */
+const onAccount = () =>
+  coverage.kind === 'supabase' && compteSurAppareil() !== null;
 
 /**
  * Le SURSIS d'une suppression, en millisecondes.
@@ -26,6 +34,11 @@ interface NotesState {
   notes: Note[];
   /** `false` tant que la première lecture n'a pas rendu. */
   ready: boolean;
+  /**
+   * Les notes lues sont celles d'un compte (ADR 0051) : la file d'envoi et la
+   * copie datée n'ont de sens qu'alors. Sans compte, elles sont sur l'appareil.
+   */
+  account: boolean;
   /** La dernière écriture a échoué : l'écran doit pouvoir le dire. */
   error: string | null;
   /**
@@ -106,10 +119,14 @@ async function persist(
 export const useNotes = create<NotesState>((set, get) => ({
   notes: [],
   ready: false,
+  account: false,
   error: null,
   pending: null,
 
   async load() {
+    // Lu AVANT la liste, comme le port lit sa cible : c'est la liste de ce
+    // compte-là, ou de l'appareil, qui va revenir.
+    const account = onAccount();
     try {
       const snapshot = await backend.notes.load();
       // LA NOTE EN SURSIS A QUITTÉ L'ÉCRAN, et une relecture ne la rend pas :
@@ -120,12 +137,14 @@ export const useNotes = create<NotesState>((set, get) => ({
       set({
         notes: snapshot.notes.filter(n => n.id !== enSursis),
         ready: true,
+        account,
         error: null,
       });
     } catch (cause) {
       log.error('lecture des notes', { cause });
       set({
         ready: true,
+        account,
         error: cause instanceof Error ? cause.message : String(cause),
       });
     }
@@ -246,3 +265,15 @@ export const useNotes = create<NotesState>((set, get) => ({
     }
   },
 }));
+
+/**
+ * LES NOTES SUIVENT LE COMPTE (ADR 0051) : relues à l'entrée et à la sortie
+ * d'un compte, comme les schémas et les séances — seulement une fois lues.
+ */
+export function followNotes(): () => void {
+  return onAccountChange(() => {
+    if (useNotes.getState().ready) void useNotes.getState().load();
+  });
+}
+
+if (typeof window !== 'undefined') followNotes();

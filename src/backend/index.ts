@@ -2,6 +2,7 @@ import { createBackendSelector } from '@mister-guiiug/dev-pwa-config/backend';
 import { createIdb } from '@mister-guiiug/dev-pwa-config/idb';
 import { createLogger } from '@mister-guiiug/dev-pwa-config/logger';
 import { createLocalBackend } from './local.ts';
+import { createAccountNotes } from './notes-par-compte.ts';
 import { createSupabaseNotes } from './supabase.ts';
 import {
   compteSurAppareil,
@@ -115,7 +116,13 @@ const selectBackend = createBackendSelector<Backend>({
         // découvert au démarrage, efface la session avant d'émettre.
         compteOuvert = compteSurAppareil();
         return {
-          notes: file.notes,
+          // Sans compte, les notes restent sur l'appareil, comme sans
+          // backend : la RLS refuserait leur lecture (ADR 0051).
+          notes: createAccountNotes({
+            device: createLocalBackend().notes,
+            account: file.notes,
+            owner: compteSurAppareil,
+          }),
           schemas: createSupabaseSchemas(),
           seances: createSupabaseSeances(),
         };
