@@ -889,6 +889,15 @@ export const nl: Messages = {
     },
     current: 'Geopend op het bord',
     exportAll: 'Bibliotheek exporteren',
+    keepLine: {
+      one: 'Deze tactiek bestaat alleen in deze browser.',
+      other: 'Deze {count} tactieken bestaan alleen in deze browser.',
+    },
+    keepExport: 'Exporteren',
+    keepAccount: 'Account aanmaken',
+    keepClose: 'Herinnering sluiten',
+    keepExported:
+      'Bibliotheek geëxporteerd: bewaar het bestand ergens anders dan in deze browser.',
     importedMany: {
       one: '{count} tactiek geïmporteerd.',
       other: '{count} tactieken geïmporteerd.',

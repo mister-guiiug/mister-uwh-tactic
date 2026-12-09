@@ -910,6 +910,16 @@ const fr = {
     },
     current: 'Ouvert dans le tableau',
     exportAll: 'Exporter la bibliothèque',
+    // La ligne « ne vivent que dans ce navigateur » (ADR 0049).
+    keepLine: {
+      one: 'Ce schéma ne vit que dans ce navigateur.',
+      other: 'Ces {count} schémas ne vivent que dans ce navigateur.',
+    },
+    keepExport: 'Exporter',
+    keepAccount: 'Créer un compte',
+    keepClose: 'Fermer le rappel',
+    keepExported:
+      'Bibliothèque exportée : gardez le fichier ailleurs que dans ce navigateur.',
     importedMany: {
       one: '{count} schéma importé.',
       other: '{count} schémas importés.',

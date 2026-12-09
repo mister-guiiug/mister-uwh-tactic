@@ -874,6 +874,15 @@ export const en: Messages = {
     },
     current: 'Open on the board',
     exportAll: 'Export the library',
+    keepLine: {
+      one: 'This play only lives in this browser.',
+      other: 'These {count} plays only live in this browser.',
+    },
+    keepExport: 'Export',
+    keepAccount: 'Create an account',
+    keepClose: 'Dismiss the reminder',
+    keepExported:
+      'Library exported: keep the file somewhere other than this browser.',
     importedMany: {
       one: '{count} play imported.',
       other: '{count} plays imported.',

@@ -886,6 +886,15 @@ export const es: Messages = {
     },
     current: 'Abierta en la pizarra',
     exportAll: 'Exportar la biblioteca',
+    keepLine: {
+      one: 'Esta jugada solo existe en este navegador.',
+      other: 'Estas {count} jugadas solo existen en este navegador.',
+    },
+    keepExport: 'Exportar',
+    keepAccount: 'Crear una cuenta',
+    keepClose: 'Cerrar el aviso',
+    keepExported:
+      'Biblioteca exportada: guarda el archivo fuera de este navegador.',
     importedMany: {
       one: '{count} jugada importada.',
       other: '{count} jugadas importadas.',

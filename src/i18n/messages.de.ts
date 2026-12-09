@@ -893,6 +893,15 @@ export const de: Messages = {
     },
     current: 'Auf der Tafel geöffnet',
     exportAll: 'Bibliothek exportieren',
+    keepLine: {
+      one: 'Dieser Spielzug existiert nur in diesem Browser.',
+      other: 'Diese {count} Spielzüge existieren nur in diesem Browser.',
+    },
+    keepExport: 'Exportieren',
+    keepAccount: 'Konto erstellen',
+    keepClose: 'Hinweis schließen',
+    keepExported:
+      'Bibliothek exportiert: Bewahre die Datei außerhalb dieses Browsers auf.',
     importedMany: {
       one: '{count} Spielzug importiert.',
       other: '{count} Spielzüge importiert.',

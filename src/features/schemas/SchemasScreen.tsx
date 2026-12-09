@@ -69,6 +69,9 @@ import { useSchemas } from './store.ts';
 import { TagFilter } from './TagFilter.tsx';
 import { useOpenExample } from './useOpenExample.ts';
 import { noteUsage } from '../../app/usage.ts';
+import { coverage } from '../../backend/index.ts';
+import { palierOf, remindAt, useKeep } from './keep.ts';
+import { KeepLine } from './KeepLine.tsx';
 
 const appBase = () => `${window.location.origin}${import.meta.env.BASE_URL}`;
 
@@ -124,6 +127,7 @@ export function SchemasScreen() {
   const navigate = useNavigate();
   const schemas = useSchemas(s => s.schemas);
   const outside = useSchemas(s => s.outside);
+  const account = useSchemas(s => s.account);
   const ready = useSchemas(s => s.ready);
   const error = useSchemas(s => s.error);
   const load = useSchemas(s => s.load);
@@ -176,6 +180,34 @@ export function SchemasScreen() {
   useEffect(() => {
     void load();
   }, [load]);
+
+  /*
+   * « CES N SCHÉMAS NE VIVENT QUE DANS CE NAVIGATEUR » (ADR 0049), une fois
+   * par palier : jamais avec un compte, jamais avant que la liste soit lue —
+   * elle pourrait être celle d'un compte qui n'a pas encore répondu.
+   */
+  const keepSettled = useKeep(s => s.settled);
+  const settleKeep = useKeep(s => s.settle);
+  const remind = ready
+    ? remindAt({ count: schemas.length, account, settled: keepSettled })
+    : null;
+  useEffect(() => {
+    if (remind !== null) noteUsage('keepShown');
+  }, [remind]);
+
+  /*
+   * EXPORTER TOUTE LA BIBLIOTHÈQUE, du menu « ⋯ » ou de la ligne : dans les
+   * deux cas, il y a désormais une copie hors du navigateur, et la ligne se
+   * tait jusqu'au palier suivant.
+   */
+  const exportLibrary = (from: 'menu' | 'keep') => {
+    downloadJson(toLibraryFile(schemas), `schemas-${dateSlug()}.json`);
+    settleKeep(palierOf(schemas.length));
+    if (from === 'keep') {
+      noteUsage('keepExported');
+      toast.show(t('schemas.keepExported'), { tone: 'success' });
+    }
+  };
 
   /** Remplacer le brouillon, et pouvoir le rendre (ADR 0008). */
   const replaceDraft = useReplaceDraft();
@@ -438,10 +470,7 @@ export function SchemasScreen() {
                 label={t('schemas.exportAll')}
                 onClick={() => {
                   close();
-                  downloadJson(
-                    toLibraryFile(schemas),
-                    `schemas-${dateSlug()}.json`
-                  );
+                  exportLibrary('menu');
                 }}
               />
             ) : null}
@@ -552,6 +581,18 @@ export function SchemasScreen() {
               {picking ? t('carnet.done') : t('carnet.select')}
             </Button>
           </div>
+          {remind !== null ? (
+            <KeepLine
+              count={schemas.length}
+              canSignUp={coverage.kind === 'supabase'}
+              onExport={() => exportLibrary('keep')}
+              onAccount={() => {
+                noteUsage('keepAccount');
+                void navigate('/compte');
+              }}
+              onClose={() => settleKeep(remind)}
+            />
+          ) : null}
           {shown.length === 0 ? (
             <p className="m-0 mt-4">{t('schemas.noMatch', { query })}</p>
           ) : null}

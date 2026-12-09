@@ -3149,6 +3149,34 @@ button.uwh-link {
 }
 
 /*
+ * « NE VIVENT QUE DANS CE NAVIGATEUR » (ADR 0049) : une ligne entre deux
+ * filets, pas une carte — la bibliothèque est un écran de travail. Le texte
+ * garde la couleur du corps : c'est l'avertissement qu'on doit lire, pas une
+ * légende. Au téléphone, les boutons passent sous le texte.
+ */
+.uwh-keep {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--spacing-1) var(--spacing-3);
+  margin-top: var(--spacing-3);
+  padding-block: var(--spacing-1);
+  border-block: 1px solid var(--dwc-border);
+}
+
+.uwh-keep__text {
+  flex: 1 1 16rem;
+}
+
+.uwh-keep__actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--spacing-1);
+}
+
+/*
  * HORS DU COMPTE (ADR 0015) : les schémas de l'appareil, sous la
  * bibliothèque du compte, séparés d'un filet — ils n'en font pas partie.
  */

@@ -90,6 +90,15 @@ export const USAGE = {
     { objet: 'accueil', choix: 'tous_les_exemples' },
   ],
   welcomeBlank: [CONSULTATION, { objet: 'accueil', choix: 'tableau_vide' }],
+  // LA LIGNE « NE VIVENT QUE DANS CE NAVIGATEUR » (ADR 0049) : montrée, puis
+  // ce qu'on en fait. Le rapport des deux derniers au premier dira si elle
+  // fait exporter, ou ouvrir un compte — ou si on la ferme sans la lire.
+  keepShown: [CONSULTATION, { objet: 'rappel_export' }],
+  keepExported: [
+    EXPORT,
+    { format: 'json', objet: 'bibliotheque', origine: 'rappel' },
+  ],
+  keepAccount: [CONSULTATION, { objet: 'compte', origine: 'rappel' }],
 } as const satisfies Record<
   string,
   readonly [Geste, Readonly<Record<string, string>>]
