@@ -43,6 +43,14 @@ vers le compte quand une session est rangée sur l'appareil**
   geste (`pin()`), et un changement de compte la solde d'abord, vers cette
   cible. Sans cela, elle effaçait dans l'autre magasin, et « Annuler »
   remettait la note dans la liste de l'autre compte.
+- **« Se déconnecter » solde le sursis AVANT la session**
+  (`settleNotesBeforeSignOut`) : l'effacement est enfilé, la file a trois
+  secondes pour l'envoyer, puis la session s'en va. Soldé après, il partait
+  sans session et la base le refusait (relevé par Bugbot sur la #52). Une
+  session qui se termine autrement — jeton expiré, déconnexion dans un autre
+  onglet — ne passe pas par ce bouton : l'effacement refusé est alors rangé
+  en lettre morte, montré à la connexion suivante avec « Réessayer ». Hors
+  ligne aussi : on ne retient pas quelqu'un qui veut partir.
 - **L'état de la file et la copie datée ne s'affichent qu'avec un compte.**
   Sans compte, rien n'attend le réseau : « Synchronisé » serait du décor.
 
