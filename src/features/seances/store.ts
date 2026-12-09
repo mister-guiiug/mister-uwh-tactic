@@ -1,5 +1,6 @@
 import { create } from 'zustand';
 import { createLogger } from '@mister-guiiug/dev-pwa-config/logger';
+import { isDeviceFull } from '../../backend/device-space.ts';
 import { backend, onAccountChange } from '../../backend/index.ts';
 import { useSchemas } from '../schemas/store.ts';
 import {
@@ -230,6 +231,8 @@ export const useSeances = create<SeancesState>()((set, get) => {
 
 function refus(error: unknown): void {
   log.warn('écriture d’une séance refusée', { error });
+  // La place qui manque est dite par l'alerte traduite (ADR 0048).
+  if (isDeviceFull(error)) return;
   useSeances.setState({ error: message(error) });
 }
 

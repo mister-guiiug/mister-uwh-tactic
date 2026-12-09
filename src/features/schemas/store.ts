@@ -1,6 +1,7 @@
 import { create } from 'zustand';
 import { createLogger } from '@mister-guiiug/dev-pwa-config/logger';
 import { backend, coverage, onAccountChange } from '../../backend/index.ts';
+import { isDeviceFull } from '../../backend/device-space.ts';
 import { compteSurAppareil } from '../../backend/supabase-schemas.ts';
 import type { Tactic } from '../board/model.ts';
 
@@ -98,7 +99,12 @@ export const useSchemas = create<SchemasState>()((set, get) => ({
     try {
       await backend.schemas.save(tactic);
     } catch (error) {
-      set({ schemas: before, error: message(error) });
+      // La place qui manque est dite par l'alerte traduite (ADR 0048) ; le
+      // bandeau répéterait en français le message de l'erreur.
+      set({
+        schemas: before,
+        error: isDeviceFull(error) ? null : message(error),
+      });
       throw error;
     }
   },
