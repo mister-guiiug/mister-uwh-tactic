@@ -37,5 +37,8 @@ export function createAccountNotes(options: {
     clear: () => cible().clear(),
     export: () => cible().export(),
     import: json => cible().import(json),
+    // Figée MAINTENANT : la suppression en sursis part huit secondes plus
+    // tard, et une connexion entre-temps l'enverrait à l'autre magasin.
+    pin: () => cible(),
   };
 }

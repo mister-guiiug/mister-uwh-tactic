@@ -66,6 +66,12 @@ export interface NotesRepository {
   export(): Promise<string | null>;
   /** Remplace tout par un JSON exporté, validé ; rejette un fichier illisible. */
   import(json: string): Promise<NotesSnapshot>;
+  /**
+   * La cible de CE geste, figée : un geste différé (la suppression en
+   * sursis) doit aboutir là où il a été fait, même si le compte change
+   * entre-temps (ADR 0051). Absent : le port n'a qu'une cible.
+   */
+  pin?(): NotesRepository;
 }
 
 /**
