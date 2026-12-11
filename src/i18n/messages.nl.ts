@@ -24,6 +24,9 @@ export const nl: Messages = {
         'Training niet opgeslagen: er is geen ruimte meer op dit apparaat.',
       brouillon:
         'Concept niet opgeslagen: er is geen ruimte meer op dit apparaat.',
+      note: 'Notitie niet opgeslagen: er is geen ruimte meer op dit apparaat.',
+      donnees:
+        'Een wijziging is niet opgeslagen: er is geen ruimte meer op dit apparaat.',
     },
     export: 'Exporteren',
     createAccount: 'Account aanmaken',

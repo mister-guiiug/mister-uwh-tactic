@@ -12,6 +12,7 @@ import {
 } from './ports.ts';
 import { notesStoreOptions } from './notes-file.ts';
 import {
+  alertOnRefusal,
   DeviceFullError,
   ESPACE,
   reportDeviceFull,
@@ -44,6 +45,9 @@ import {
 export const notesStore = createVersionedStore<NotesSnapshot>({
   store: ESPACE,
   ...notesStoreOptions,
+  // Le port des notes n'a pas de retour à lire : le refus se dit ici, et
+  // l'import, qui lève désormais, se dit en plus dans les réglages.
+  onWriteError: alertOnRefusal('note'),
 });
 
 /**

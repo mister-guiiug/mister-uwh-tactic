@@ -1,4 +1,5 @@
 import { listKeys, readRaw } from '@mister-guiiug/dev-pwa-config/storage';
+import type { VersionedStoreWriteError } from '@mister-guiiug/dev-pwa-config/versioned-store';
 import type { Tactic } from '../features/board/model.ts';
 
 /**
@@ -20,8 +21,15 @@ import type { Tactic } from '../features/board/model.ts';
 /** L'espace de l'application dans le `localStorage` partagé. */
 export const ESPACE = 'mister-uwh-tactic';
 
-/** Ce dont l'écriture compte pour l'utilisateur. */
-export type DeviceWrite = 'schema' | 'seance' | 'brouillon';
+/**
+ * Ce dont l'écriture compte pour l'utilisateur. `donnees` : tout le reste —
+ * l'effectif, le match, la file d'envoi d'un compte, un réglage.
+ */
+export type DeviceWrite =
+  'schema' | 'seance' | 'brouillon' | 'note' | 'donnees';
+
+/** Les écritures que l'on ne demande pas : elles n'alertent qu'une fois. */
+const EN_PASSANT: ReadonlySet<DeviceWrite> = new Set(['brouillon', 'donnees']);
 
 /**
  * LE PORT A ÉCHOUÉ, ET LE DIT. Une promesse rejetée, pas une exception levée
@@ -53,11 +61,17 @@ export interface DeviceFull {
 const ecouteurs = new Set<(event: DeviceFull) => void>();
 
 /**
- * UN ÉPISODE DE STOCKAGE PLEIN : ouvert à la première alerte, refermé par
- * une écriture du brouillon qui a pris. Le brouillon s'écrit à chaque geste
- * du tableau ; il n'alerte qu'une fois par épisode — et pas du tout si un
- * enregistrement vient de le dire. Un schéma ou une séance, gestes voulus,
- * alertent à chaque fois.
+ * UN ÉPISODE DE STOCKAGE PLEIN : ouvert à la première alerte ENTENDUE,
+ * refermé par une écriture du brouillon qui a pris. Le brouillon s'écrit à
+ * chaque geste du tableau, les autres données au passage ; ils n'alertent
+ * qu'une fois par épisode — et pas du tout si un enregistrement vient de le
+ * dire. Un schéma, une séance ou une note, gestes voulus, alertent à chaque
+ * fois.
+ *
+ * Personne n'écoute avant que la coquille ne soit montée : une écriture
+ * refusée au chargement d'un module (« Quoi de neuf » règle son lot à
+ * l'import) n'ouvre pas l'épisode, sans quoi elle ferait taire la première
+ * alerte que l'écran aurait pu dire.
  */
 let episode = false;
 
@@ -71,9 +85,24 @@ export function onDeviceFull(listener: (event: DeviceFull) => void) {
 
 /** Une écriture qui comptait n'a pas pris. */
 export function reportDeviceFull(event: DeviceFull): void {
-  if (event.what === 'brouillon' && episode) return;
+  if (ecouteurs.size === 0) return;
+  if (EN_PASSANT.has(event.what) && episode) return;
   episode = true;
   for (const ecouteur of ecouteurs) ecouteur(event);
+}
+
+/**
+ * L'`onWriteError` DES MAGASINS DONT PERSONNE NE LIT `save` (socle 6.42.0).
+ * Le socle prévient de chaque écriture refusée — l'instantané, la copie de
+ * côté d'une migration, l'écriture finale d'un import. Les étagères et le
+ * brouillon n'en ont pas besoin : leur appelant lit déjà le booléen, et
+ * l'alerte qu'il lève porte le schéma à emporter. Les autres magasins
+ * écrivaient sans regarder ; c'est ici qu'ils le disent.
+ */
+export function alertOnRefusal(
+  what: DeviceWrite
+): (refused: VersionedStoreWriteError) => void {
+  return () => reportDeviceFull({ what });
 }
 
 /** Le brouillon s'est écrit : la place est revenue, l'épisode se referme. */

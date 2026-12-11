@@ -32,6 +32,9 @@ const fr = {
       schema: 'Non enregistré : la place manque sur cet appareil.',
       seance: 'Séance non enregistrée : la place manque sur cet appareil.',
       brouillon: 'Brouillon non enregistré : la place manque sur cet appareil.',
+      note: 'Note non enregistrée : la place manque sur cet appareil.',
+      donnees:
+        'Une modification n’a pas été enregistrée : la place manque sur cet appareil.',
     },
     export: 'Exporter',
     createAccount: 'Créer un compte',

@@ -4,6 +4,7 @@ import { createVersionedStore } from '@mister-guiiug/dev-pwa-config/versioned-st
 import {
   reportDeviceFull,
   reportDraftWritten,
+  alertOnRefusal,
 } from '../../backend/device-space.ts';
 import { createUuid } from '@mister-guiiug/dev-pwa-config/id';
 import { formationSlots, type Formation } from './formations.ts';
@@ -1611,6 +1612,7 @@ export const defaultPitchStore = createVersionedStore<Pitch>({
   version: 1,
   validate: data => pitchSchema.parse(data),
   seed: () => ({ ...DEFAULT_PITCH }),
+  onWriteError: alertOnRefusal('donnees'),
 });
 
 export const draftStore = createVersionedStore<Tactic>({

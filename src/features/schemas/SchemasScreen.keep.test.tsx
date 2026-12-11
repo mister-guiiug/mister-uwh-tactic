@@ -96,6 +96,9 @@ describe('la ligne « ne vivent que dans ce navigateur »', () => {
     expect(screen.queryByText(LINE)).not.toBeInTheDocument();
   });
 
+  // TROIS RENDUS DE L'ÉCRAN ENTIER, c'est ce que le test éprouve : 1,3 s seul,
+  // plus de 5 s quand toute la suite tourne en parallèle — la limite par
+  // défaut tombait selon l'ordre des fichiers, pas selon le code.
   it('fermée à un palier, revient au suivant', async () => {
     const user = userEvent.setup();
     useSchemas.setState({ schemas: many(6) });
@@ -116,7 +119,7 @@ describe('la ligne « ne vivent que dans ce navigateur »', () => {
     expect(
       screen.getByText('Ces 15 schémas ne vivent que dans ce navigateur.')
     ).toBeInTheDocument();
-  });
+  }, 15_000);
 
   it('un export prend toute la bibliothèque, et la ferme jusqu’au palier suivant', async () => {
     const user = userEvent.setup();

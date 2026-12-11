@@ -19,6 +19,8 @@ export const en: Messages = {
       schema: 'Not saved: this device is out of space.',
       seance: 'Session not saved: this device is out of space.',
       brouillon: 'Draft not saved: this device is out of space.',
+      note: 'Note not saved: this device is out of space.',
+      donnees: 'A change was not saved: this device is out of space.',
     },
     export: 'Export',
     createAccount: 'Create an account',

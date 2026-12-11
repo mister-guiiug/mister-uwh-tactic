@@ -1,5 +1,6 @@
 import { create } from 'zustand';
 import { createVersionedStore } from '@mister-guiiug/dev-pwa-config/versioned-store';
+import { alertOnRefusal } from '../../backend/device-space.ts';
 import { boardStore } from '../board/store.ts';
 import { LOT, seenSchema, usedBefore, verdict, type Seen } from './model.ts';
 
@@ -15,6 +16,7 @@ export const newsStore = createVersionedStore<Seen>({
   version: 1,
   validate: data => seenSchema.parse(data),
   seed: () => ({ seen: null }),
+  onWriteError: alertOnRefusal('donnees'),
 });
 
 interface NewsState {

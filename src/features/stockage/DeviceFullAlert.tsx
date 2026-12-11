@@ -33,14 +33,16 @@ const MESURE: Record<DeviceWrite, Usage> = {
   schema: 'deviceFullSchema',
   seance: 'deviceFullSeance',
   brouillon: 'deviceFullDraft',
+  note: 'deviceFullNote',
+  donnees: 'deviceFullData',
 };
 
 /**
  * « NON ENREGISTRÉ : LA PLACE MANQUE SUR CET APPAREIL » (ADR 0048).
  *
  * Le backend prévient quand une écriture qui comptait n'a pas pris — un
- * schéma, une séance, le brouillon — ; ce composant le dit, où que l'on
- * soit, par un toast du socle : sa région vivante le fait lire, et le ton
+ * schéma, une séance, le brouillon, une note, une autre donnée — ; ce
+ * composant le dit, où que l'on soit, par un toast du socle : sa région vivante le fait lire, et le ton
  * d'erreur le garde à l'écran jusqu'à ce qu'on le ferme.
  *
  * DEUX GESTES DANS LE MESSAGE, puisque le toast n'en porte qu'un :
