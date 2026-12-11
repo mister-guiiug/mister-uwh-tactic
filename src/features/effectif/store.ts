@@ -1,5 +1,6 @@
 import { create } from 'zustand';
 import { createVersionedStore } from '@mister-guiiug/dev-pwa-config/versioned-store';
+import { alertOnRefusal } from '../../backend/device-space.ts';
 import { clamp, SQUAD_SIZE, type Team } from '../board/model.ts';
 import {
   EFFECTIF_VERSION,
@@ -22,6 +23,7 @@ export const effectifStore = createVersionedStore<Effectif>({
   version: EFFECTIF_VERSION,
   validate: data => effectifSchema.parse(data),
   seed: emptyEffectif,
+  onWriteError: alertOnRefusal('donnees'),
 });
 
 /** Ce qu'on change d'un numéro ; `apnea: null` rend le seuil du schéma. */

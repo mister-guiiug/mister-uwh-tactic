@@ -1,5 +1,6 @@
 import { create } from 'zustand';
 import { createVersionedStore } from '@mister-guiiug/dev-pwa-config/versioned-store';
+import { alertOnRefusal } from '../../backend/device-space.ts';
 import { createId } from '@mister-guiiug/dev-pwa-config/id';
 import type { Team } from '../board/model.ts';
 import {
@@ -37,6 +38,7 @@ export const matchStore = createVersionedStore<Match>({
   version: MATCH_VERSION,
   validate: data => matchSchema.parse(data),
   seed: () => newMatch(),
+  onWriteError: alertOnRefusal('donnees'),
 });
 
 /** Des fins relevées, pas encore signalées. */

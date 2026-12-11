@@ -16,7 +16,7 @@ import {
 } from './local.ts';
 import { supabase, type ErreurBase, type SupabaseLike } from './supabase.ts';
 import type { AdoptResult, LibraryRepository } from './ports.ts';
-import type { DeviceFull } from './device-space.ts';
+import { alertOnRefusal, type DeviceFull } from './device-space.ts';
 
 /**
  * UN DOCUMENT QU'ON REMPLACE EN ENTIER : un schéma (ADR 0015), une séance
@@ -242,6 +242,8 @@ export function createDocumentSync<T extends Document>(kind: DocumentKind<T>) {
     migrations: { 1: dater },
     validate: data => attenteSchema.parse(data),
     seed: () => ({ ops: [] }),
+    // Une opération qui n'entre pas dans la file ne partira jamais.
+    onWriteError: alertOnRefusal('donnees'),
   });
 
   const recusStore = createVersionedStore<Recus>({
@@ -250,6 +252,7 @@ export function createDocumentSync<T extends Document>(kind: DocumentKind<T>) {
     version: 1,
     validate: data => recusSchema.parse(data),
     seed: () => ({ recus: [] }),
+    onWriteError: alertOnRefusal('donnees'),
   });
 
   function noter(op: Operation): void {

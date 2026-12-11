@@ -23,6 +23,9 @@ export const de: Messages = {
       schema: 'Nicht gespeichert: Auf diesem Gerät fehlt der Platz.',
       seance: 'Training nicht gespeichert: Auf diesem Gerät fehlt der Platz.',
       brouillon: 'Entwurf nicht gespeichert: Auf diesem Gerät fehlt der Platz.',
+      note: 'Notiz nicht gespeichert: Auf diesem Gerät fehlt der Platz.',
+      donnees:
+        'Eine Änderung wurde nicht gespeichert: Auf diesem Gerät fehlt der Platz.',
     },
     export: 'Exportieren',
     createAccount: 'Konto erstellen',

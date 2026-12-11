@@ -64,6 +64,14 @@ export const USAGE = {
     OPERATION,
     { nom: 'enregistrement_appareil', etape: 'echouee', objet: 'brouillon' },
   ],
+  deviceFullNote: [
+    OPERATION,
+    { nom: 'enregistrement_appareil', etape: 'echouee', objet: 'note' },
+  ],
+  deviceFullData: [
+    OPERATION,
+    { nom: 'enregistrement_appareil', etape: 'echouee', objet: 'donnees' },
+  ],
   follow: [CONSULTATION, { objet: 'nage_joueur' }],
   allPaths: [CONSULTATION, { objet: 'nages_phase' }],
   versions: [CONSULTATION, { objet: 'versions' }],

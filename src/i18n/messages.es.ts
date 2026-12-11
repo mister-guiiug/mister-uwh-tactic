@@ -22,6 +22,8 @@ export const es: Messages = {
       schema: 'No guardado: falta espacio en este dispositivo.',
       seance: 'Sesión no guardada: falta espacio en este dispositivo.',
       brouillon: 'Borrador no guardado: falta espacio en este dispositivo.',
+      note: 'Nota no guardada: falta espacio en este dispositivo.',
+      donnees: 'Un cambio no se guardó: falta espacio en este dispositivo.',
     },
     export: 'Exportar',
     createAccount: 'Crear una cuenta',

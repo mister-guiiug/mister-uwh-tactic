@@ -138,15 +138,29 @@ attendant.
 
 ## Le lien avec le socle
 
-Le socle corrige ce qui reste à corriger dans une PR à part
-(dev-pwa-config#563) : `import()` ne regarde pas encore le retour de son
-écriture dans la version installée (6.41.1), et une option
-`onWriteError({ key, cause? })` prévient de chaque écriture refusée, cause
-comprise. Elle n'est ni fusionnée ni publiée : cette application ne s'en sert
-pas. **Une fois le socle 6.42.0 publié et monté**, l'application pourra
-passer `onWriteError` à ses magasins — c'est lui qui préviendrait l'écran, au
-lieu de chaque appelant de `save` — et l'import des notes dira à son tour un
-fichier qui n'a pas pu s'écrire.
+Le socle a corrigé ce qui restait à corriger (dev-pwa-config#563, publié en
+6.42.0) : `import()` lève quand son écriture finale est refusée, et une
+option `onWriteError({ key, cause? })` prévient de chaque écriture refusée —
+l'instantané, la copie de côté d'une migration, l'import.
+
+**Monté le 11/12/2026, adopté en partie, exprès.** Les étagères (schémas,
+séances, versions) et le brouillon gardent leur signalement par l'appelant :
+lui seul connaît le schéma que l'export doit emporter, et l'historique des
+versions RACCOURCIT sa liste tant que l'écriture est refusée — un refus
+attendu, qu'il ne faut pas crier. Passer `onWriteError` à ces magasins
+aurait dit deux fois le même refus, la seconde sans le schéma.
+
+`onWriteError` va aux magasins dont personne ne lisait `save` : les notes
+sans compte (`note`, à chaque fois, comme un schéma : c'est un geste voulu),
+l'effectif, le match, la file d'envoi et les reçus d'un compte, « Quoi de
+neuf », le rappel d'export et le bassin par défaut (`donnees`, une fois par
+épisode, comme le brouillon). Un import de notes refusé lève, et l'écran
+des réglages le dit en plus de l'alerte.
+
+**Un épisode ne s'ouvre que si quelqu'un écoute.** « Quoi de neuf » règle son
+lot à l'import du module, avant que la coquille ne monte l'alerte : un refus
+à ce moment-là, que personne n'entend, aurait ouvert l'épisode et fait taire
+la première alerte du brouillon.
 
 ## Conséquences
 

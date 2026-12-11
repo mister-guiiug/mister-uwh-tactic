@@ -1,6 +1,7 @@
 import { z } from 'zod';
 import { create } from 'zustand';
 import { createVersionedStore } from '@mister-guiiug/dev-pwa-config/versioned-store';
+import { alertOnRefusal } from '../../backend/device-space.ts';
 
 /**
  * « CES SCHÉMAS NE VIVENT QUE DANS CE NAVIGATEUR » (ADR 0049) : une ligne de
@@ -68,6 +69,7 @@ export const keepStore = createVersionedStore<Keep>({
   version: 1,
   validate: data => keepSchema.parse(data),
   seed: () => ({ settled: 0 }),
+  onWriteError: alertOnRefusal('donnees'),
 });
 
 interface KeepState {
