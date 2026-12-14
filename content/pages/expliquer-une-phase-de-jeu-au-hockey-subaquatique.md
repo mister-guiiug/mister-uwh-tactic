@@ -1,6 +1,6 @@
 ---
-title: Expliquer une phase de jeu au hockey subaquatique avec un tableau tactique
-description: Placer les joueurs, décomposer une phase en étapes, montrer qui reste en surface et qui descend, situer les arbitres : la méthode, pas à pas, avec un tableau tactique en 2D et en 3D.
+title: Expliquer une phase de jeu au hockey subaquatique en 3D
+description: Placer les joueurs, découper une phase en étapes, montrer qui reste en surface et qui descend, situer les arbitres : la méthode avec un tableau tactique.
 date: 2026-11-17
 updated: 2026-11-18
 translation: explain-an-underwater-hockey-play
