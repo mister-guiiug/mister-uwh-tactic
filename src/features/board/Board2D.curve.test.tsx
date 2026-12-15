@@ -1,5 +1,6 @@
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 import { cleanup, fireEvent, render } from '@testing-library/react';
+import { muteCapture } from '../../test/jsdom.ts';
 import { Board2D, type Board2DLabels } from './Board2D.tsx';
 import { boardStore } from './store.ts';
 import { createTactic, playerId } from './model.ts';
@@ -19,6 +20,7 @@ const curveOf = () => boardStore.getState().tactic.steps[1]!.curves?.[W1];
 
 /** Blanc 1 nage de (5, 7,5) à (15, 7,5), courbé vers (10, 11,5). */
 beforeEach(() => {
+  muteCapture();
   const t = createTactic({ id: 't', name: '', now: '2026-11-21T00:00:00Z' });
   t.steps[0]!.poses[W1] = { x: 5, y: 7.5, angle: 0, surface: false };
   const second = structuredClone(t.steps[0]!);

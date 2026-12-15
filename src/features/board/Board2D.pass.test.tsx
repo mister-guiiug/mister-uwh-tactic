@@ -1,5 +1,6 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { cleanup, fireEvent, render } from '@testing-library/react';
+import { muteCapture } from '../../test/jsdom.ts';
 import { Board2D, type Board2DLabels } from './Board2D.tsx';
 import { boardStore } from './store.ts';
 import { createTactic, playerId } from './model.ts';
@@ -34,6 +35,7 @@ describe('l’outil « Passe » au tableau', () => {
       configurable: true,
       value: () => identity,
     });
+    muteCapture();
     vi.stubGlobal(
       'DOMPoint',
       class {
