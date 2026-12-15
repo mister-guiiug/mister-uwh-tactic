@@ -1,6 +1,7 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { cleanup, fireEvent, render, screen } from '@testing-library/react';
 import { I18nProvider } from '../../i18n/index.ts';
+import { muteCapture } from '../../test/jsdom.ts';
 import { Board2D, type Board2DLabels } from './Board2D.tsx';
 import { StepMarks } from './panels/StepMarks.tsx';
 import { BoardToolbar } from './workspace/BoardToolbar.tsx';
@@ -105,6 +106,7 @@ describe('les outils', () => {
       configurable: true,
       value: () => identity,
     });
+    muteCapture();
     vi.stubGlobal(
       'DOMPoint',
       class {

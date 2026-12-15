@@ -6,6 +6,7 @@ import { ToastProvider } from '@mister-guiiug/dev-pwa-config/react/toast';
 import { I18nProvider } from './i18n/index.ts';
 import { authAdapter } from './auth/index.ts';
 import { Shell } from './App.tsx';
+import { stubMedia } from './test/jsdom.ts';
 
 /*
  * L'ONGLET COURANT, SOUS LE CHEMIN DE GITHUB PAGES.
@@ -61,6 +62,10 @@ afterEach(() => {
 });
 
 describe('sous un basename, la barre dit où l’on est', () => {
+  // Au téléphone : aucune requête du grand écran ne répond oui, donc la
+  // barre basse et ses quatre entrées, pas le rail du bureau.
+  beforeEach(() => stubMedia());
+
   it('marque « Tableau » comme page actuelle sur l’accueil', () => {
     const entree = monterSous('/');
 

@@ -19,6 +19,7 @@ import { LOT } from '../nouveautes/model.ts';
 import { useNews } from '../nouveautes/store.ts';
 import { HomeScreen } from './HomeScreen.tsx';
 import { useWelcome } from './welcome.ts';
+import { stubMedia } from '../../test/jsdom.ts';
 
 /*
  * LA CARTE ET LE MENU ARRIVENT AVEC LEUR MORCEAU (`lazy()`), que le premier
@@ -53,7 +54,12 @@ function monter() {
 
 const carte = () => screen.findByRole('region', { name: 'Quoi de neuf' });
 
+const matchMedia = window.matchMedia;
+
 beforeEach(() => {
+  // Un grand écran assez haut : la carte s'ouvre d'elle-même. Le téléphone
+  // court a son test, qui pose sa propre requête.
+  stubMedia();
   localStorage.clear();
   localStorage.setItem('dwc_locale', 'fr');
   // Le mode complet, et un appareil qui a déjà servi : ni accueil du premier
@@ -67,6 +73,7 @@ beforeEach(() => {
 afterEach(() => {
   cleanup();
   localStorage.clear();
+  window.matchMedia = matchMedia;
 });
 
 /**
