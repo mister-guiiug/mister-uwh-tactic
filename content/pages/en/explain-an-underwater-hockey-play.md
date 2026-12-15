@@ -1,6 +1,6 @@
 ---
-title: Explain an underwater hockey play with a tactics board, in 2D and 3D
-description: Place the players, break a play into steps, show who stays at the surface and who dives, track breath-hold, place the referees: the method, step by step, with a tactics board in 2D and 3D.
+title: Explain an underwater hockey play with a tactics board
+description: Place the players, break a play into steps, show who stays at the surface and who dives, place the referees: the method, with a 2D and 3D tactics board.
 date: 2026-11-18
 translation: expliquer-une-phase-de-jeu-au-hockey-subaquatique
 answer: To explain an underwater hockey play, start from a position everyone knows, such as the start of play, then break it into short steps where only the players who move change place. For each step, say who is at the surface and who plays on the bottom, give the step its real duration, and write a one-line cue. Replaying it as an animation, then watching it in 3D, shows the depth that a top-down diagram cannot.
