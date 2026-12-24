@@ -8,7 +8,7 @@ Le terrain est tracé selon le règlement international : zones de but de 3 m, z
 
 ## Vos données
 
-Tout reste dans le stockage local de votre navigateur : aucun compte n'est demandé. Un schéma se partage par un lien qui porte le schéma lui-même, dans la partie de l'adresse que le navigateur n'envoie jamais au serveur. Sentry n'est chargé que si un DSN est posé au build. PostHog, dans son nuage européen, ne mesure l'audience qu'après accord dans un bandeau, qui ne s'affiche même pas sans clé.
+Sans compte, tout reste dans le stockage local de votre navigateur. Un compte, facultatif, garde aussi vos schémas, vos séances et vos notes dans la base Supabase de l'application, dans l'Union européenne, pour les retrouver d'un appareil à l'autre ; il se supprime depuis l'application. Un schéma se partage par un lien qui porte le schéma lui-même, dans la partie de l'adresse que le navigateur n'envoie jamais au serveur. PostHog, dans son nuage européen, ne mesure l'audience qu'après accord dans un bandeau, et cet accord se retire dans les réglages. La version publiée n'envoie pas de rapports d'erreur.
 
 ## Prix
 
