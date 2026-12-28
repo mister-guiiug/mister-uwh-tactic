@@ -82,7 +82,8 @@ export const es: Messages = {
     officials: 'Oficiales',
     display: 'Visualización',
     squad: 'Jugadores',
-    ecoHint: 'Sin sombras ni reflejos: para un teléfono que se calienta.',
+    ecoHint:
+      'Sin sombras, reflejos ni efectos de luz: para un teléfono que se calienta.',
     playingLocked: 'Reproducción en curso: pausa para modificar.',
     title: 'Pizarra',
     view: 'Vista',

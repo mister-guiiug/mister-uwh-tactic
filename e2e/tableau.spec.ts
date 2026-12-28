@@ -398,6 +398,49 @@ test.describe('@critical le tableau tactique', () => {
     expect(water / pixels).toBeGreaterThan(0.05);
     expect(red).toBeGreaterThan(20);
   });
+
+  /*
+   * LES EFFETS DE RENDU (ADR 0052), FORCÉS. Ce navigateur rend en logiciel :
+   * la scène y éteint d'elle-même les effets, et leurs shaders n'y seraient
+   * jamais compilés. Forcés ici, ils doivent compiler — une erreur de shader
+   * ne lève rien, elle s'écrit en console et l'image reste noire — et laisser
+   * voir l'eau. Lent en logiciel : une seule vue, du temps devant elle.
+   */
+  test('forcés, les effets de la vue 3D compilent et laissent voir l’eau', async ({
+    page,
+  }) => {
+    test.setTimeout(120_000);
+    const shaderErrors: string[] = [];
+    page.on('console', message => {
+      if (
+        message.type() === 'error' &&
+        /shader|WebGLProgram|THREE\./i.test(message.text())
+      )
+        shaderErrors.push(message.text());
+    });
+    await page.addInitScript(() =>
+      localStorage.setItem('mister-uwh-tactic:effets', 'forces')
+    );
+    await page.emulateMedia({ reducedMotion: 'reduce' });
+    await page.goto('/');
+    await voirEn3d(page);
+    const canvas = page.getByRole('img', { name: /Vue 3D du bassin/ });
+    const fallback = page.getByText(/La 3D n’est pas disponible/);
+    await expect(canvas.or(fallback)).toBeVisible({ timeout: 30_000 });
+    test.skip(await fallback.isVisible(), 'pas de WebGL dans ce navigateur');
+    await page.waitForTimeout(3000);
+    const png = await canvas.screenshot({ timeout: 90_000 });
+    const { data, info } = await sharp(png)
+      .raw()
+      .toBuffer({ resolveWithObject: true });
+    let water = 0;
+    for (let i = 0; i < data.length; i += info.channels) {
+      const [r, g, b] = [data[i]!, data[i + 1]!, data[i + 2]!];
+      if (b > 150 && g > 150 && r < 200 && b > r + 20) water += 1;
+    }
+    expect(water / (info.width * info.height)).toBeGreaterThan(0.05);
+    expect(shaderErrors).toEqual([]);
+  });
 });
 
 test.describe('@critical les finitions de l’espace de travail', () => {
