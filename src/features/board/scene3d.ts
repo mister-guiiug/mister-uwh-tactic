@@ -37,6 +37,22 @@ import {
 } from './model.ts';
 import { FLICK_HEIGHT } from './frame.ts';
 import { zoneCentre } from './marks.ts';
+import { BubbleField, type Emitter } from './rendu3d/bubbles.ts';
+import {
+  effectsForced,
+  isSoftwareRenderer,
+  rendererName,
+} from './rendu3d/capability.ts';
+import { natatoriumEnvironment } from './rendu3d/environment.ts';
+import {
+  blendLook,
+  LOOK_ABOVE,
+  LOOK_BELOW,
+  underwaterness,
+} from './rendu3d/look.ts';
+import { lightInWater, PostEffects } from './rendu3d/post.ts';
+import { WaterReflection } from './rendu3d/reflection.ts';
+import { tileTextures, type TileSpec } from './rendu3d/tiles.ts';
 
 /**
  * LE BASSIN EN TROIS DIMENSIONS, en three.js nu.
@@ -122,6 +138,57 @@ const COLORS = {
   above: POOL.above,
   below: POOL.below,
 };
+
+/** `hex` éclairci (`dl` > 0) ou assombri (`dl` < 0), en luminosité HSL. */
+const shade = (hex: string, dl: number) =>
+  '#' + new THREE.Color(hex).offsetHSL(0, 0, dl).getHexString();
+
+/**
+ * LE CARRELAGE (ADR 0052) : des carreaux de 25 cm, quatre par mètre — la
+ * répétition d'une texture vaut un mètre. Les parois brillent, le fond un
+ * peu moins (le tracé du terrain doit rester lisible), la plage est mate.
+ */
+const WALL_TILES: TileSpec = {
+  size: 256,
+  tiles: 4,
+  grout: 0.07,
+  color: COLORS.tile,
+  groutColor: shade(COLORS.tile, 0.06),
+  jitter: 0.05,
+  roughTile: 0.2,
+  roughGrout: 0.85,
+  bump: 6,
+};
+const FLOOR_TILES: TileSpec = {
+  ...WALL_TILES,
+  roughTile: 0.5,
+  roughGrout: 0.9,
+};
+/** La plage : des dalles de 50 cm, la texture vaut deux mètres. */
+const DECK_TILES: TileSpec = {
+  size: 256,
+  tiles: 4,
+  grout: 0.05,
+  color: COLORS.deck,
+  groutColor: shade(COLORS.deck, -0.14),
+  jitter: 0.08,
+  roughTile: 0.75,
+  roughGrout: 0.95,
+  bump: 4,
+};
+
+/**
+ * L'APPAREIL SUIT-IL ? Les effets coûtent deux rendus de la scène et neuf
+ * passes par image. Passé une demi-seconde de mise en route (les shaders se
+ * compilent), on mesure deux secondes : si l'image moyenne dépasse 1/30 s,
+ * les effets s'éteignent pour la séance — la vue d'avant vaut mieux qu'une
+ * vue belle qui saccade sous le doigt.
+ *
+ * EN SECONDES, PAS EN IMAGES : un appareil qui met deux secondes par image
+ * aurait attendu des minutes qu'on ait compté 140 images. Mesuré dans le
+ * navigateur des tests, qui rend en logiciel.
+ */
+const PACE = { warmup: 0.5, window: 2, slow: 1 / 30 };
 
 const toRadians = (deg: number) => (deg * Math.PI) / 180;
 const lerp = (a: number, b: number, t: number) => a + (b - a) * t;
@@ -496,6 +563,30 @@ export class PoolScene {
   private readonly aboveColor = new THREE.Color(COLORS.above);
   private readonly belowColor = new THREE.Color(COLORS.below);
   private water: THREE.Mesh | null = null;
+  /** Les effets de rendu (ADR 0052) ; `null` en mode économie. */
+  private readonly effects: {
+    post: PostEffects;
+    reflection: WaterReflection;
+    environment: THREE.WebGLRenderTarget;
+  } | null;
+  /** Éteints par `pace` si l'appareil ne suit pas. */
+  private effectsLive = false;
+  private readonly paced = {
+    warm: 0,
+    elapsed: 0,
+    frames: 0,
+    done: false,
+    /** L'onglet a été caché : l'image qui suit compte le temps passé caché. */
+    skip: false,
+  };
+  private readonly onVisibility = () => {
+    this.paced.skip = true;
+  };
+  private bubbles: { field: BubbleField; mesh: THREE.InstancedMesh } | null =
+    null;
+  private readonly bubbleMatrix = new THREE.Matrix4();
+  private readonly lightDir = new THREE.Vector3(0, -1, 0);
+  private readonly half = new THREE.Vector2();
   private caustics: THREE.ShaderMaterial | null = null;
   private pitch: Pitch | null = null;
   private input: SceneInput | null = null;
@@ -539,6 +630,33 @@ export class PoolScene {
     this.renderer.shadowMap.type = THREE.PCFSoftShadowMap;
     this.renderer.localClippingEnabled = true;
 
+    // LES EFFETS (ADR 0052) : hors du mode économie, et si la carte sait
+    // rendre dans des flottants — sinon la vue reste celle d'avant.
+    // Ni en rendu logiciel (`capability.ts`) — sauf forcés, pour l'e2e.
+    const forced = effectsForced();
+    const capable =
+      this.renderer.extensions.has('EXT_color_buffer_float') &&
+      (forced || !isSoftwareRenderer(rendererName(this.renderer.getContext())));
+    this.effects =
+      !options.eco && capable
+        ? {
+            post: new PostEffects(this.renderer, LIGHT.shafts),
+            reflection: new WaterReflection(),
+            environment: natatoriumEnvironment(this.renderer, {
+              walls: COLORS.above,
+              water: POOL.surface3d,
+              lamp: LIGHT.lamp,
+            }),
+          }
+        : null;
+    this.effectsLive = this.effects !== null;
+    this.paced.done = forced;
+    document.addEventListener('visibilitychange', this.onVisibility);
+    if (this.effects) {
+      this.scene.environment = this.effects.environment.texture;
+      this.scene.environmentIntensity = 0.3;
+    }
+
     // NOTRE ÉCOUTEUR AVANT CELUI D'OrbitControls : saisir un jeton doit
     // couper l'orbite avant qu'elle ne démarre.
     canvas.addEventListener('pointerdown', this.onPointerDown);
@@ -564,6 +682,32 @@ export class PoolScene {
     this.scene.add(sun);
     this.scene.add(sun.target);
     this.sun = sun;
+    this.lightDir.copy(lightInWater(sun.position));
+
+    // LES BULLES, en une instance (ADR 0052) : pas de mouvement à montrer
+    // si l'utilisateur n'en veut pas.
+    if (this.effects && !options.reducedMotion) {
+      const field = new BubbleField(256);
+      const mesh = new THREE.InstancedMesh(
+        new THREE.SphereGeometry(1, 10, 8),
+        new THREE.MeshStandardMaterial({
+          color: POOL.bubble,
+          emissive: POOL.surface3d,
+          emissiveIntensity: 0.25,
+          roughness: 0.05,
+          transparent: true,
+          opacity: 0.55,
+          depthWrite: false,
+        }),
+        field.capacity
+      );
+      mesh.frustumCulled = false;
+      mesh.renderOrder = 2;
+      const none = new THREE.Matrix4().makeScale(0, 0, 0);
+      for (let i = 0; i < field.capacity; i++) mesh.setMatrixAt(i, none);
+      this.scene.add(mesh);
+      this.bubbles = { field, mesh };
+    }
 
     this.scene.add(this.pool);
     this.scene.add(this.overlays);
@@ -706,10 +850,25 @@ export class PoolScene {
     const texture = new THREE.CanvasTexture(canvas);
     texture.colorSpace = THREE.SRGBColorSpace;
     texture.anisotropy = this.renderer.capabilities.getMaxAnisotropy();
+    const pbr = this.effects !== null;
+    const floorTiles = pbr ? tileTextures(FLOOR_TILES, [L, W]) : null;
     const floor = new THREE.Mesh(
       new THREE.PlaneGeometry(L, W),
-      new THREE.MeshStandardMaterial({ map: texture, roughness: 0.85 })
+      new THREE.MeshStandardMaterial(
+        floorTiles
+          ? {
+              map: texture,
+              normalMap: floorTiles.normalMap,
+              normalScale: new THREE.Vector2(0.5, 0.5),
+              roughnessMap: floorTiles.roughnessMap,
+              roughness: 1,
+              envMapIntensity: 0.4,
+            }
+          : { map: texture, roughness: 0.85 }
+      )
     );
+    // Le tracé tient lieu de couleur : celle du carrelage n'y sert pas.
+    floorTiles?.map.dispose();
     floor.rotation.x = -Math.PI / 2;
     floor.receiveShadow = true;
     this.pool.add(floor);
@@ -750,7 +909,14 @@ export class PoolScene {
     for (const [size, x, z, rotation] of walls) {
       const wall = new THREE.Mesh(
         new THREE.PlaneGeometry(size, wallHeight),
-        wallMaterial
+        pbr
+          ? new THREE.MeshStandardMaterial({
+              ...tileTextures(WALL_TILES, [size, wallHeight]),
+              normalScale: new THREE.Vector2(0.8, 0.8),
+              roughness: 1,
+              side: THREE.DoubleSide,
+            })
+          : wallMaterial
       );
       wall.position.set(x, wallHeight / 2, z);
       wall.rotation.y = rotation;
@@ -772,9 +938,19 @@ export class PoolScene {
     hole.lineTo(L / 2, -W / 2);
     hole.closePath();
     outer.holes.push(hole);
+    // `ShapeGeometry` donne ses coordonnées de texture en mètres : une
+    // demi-répétition par mètre, des dalles de 50 cm.
     const deck = new THREE.Mesh(
       new THREE.ShapeGeometry(outer),
-      new THREE.MeshStandardMaterial({ color: COLORS.deck, roughness: 0.9 })
+      new THREE.MeshStandardMaterial(
+        pbr
+          ? {
+              ...tileTextures(DECK_TILES, [0.5, 0.5]),
+              normalScale: new THREE.Vector2(0.6, 0.6),
+              roughness: 1,
+            }
+          : { color: COLORS.deck, roughness: 0.9 }
+      )
     );
     deck.rotation.x = -Math.PI / 2;
     deck.position.y = wallHeight;
@@ -790,12 +966,12 @@ export class PoolScene {
      * de la paroi : on voit qui défend quel but, de la tribune comme sous
      * l'eau. Les trois boîtes d'avant tenaient derrière la ligne de but.
      */
-    // Peu métallique : sans carte d'environnement à refléter, un acier à
-    // 0,7 sort presque noir sous l'eau.
+    // Peu métallique sans carte d'environnement à refléter : un acier à
+    // 0,7 sort presque noir sous l'eau. Avec elle (ADR 0052), il brille.
     const metal = new THREE.MeshStandardMaterial({
       color: GOAL.steel,
-      metalness: 0.25,
-      roughness: 0.5,
+      metalness: pbr ? 0.75 : 0.25,
+      roughness: pbr ? 0.32 : 0.5,
       side: THREE.DoubleSide,
     });
     const t = 0.008; // l'épaisseur montrée : 2 mm ne se verraient pas
@@ -888,6 +1064,11 @@ export class PoolScene {
         depthWrite: false,
       })
     );
+    if (this.effects) {
+      this.effects.reflection.patch(
+        water.material as THREE.MeshStandardMaterial
+      );
+    }
     water.rotation.x = -Math.PI / 2;
     water.position.y = D;
     water.renderOrder = 1;
@@ -1261,6 +1442,9 @@ export class PoolScene {
   resize(width: number, height: number) {
     if (width === 0 || height === 0) return;
     this.renderer.setSize(width, height, false);
+    const ratio = this.renderer.getPixelRatio();
+    this.effects?.post.setSize(width * ratio, height * ratio);
+    this.effects?.reflection.setSize(width * ratio, height * ratio);
     this.camera.aspect = width / height;
     this.camera.updateProjectionMatrix();
   }
@@ -1379,7 +1563,8 @@ export class PoolScene {
   }
 
   private readonly loop = () => {
-    const dt = Math.min(this.clock.getDelta(), 0.1);
+    const raw = this.clock.getDelta();
+    const dt = Math.min(raw, 0.1);
     if (!this.options.reducedMotion) this.time += dt;
     const p = this.pitch;
     if (!p) return;
@@ -1428,8 +1613,93 @@ export class PoolScene {
     this.scene.fog = underwater ? this.underwaterFog : null;
     this.scene.background = underwater ? this.belowColor : this.aboveColor;
 
-    this.renderer.render(this.scene, this.camera);
+    this.stepBubbles(dt);
+    const effects = this.effects;
+    if (effects && this.effectsLive) {
+      effects.reflection.enabled = true;
+      if (this.water) {
+        effects.reflection.update(
+          this.renderer,
+          this.scene,
+          this.camera,
+          this.water,
+          p.depth,
+          [
+            this.overlays,
+            this.refLine,
+            this.refLabel.sprite,
+            this.selection,
+            ...[...this.tokens.values()].map(s => s.label.sprite),
+          ]
+        );
+      }
+      this.half.set(p.length / 2 + POOL_MARGIN, p.width / 2 + POOL_MARGIN);
+      effects.post.render(this.scene, this.camera, {
+        look: blendLook(
+          LOOK_ABOVE,
+          LOOK_BELOW,
+          underwaterness(this.camera.position.y, p.depth)
+        ),
+        surfaceY: p.depth,
+        half: this.half,
+        light: this.lightDir,
+        time: this.time,
+      });
+      this.pace(raw);
+    } else {
+      if (effects) effects.reflection.enabled = false;
+      this.renderer.render(this.scene, this.camera);
+    }
   };
+
+  /** Les bulles montent de chaque nageur resté au fond. */
+  private stepBubbles(dt: number) {
+    const bubbles = this.bubbles;
+    const p = this.pitch;
+    if (!bubbles || !p) return;
+    const emitters: Emitter[] = [];
+    for (const swimmer of this.tokens.values()) {
+      const at = swimmer.root.position;
+      emitters.push({ x: at.x, y: at.y + 0.12, z: at.z });
+    }
+    const { field, mesh } = bubbles;
+    field.step(dt, emitters, p.depth, this.time);
+    const m = this.bubbleMatrix;
+    for (let i = 0; i < field.capacity; i++) {
+      if (field.alive[i]) {
+        const r = field.radius[i]!;
+        m.makeScale(r, r * 0.85, r).setPosition(
+          field.position[i * 3]!,
+          field.position[i * 3 + 1]!,
+          field.position[i * 3 + 2]!
+        );
+      } else {
+        m.makeScale(0, 0, 0);
+      }
+      mesh.setMatrixAt(i, m);
+    }
+    mesh.instanceMatrix.needsUpdate = true;
+  }
+
+  /** Voir `PACE` : rien ne se compte quand l'onglet est caché. */
+  private pace(raw: number) {
+    const paced = this.paced;
+    if (paced.done || document.visibilityState !== 'visible') return;
+    if (paced.skip) {
+      paced.skip = false;
+      return;
+    }
+    if (paced.warm < PACE.warmup) {
+      paced.warm += raw;
+      return;
+    }
+    paced.elapsed += raw;
+    paced.frames += 1;
+    if (paced.elapsed >= PACE.window) {
+      paced.done = true;
+      if (paced.elapsed / paced.frames > PACE.slow) this.effectsLive = false;
+    }
+  }
 
   private disposeObject(root: THREE.Object3D) {
     root.traverse(object => {
@@ -1439,8 +1709,10 @@ export class PoolScene {
           ? object.material
           : [object.material];
         for (const material of materials) {
-          if ('map' in material && material.map instanceof THREE.Texture)
-            material.map.dispose();
+          // Toutes ses textures : le carrelage en porte trois (ADR 0052).
+          for (const value of Object.values(material)) {
+            if (value instanceof THREE.Texture) value.dispose();
+          }
           material.dispose();
         }
       }
@@ -1449,6 +1721,7 @@ export class PoolScene {
 
   dispose() {
     this.renderer.setAnimationLoop(null);
+    document.removeEventListener('visibilitychange', this.onVisibility);
     this.canvas.removeEventListener('pointerdown', this.onPointerDown);
     this.canvas.removeEventListener('pointermove', this.onPointerMove);
     this.canvas.removeEventListener('pointerup', this.onPointerUp);
@@ -1458,6 +1731,12 @@ export class PoolScene {
     this.refLabel.dispose();
     this.disposeObject(this.scene);
     Object.values(this.materials.geo).forEach(g => g.dispose());
+    this.bubbles?.mesh.dispose();
+    if (this.effects) {
+      this.effects.post.dispose();
+      this.effects.reflection.dispose();
+      this.effects.environment.dispose();
+    }
     this.renderer.dispose();
   }
 }

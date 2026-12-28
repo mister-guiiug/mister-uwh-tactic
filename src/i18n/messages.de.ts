@@ -84,7 +84,8 @@ export const de: Messages = {
     officials: 'Offizielle',
     display: 'Anzeige',
     squad: 'Spieler',
-    ecoHint: 'Ohne Schatten und Spiegelungen: für ein Handy, das heiß wird.',
+    ecoHint:
+      'Ohne Schatten, Spiegelungen und Lichteffekte: für ein Handy, das heiß wird.',
     playingLocked: 'Wiedergabe läuft: zum Bearbeiten anhalten.',
     title: 'Tafel',
     view: 'Ansicht',

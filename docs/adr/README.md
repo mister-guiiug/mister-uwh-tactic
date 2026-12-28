@@ -70,6 +70,7 @@ personne à la rediscuter.
 | [0049](./0049-ne-vivent-que-dans-ce-navigateur.md) | « Ces N schémas ne vivent que dans ce navigateur », une fois par palier |
 | [0050](./0050-bilan-dans-la-seance.md)             | Le bilan dans la séance, privé ; les notes libres restent               |
 | [0051](./0051-notes-sans-compte-sur-lappareil.md)  | Sans compte, les notes restent sur l'appareil                           |
+| [0052](./0052-effets-de-rendu-3d.md)               | Six effets de rendu 3D écrits à la main, éteints en mode économie       |
 
 ## Quand une application s'écarte
 

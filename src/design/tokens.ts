@@ -49,6 +49,8 @@ export const POOL = {
   onAbove: '#e8ecf2',
   /** L'armature des buts. */
   metal: '#9ca3af',
+  /** Les bulles des nageurs au fond, en 3D (ADR 0052). */
+  bubble: '#eefcff',
 } as const;
 
 /**
@@ -69,6 +71,10 @@ export const LIGHT = {
   sky: '#e3f6ff',
   ground: '#0b3954',
   sun: '#ffffff',
+  /** Les plafonniers que reflètent les matériaux (ADR 0052). */
+  lamp: '#fffbe6',
+  /** Les rais de lumière dans l'eau (ADR 0052). */
+  shafts: '#bdf3ff',
 } as const;
 
 /** Ce qui distingue une équipe de l'autre, sur le tableau comme en 3D. */

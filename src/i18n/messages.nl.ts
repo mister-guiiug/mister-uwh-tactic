@@ -86,7 +86,7 @@ export const nl: Messages = {
     display: 'Weergave',
     squad: 'Spelers',
     ecoHint:
-      'Zonder schaduwen of reflecties: voor een telefoon die warm wordt.',
+      'Zonder schaduwen, reflecties of lichteffecten: voor een telefoon die warm wordt.',
     playingLocked: 'Bezig met afspelen: pauzeer om te wijzigen.',
     title: 'Bord',
     view: 'Weergave',

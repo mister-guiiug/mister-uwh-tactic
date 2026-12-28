@@ -93,7 +93,8 @@ const fr = {
     officials: 'Officiels',
     display: 'Affichage',
     squad: 'Effectifs',
-    ecoHint: 'Sans ombres ni reflets : pour un téléphone qui chauffe.',
+    ecoHint:
+      'Sans ombres, reflets ni effets de lumière : pour un téléphone qui chauffe.',
     playingLocked: 'Lecture en cours : mettez en pause pour modifier.',
     title: 'Tableau',
     view: 'Vue',

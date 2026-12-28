@@ -78,7 +78,8 @@ export const en: Messages = {
     officials: 'Officials',
     display: 'Display',
     squad: 'Squads',
-    ecoHint: 'No shadows or reflections: for a phone that runs hot.',
+    ecoHint:
+      'No shadows, reflections or light effects: for a phone that runs hot.',
     playingLocked: 'Playing: pause to edit.',
     title: 'Board',
     view: 'View',
