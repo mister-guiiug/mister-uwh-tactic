@@ -37,6 +37,12 @@ import {
 } from './model.ts';
 import { FLICK_HEIGHT } from './frame.ts';
 import { zoneCentre } from './marks.ts';
+import {
+  ANKLE_FROM_KNEE,
+  bodyGeometries,
+  type BodyGeometries,
+  KNEE,
+} from './rendu3d/body.ts';
 import { BubbleField, type Emitter } from './rendu3d/bubbles.ts';
 import {
   effectsForced,
@@ -193,6 +199,13 @@ const PACE = { warmup: 0.5, window: 2, slow: 1 / 30 };
 const toRadians = (deg: number) => (deg * Math.PI) / 180;
 const lerp = (a: number, b: number, t: number) => a + (b - a) * t;
 
+/** La tête, plus haute que large : 24 cm du menton au sommet, 19 de large. */
+const HEAD_DEPTH = 0.94;
+const HEAD_WIDTH = 0.8;
+/** L'arbitre de bord debout : hanches à 93 cm, le tout ramené à 1,75 m. */
+const STANDING_HIP = 0.93;
+const STANDING_SCALE = 0.93;
+
 /** Une étiquette toujours face caméra : un sprite et son canevas. */
 class Label {
   readonly sprite: THREE.Sprite;
@@ -267,7 +280,7 @@ class Swimmer {
   readonly label: Label;
   private readonly stickArm = new THREE.Group();
   private readonly freeArm = new THREE.Group();
-  private readonly legs: THREE.Group[] = [];
+  private readonly legs: { hip: THREE.Group; knee: THREE.Group }[] = [];
   private readonly phase = Math.random() * Math.PI * 2;
   private stick: THREE.Mesh | null = null;
   private side = 1;
@@ -301,25 +314,20 @@ class Swimmer {
     };
 
     // Le corps : la peau, et un maillot rouge pour l'arbitre aquatique.
-    const torso = add(
-      materials.geo.torso,
-      team ? materials.skin : materials.referee
-    );
-    torso.rotation.z = Math.PI / 2;
-    torso.position.x = 0.05;
-    const briefs = add(
-      materials.geo.briefs,
+    add(materials.geo.torso, team ? materials.skin : materials.referee);
+    const briefs =
       team === 'blanc'
         ? materials.briefsBlanc
         : team === 'noir'
           ? materials.briefsNoir
-          : materials.referee
-    );
-    briefs.rotation.z = Math.PI / 2;
-    briefs.position.x = -0.27;
+          : materials.referee;
+    add(materials.geo.briefs, briefs);
+    add(materials.geo.neck, materials.skin);
 
+    // La tête, plus haute que large, un peu relevée pour voir devant.
     const head = add(materials.geo.head, materials.skin);
     head.position.x = 0.55;
+    head.scale.set(1, HEAD_DEPTH, HEAD_WIDTH);
     // Le bonnet couvre l'arrière et le dessus de la tête ; le visage, masqué,
     // regarde le fond.
     const cap =
@@ -331,40 +339,58 @@ class Swimmer {
     const capShell = add(materials.geo.cap, cap);
     capShell.position.x = 0.55;
     capShell.rotation.z = 0.7;
+    capShell.scale.set(1, HEAD_DEPTH, HEAD_WIDTH);
     for (const z of [-0.118, 0.118]) {
       const guard = add(materials.geo.earGuard, cap);
-      guard.position.set(0.53, 0, z);
+      guard.position.set(0.53, 0, z * HEAD_WIDTH);
       guard.scale.set(1, 1, 0.45);
     }
     const mask = add(materials.geo.mask, materials.mask);
-    mask.position.set(0.64, -0.03, 0);
+    mask.position.set(0.645, -0.03, 0);
+    // La sangle du masque, de silicone noir, passe derrière le bonnet, plus
+    // haut qu'au visage.
+    const strapTilt = new THREE.Group();
+    strapTilt.position.set(0.57, 0.01, 0);
+    strapTilt.rotation.z = -0.22;
+    const strap = add(materials.geo.strap, materials.fin, strapTilt);
+    strap.rotation.x = Math.PI / 2;
+    strap.scale.set(1, HEAD_WIDTH, 1);
+    this.root.add(strapTilt);
     const snorkel = add(materials.geo.snorkel, materials.snorkel);
-    snorkel.position.set(0.5, 0.12, -0.13);
+    snorkel.position.set(0.5, 0.12, -0.11);
     snorkel.rotation.z = 0.45;
 
-    // Les jambes, jusqu'aux palmes de 50 cm.
+    // Les jambes : la cuisse à la hanche, le mollet au genou, la palme de
+    // 50 cm au pied.
     for (const z of [-0.09, 0.09]) {
-      const pivot = new THREE.Group();
-      pivot.position.set(-0.32, 0, z);
-      const leg = add(materials.geo.leg, materials.skin, pivot);
-      leg.rotation.z = Math.PI / 2;
-      leg.position.x = -0.41;
+      const hip = new THREE.Group();
+      hip.position.set(-0.28, 0, z);
+      add(materials.geo.thigh, materials.skin, hip);
+      add(materials.geo.briefsLeg, briefs, hip);
+      const knee = new THREE.Group();
+      knee.position.x = KNEE;
+      add(materials.geo.shin, materials.skin, knee);
       const fin = new THREE.Group();
-      fin.position.x = -0.8;
+      fin.position.x = ANKLE_FROM_KNEE;
       const pocket = add(materials.geo.pocket, materials.fin, fin);
       pocket.position.x = -0.08;
       const blade = add(materials.geo.fin, materials.fin, fin);
       blade.rotation.x = Math.PI / 2;
-      pivot.add(fin);
-      this.root.add(pivot);
-      this.legs.push(pivot);
+      knee.add(fin);
+      hip.add(knee);
+      this.root.add(hip);
+      this.legs.push({ hip, knee });
     }
 
     for (const arm of [this.stickArm, this.freeArm]) {
-      const limb = add(materials.geo.limb, materials.skin, arm);
-      limb.rotation.z = Math.PI / 2;
-      limb.position.x = 0.25;
+      add(materials.geo.arm, materials.skin, arm);
       this.root.add(arm);
+    }
+    // La main nue : celle qui ne tient pas la crosse, ou les deux de
+    // l'arbitre.
+    for (const arm of team ? [this.freeArm] : [this.stickArm, this.freeArm]) {
+      const hand = add(materials.geo.hand, materials.skin, arm);
+      hand.position.x = 0.6;
     }
     if (team) {
       // Le gant de laine enduite de silicone, et son poignet.
@@ -395,29 +421,65 @@ class Swimmer {
 
   /**
    * L'ARBITRE DE BORD, debout sur la plage, origine aux pieds, face à +x :
-   * jambes, maillot d'arbitre, tête, un bras tendu vers le jeu.
+   * le même corps que les nageurs, redressé d'un quart de tour autour de z
+   * (la tête, qui visait +x, vise le haut ; la poitrine regarde le jeu), en
+   * maillot d'arbitre et pantalon, un bras tendu vers le jeu.
    */
   private buildStanding(materials: Materials) {
+    const body = new THREE.Group();
+    body.scale.setScalar(STANDING_SCALE);
+    this.root.add(body);
+    const upright = new THREE.Group();
+    upright.rotation.z = Math.PI / 2;
+    upright.position.y = STANDING_HIP + 0.28;
+    body.add(upright);
+    const add = (
+      geometry: THREE.BufferGeometry,
+      material: THREE.Material,
+      parent: THREE.Object3D
+    ) => {
+      const mesh = new THREE.Mesh(geometry, material);
+      mesh.castShadow = true;
+      parent.add(mesh);
+      return mesh;
+    };
+    add(materials.geo.torso, materials.referee, upright);
+    // Le pantalon monte jusqu'aux hanches, où le slip des joueurs s'arrête.
+    add(materials.geo.briefs, materials.trousers, upright);
+    add(materials.geo.neck, materials.skin, upright);
+    const head = add(materials.geo.head, materials.skin, upright);
+    head.position.x = 0.55;
+    head.scale.set(1, HEAD_DEPTH, HEAD_WIDTH);
     for (const z of [-0.1, 0.1]) {
-      const leg = new THREE.Mesh(materials.geo.leg, materials.trousers);
-      leg.position.set(0, 0.45, z);
-      leg.castShadow = true;
-      this.root.add(leg);
+      const hip = new THREE.Group();
+      hip.position.set(-0.28, 0, z);
+      add(materials.geo.thigh, materials.trousers, hip);
+      add(materials.geo.briefsLeg, materials.trousers, hip);
+      const knee = new THREE.Group();
+      knee.position.x = KNEE;
+      add(materials.geo.shin, materials.trousers, knee);
+      hip.add(knee);
+      upright.add(hip);
+      const foot = add(materials.geo.pocket, materials.trousers, body);
+      foot.position.set(0.05, 0.035, z);
+      foot.scale.set(1.2, 0.75, 0.9);
     }
-    const torso = new THREE.Mesh(materials.geo.torso, materials.referee);
-    torso.position.y = 1.15;
-    torso.scale.set(1, 0.75, 1);
-    torso.castShadow = true;
-    this.root.add(torso);
-    const head = new THREE.Mesh(materials.geo.head, materials.skin);
-    head.position.y = 1.62;
-    head.castShadow = true;
-    this.root.add(head);
-    const arm = new THREE.Mesh(materials.geo.limb, materials.referee);
-    arm.rotation.z = Math.PI / 2 - 0.35;
-    arm.position.set(0.22, 1.32, 0.2);
-    arm.castShadow = true;
-    this.root.add(arm);
+    // Dans le repère redressé, +x est le haut : le bras tendu vise le jeu un
+    // peu sous l'horizontale, l'autre pend le long du corps.
+    const arms: [number, number][] = [
+      [0.2, -(Math.PI / 2 + 0.35)],
+      [-0.2, Math.PI - 0.06],
+    ];
+    for (const [z, angle] of arms) {
+      const arm = new THREE.Group();
+      arm.position.set(0.3, 0, z);
+      arm.rotation.z = angle;
+      add(materials.geo.arm, materials.referee, arm);
+      const hand = add(materials.geo.hand, materials.skin, arm);
+      hand.position.x = 0.6;
+      hand.rotation.x = Math.PI / 2;
+      upright.add(arm);
+    }
     this.label.sprite.position.y = 2.05;
   }
 
@@ -432,15 +494,31 @@ class Swimmer {
     if (this.legs.length === 0) return;
     const s = surfaceness;
     const side = this.side;
-    this.stickArm.position.set(0.32, 0, 0.16 * side);
-    this.freeArm.position.set(0.32, 0, -0.16 * side);
+    this.stickArm.position.set(0.3, 0.01, 0.165 * side);
+    this.freeArm.position.set(0.3, 0.01, -0.165 * side);
     // Rotation autour de y : un angle négatif écarte vers +z.
     this.stickArm.rotation.y = -side * lerp(0.06, 1.15, s);
     this.freeArm.rotation.y = side * lerp(0.3, 1.15, s);
-    this.legs.forEach((leg, i) => {
-      leg.rotation.z = Math.sin(time * 5 + this.phase + i * Math.PI) * 0.16;
+    // Le battement part de la hanche ; le genou suit en retard, plié quand
+    // la jambe remonte, tendu quand elle frappe. Un angle négatif plie : le
+    // talon monte vers le dos.
+    this.legs.forEach(({ hip, knee }, i) => {
+      const beat = time * 5 + this.phase + i * Math.PI;
+      hip.rotation.z = Math.sin(beat) * 0.14;
+      knee.rotation.z = -0.14 - 0.12 * Math.sin(beat - 1.2);
     });
   }
+}
+
+/**
+ * Le masque : une vitre aux coins arrondis, 15 cm de large, qui épouse un
+ * visage plus étroit que la boîte d'avant.
+ */
+function maskGeometry(): THREE.BufferGeometry {
+  const geometry = new THREE.CapsuleGeometry(0.036, 0.08, 4, 12);
+  geometry.rotateX(Math.PI / 2);
+  geometry.scale(0.75, 1.05, 1);
+  return geometry;
 }
 
 /** Un contour plat (`equipment.ts`) en volume, épaisseur centrée. */
@@ -477,14 +555,11 @@ interface Materials {
   snorkel: THREE.Material;
   mask: THREE.Material;
   fov: THREE.Material;
-  geo: {
-    torso: THREE.BufferGeometry;
-    briefs: THREE.BufferGeometry;
+  geo: BodyGeometries & {
     head: THREE.BufferGeometry;
     cap: THREE.BufferGeometry;
     mask: THREE.BufferGeometry;
-    limb: THREE.BufferGeometry;
-    leg: THREE.BufferGeometry;
+    strap: THREE.BufferGeometry;
     fin: THREE.BufferGeometry;
     pocket: THREE.BufferGeometry;
     stick: THREE.BufferGeometry;
@@ -811,13 +886,14 @@ export class PoolScene {
         clippingPlanes: [this.floorClip],
       }),
       geo: {
-        torso: new THREE.CapsuleGeometry(0.17, 0.5, 6, 12),
-        briefs: new THREE.CylinderGeometry(0.178, 0.172, 0.2, 16),
+        ...bodyGeometries(),
         head: new THREE.SphereGeometry(0.12, 20, 14),
         cap: new THREE.SphereGeometry(0.128, 20, 12, 0, Math.PI * 2, 0, 1.75),
-        mask: new THREE.BoxGeometry(0.06, 0.08, 0.17),
-        limb: new THREE.CapsuleGeometry(0.055, 0.42, 4, 8),
-        leg: new THREE.CapsuleGeometry(0.065, 0.68, 4, 8),
+        mask: maskGeometry(),
+        // Un demi-anneau, de l'oreille gauche à la droite par la nuque.
+        strap: new THREE.TorusGeometry(0.132, 0.007, 6, 24, Math.PI).rotateZ(
+          Math.PI / 2
+        ),
         fin: extrudeOutline(finOutline(FIN), 0.01),
         pocket: new THREE.BoxGeometry(0.2, 0.09, 0.11),
         stick: extrudeOutline(stickOutline(STICK), STICK.thickness),
