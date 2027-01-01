@@ -49,6 +49,15 @@ import {
   type FaceGeometries,
   SKULL_SCALE,
 } from './rendu3d/face.ts';
+import {
+  approachFactor,
+  bodyPitch,
+  kickAmplitude,
+  kickRate,
+  limitPitch,
+  lookAngles,
+  Motion,
+} from './rendu3d/attitude.ts';
 import { BubbleField, type Emitter } from './rendu3d/bubbles.ts';
 import {
   effectsForced,
@@ -211,6 +220,9 @@ const HEAD_AT = 0.55;
 const STANDING_HIP = 0.93;
 const STANDING_SCALE = 0.93;
 
+/** Le palet vu depuis la tête, recalculé à chaque image. */
+const LOOK = new THREE.Vector3();
+
 /** Une étiquette toujours face caméra : un sprite et son canevas. */
 class Label {
   readonly sprite: THREE.Sprite;
@@ -285,8 +297,14 @@ class Swimmer {
   readonly label: Label;
   private readonly stickArm = new THREE.Group();
   private readonly freeArm = new THREE.Group();
+  /** Le corps couché, incliné d'un bloc quand il plonge ou remonte. */
+  private readonly body = new THREE.Group();
   private readonly legs: { hip: THREE.Group; knee: THREE.Group }[] = [];
-  private readonly phase = Math.random() * Math.PI * 2;
+  private head: THREE.Group | null = null;
+  private readonly motion = new Motion();
+  /** La phase du battement, qui avance plus vite quand il file. */
+  private beat = Math.random() * Math.PI * 2;
+  private amplitude = kickAmplitude(0);
   private stick: THREE.Mesh | null = null;
   private side = 1;
   fov: THREE.Mesh | null = null;
@@ -306,11 +324,12 @@ class Swimmer {
       return;
     }
     this.label.sprite.position.y = 0.75;
+    this.root.add(this.body);
     const team = kind === 'arbitre' ? null : kind;
     const add = (
       geometry: THREE.BufferGeometry,
       material: THREE.Material,
-      parent: THREE.Object3D = this.root
+      parent: THREE.Object3D = this.body
     ) => {
       const mesh = new THREE.Mesh(geometry, material);
       mesh.castShadow = true;
@@ -338,7 +357,8 @@ class Swimmer {
           : materials.referee;
     const head = buildHead(materials, cap);
     head.position.x = HEAD_AT;
-    this.root.add(head);
+    this.body.add(head);
+    this.head = head;
 
     // Les jambes : la cuisse à la hanche, le mollet au genou, la palme de
     // 50 cm au pied.
@@ -358,13 +378,13 @@ class Swimmer {
       blade.rotation.x = Math.PI / 2;
       knee.add(fin);
       hip.add(knee);
-      this.root.add(hip);
+      this.body.add(hip);
       this.legs.push({ hip, knee });
     }
 
     for (const arm of [this.stickArm, this.freeArm]) {
       add(materials.geo.arm, materials.skin, arm);
-      this.root.add(arm);
+      this.body.add(arm);
     }
     // La main nue : celle qui ne tient pas la crosse, ou les deux de
     // l'arbitre.
@@ -431,6 +451,7 @@ class Swimmer {
     const head = buildHead(materials, null);
     head.position.y = STANDING_HIP + 0.28 + HEAD_AT;
     body.add(head);
+    this.head = head;
     for (const z of [-0.1, 0.1]) {
       const hip = new THREE.Group();
       hip.position.set(-0.28, 0, z);
@@ -470,8 +491,41 @@ class Swimmer {
     if (this.stick) this.stick.scale.y = this.side;
   }
 
+  /**
+   * L'ATTITUDE (`rendu3d/attitude.ts`) : l'allure tirée des positions
+   * successives règle le battement et l'inclinaison du corps ; la tête se
+   * tourne vers le palet. `dt` nul (mouvements réduits) : la tête se pose
+   * d'un coup, le corps reste à plat.
+   */
+  react(dt: number, puck: THREE.Vector3 | null) {
+    if (this.legs.length > 0) {
+      this.motion.step(dt, this.root.position);
+      const { speed, climb } = this.motion;
+      this.beat += dt * kickRate(speed);
+      this.amplitude = kickAmplitude(speed);
+      // Le fond du bassin est en y = 0.
+      this.body.rotation.z = limitPitch(
+        bodyPitch(speed, climb),
+        this.root.position.y
+      );
+    }
+    const head = this.head;
+    const parent = head?.parent;
+    if (!head || !parent) return;
+    let yaw = 0;
+    let pitch = 0;
+    if (puck) {
+      parent.updateWorldMatrix(true, false);
+      const target = parent.worldToLocal(LOOK.copy(puck)).sub(head.position);
+      ({ yaw, pitch } = lookAngles(target));
+    }
+    const k = dt > 0 ? approachFactor(dt) : 1;
+    head.rotation.y += (yaw - head.rotation.y) * k;
+    head.rotation.z += (pitch - head.rotation.z) * k;
+  }
+
   /** `surfaceness` : 1 en surface, 0 sous l'eau. */
-  pose(surfaceness: number, time: number) {
+  pose(surfaceness: number) {
     if (this.legs.length === 0) return;
     const s = surfaceness;
     const side = this.side;
@@ -484,8 +538,8 @@ class Swimmer {
     // la jambe remonte, tendu quand elle frappe. Un angle négatif plie : le
     // talon monte vers le dos.
     this.legs.forEach(({ hip, knee }, i) => {
-      const beat = time * 5 + this.phase + i * Math.PI;
-      hip.rotation.z = Math.sin(beat) * 0.14;
+      const beat = this.beat + i * Math.PI;
+      hip.rotation.z = Math.sin(beat) * this.amplitude;
       knee.rotation.z = -0.14 - 0.12 * Math.sin(beat - 1.2);
     });
   }
@@ -1293,7 +1347,7 @@ export class PoolScene {
       swimmer.setHanded(player.leftHanded);
       swimmer.root.position.copy(this.world(player, this.tokenY(player.id)));
       swimmer.root.rotation.y = -toRadians(player.angle);
-      swimmer.pose(player.surfaceness, this.time);
+      swimmer.pose(player.surfaceness);
       swimmer.label.sprite.visible = true;
       swimmer.label.set(input.labelOf(player));
     }
@@ -1305,7 +1359,7 @@ export class PoolScene {
       );
       swimmer.root.position.copy(this.world(referee, this.tokenY(referee.id)));
       swimmer.root.rotation.y = -toRadians(referee.angle);
-      swimmer.pose(1, this.time);
+      swimmer.pose(1);
       if (swimmer.fov) swimmer.fov.visible = input.display.fieldOfView;
       swimmer.label.set(input.labelOf(referee));
     }
@@ -1320,6 +1374,12 @@ export class PoolScene {
     this.puck.position.copy(
       this.world(input.frame.puck, input.frame.puckHeight)
     );
+    // Sans animation, l'image de la boucle ne tourne pas les têtes : elles
+    // se posent ici, d'un coup, vers le palet.
+    if (this.options.reducedMotion) {
+      const puck = this.puck.visible ? this.puck.position : null;
+      for (const swimmer of this.tokens.values()) swimmer.react(0, puck);
+    }
     this.updateOverlays(input);
 
     const selected = input.selected;
@@ -1706,8 +1766,10 @@ export class PoolScene {
       this.water.geometry.computeVertexNormals();
     }
     if (!this.options.reducedMotion && this.input) {
+      const puck = this.puck.visible ? this.puck.position : null;
+      for (const swimmer of this.tokens.values()) swimmer.react(dt, puck);
       for (const player of this.input.frame.players) {
-        this.tokens.get(player.id)?.pose(player.surfaceness, this.time);
+        this.tokens.get(player.id)?.pose(player.surfaceness);
       }
     }
 
