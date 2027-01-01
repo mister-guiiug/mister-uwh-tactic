@@ -138,11 +138,13 @@ export function slice(
 /**
  * Le maillage : un anneau de `segments` sommets par section (sans couture,
  * pour que les normales restent lisses tout autour), les anneaux voisins
- * reliés, un éventail à chaque bout. Sections triées par x croissant.
+ * reliés, un éventail à chaque bout — sauf `caps: false`, pour un anneau
+ * ouvert. Sections triées par x croissant.
  */
 export function loft(
   stations: readonly Station[],
-  segments = 16
+  segments = 16,
+  { caps = true }: { caps?: boolean } = {}
 ): THREE.BufferGeometry {
   const positions: number[] = [];
   const index: number[] = [];
@@ -177,8 +179,10 @@ export function loft(
   if (!first || !last || stations.length < 2) {
     throw new Error('loft : au moins deux sections');
   }
-  cap(0, first, -1);
-  cap(stations.length - 1, last, 1);
+  if (caps) {
+    cap(0, first, -1);
+    cap(stations.length - 1, last, 1);
+  }
   const geometry = new THREE.BufferGeometry();
   geometry.setAttribute(
     'position',
