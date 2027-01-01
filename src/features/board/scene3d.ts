@@ -15,6 +15,7 @@ import {
 import type { Frame, FramePlayer, FrameReferee } from './frame.ts';
 import {
   ARROW,
+  FACE,
   GEAR,
   GOAL,
   LIGHT,
@@ -43,6 +44,11 @@ import {
   type BodyGeometries,
   KNEE,
 } from './rendu3d/body.ts';
+import {
+  faceGeometries,
+  type FaceGeometries,
+  SKULL_SCALE,
+} from './rendu3d/face.ts';
 import { BubbleField, type Emitter } from './rendu3d/bubbles.ts';
 import {
   effectsForced,
@@ -199,9 +205,8 @@ const PACE = { warmup: 0.5, window: 2, slow: 1 / 30 };
 const toRadians = (deg: number) => (deg * Math.PI) / 180;
 const lerp = (a: number, b: number, t: number) => a + (b - a) * t;
 
-/** La tête, plus haute que large : 24 cm du menton au sommet, 19 de large. */
-const HEAD_DEPTH = 0.94;
-const HEAD_WIDTH = 0.8;
+/** Le centre du crâne, le long du corps couché. */
+const HEAD_AT = 0.55;
 /** L'arbitre de bord debout : hanches à 93 cm, le tout ramené à 1,75 m. */
 const STANDING_HIP = 0.93;
 const STANDING_SCALE = 0.93;
@@ -324,41 +329,16 @@ class Swimmer {
     add(materials.geo.briefs, briefs);
     add(materials.geo.neck, materials.skin);
 
-    // La tête, plus haute que large, un peu relevée pour voir devant.
-    const head = add(materials.geo.head, materials.skin);
-    head.position.x = 0.55;
-    head.scale.set(1, HEAD_DEPTH, HEAD_WIDTH);
-    // Le bonnet couvre l'arrière et le dessus de la tête ; le visage, masqué,
-    // regarde le fond.
+    // La tête, relevée pour voir devant : bonnet, masque et tuba.
     const cap =
       team === 'blanc'
         ? materials.capBlanc
         : team === 'noir'
           ? materials.capNoir
           : materials.referee;
-    const capShell = add(materials.geo.cap, cap);
-    capShell.position.x = 0.55;
-    capShell.rotation.z = 0.7;
-    capShell.scale.set(1, HEAD_DEPTH, HEAD_WIDTH);
-    for (const z of [-0.118, 0.118]) {
-      const guard = add(materials.geo.earGuard, cap);
-      guard.position.set(0.53, 0, z * HEAD_WIDTH);
-      guard.scale.set(1, 1, 0.45);
-    }
-    const mask = add(materials.geo.mask, materials.mask);
-    mask.position.set(0.645, -0.03, 0);
-    // La sangle du masque, de silicone noir, passe derrière le bonnet, plus
-    // haut qu'au visage.
-    const strapTilt = new THREE.Group();
-    strapTilt.position.set(0.57, 0.01, 0);
-    strapTilt.rotation.z = -0.22;
-    const strap = add(materials.geo.strap, materials.fin, strapTilt);
-    strap.rotation.x = Math.PI / 2;
-    strap.scale.set(1, HEAD_WIDTH, 1);
-    this.root.add(strapTilt);
-    const snorkel = add(materials.geo.snorkel, materials.snorkel);
-    snorkel.position.set(0.5, 0.12, -0.11);
-    snorkel.rotation.z = 0.45;
+    const head = buildHead(materials, cap);
+    head.position.x = HEAD_AT;
+    this.root.add(head);
 
     // Les jambes : la cuisse à la hanche, le mollet au genou, la palme de
     // 50 cm au pied.
@@ -447,9 +427,10 @@ class Swimmer {
     // Le pantalon monte jusqu'aux hanches, où le slip des joueurs s'arrête.
     add(materials.geo.briefs, materials.trousers, upright);
     add(materials.geo.neck, materials.skin, upright);
-    const head = add(materials.geo.head, materials.skin, upright);
-    head.position.x = 0.55;
-    head.scale.set(1, HEAD_DEPTH, HEAD_WIDTH);
+    // Debout, le repère de la tête est celui du monde : visage vers le jeu.
+    const head = buildHead(materials, null);
+    head.position.y = STANDING_HIP + 0.28 + HEAD_AT;
+    body.add(head);
     for (const z of [-0.1, 0.1]) {
       const hip = new THREE.Group();
       hip.position.set(-0.28, 0, z);
@@ -511,14 +492,62 @@ class Swimmer {
 }
 
 /**
- * Le masque : une vitre aux coins arrondis, 15 cm de large, qui épouse un
- * visage plus étroit que la boîte d'avant.
+ * La tête, dans son repère (`rendu3d/face.ts`) : visage vers +x, sommet
+ * vers +y. `cap`, le bonnet d'une équipe ou de l'arbitre aquatique, avec
+ * masque et tuba ; `null`, la tête nue de l'arbitre de bord. Les petites
+ * pièces du visage ne portent pas d'ombre : quelques millimètres que la
+ * carte d'ombre ne saurait pas dessiner.
  */
-function maskGeometry(): THREE.BufferGeometry {
-  const geometry = new THREE.CapsuleGeometry(0.036, 0.08, 4, 12);
-  geometry.rotateX(Math.PI / 2);
-  geometry.scale(0.75, 1.05, 1);
-  return geometry;
+function buildHead(materials: Materials, cap: THREE.Material | null) {
+  const head = new THREE.Group();
+  const mesh = (
+    geometry: THREE.BufferGeometry,
+    material: THREE.Material,
+    parent: THREE.Object3D = head,
+    shadow = false
+  ) => {
+    const part = new THREE.Mesh(geometry, material);
+    part.castShadow = shadow;
+    parent.add(part);
+    return part;
+  };
+  const shape = new THREE.Group();
+  shape.scale.set(...SKULL_SCALE);
+  head.add(shape);
+  mesh(materials.geo.head, materials.skin, shape, true);
+  mesh(materials.geo.eyes, materials.eye);
+  if (!cap) {
+    const hair = mesh(materials.geo.cap, materials.hair, shape, true);
+    hair.rotation.z = 0.8;
+    mesh(materials.geo.nose, materials.skin);
+    mesh(materials.geo.ears, materials.skin);
+    mesh(materials.geo.brows, materials.hair);
+    mesh(materials.geo.mouth, materials.lips);
+    return head;
+  }
+  // Le bonnet couvre l'arrière et le dessus de la tête, ses coques les
+  // oreilles.
+  const shell = mesh(materials.geo.cap, cap, shape, true);
+  shell.rotation.z = 0.7;
+  for (const z of [-0.094, 0.094]) {
+    const guard = mesh(materials.geo.earGuard, cap, head, true);
+    guard.position.set(-0.02, 0, z);
+    guard.scale.set(1, 1, 0.45);
+  }
+  mesh(materials.geo.mask, materials.mask);
+  // La vitre après les yeux : transparente, elle se dessine par-dessus.
+  mesh(materials.geo.lens, materials.lens).renderOrder = 1;
+  // La sangle, de silicone noir, passe derrière le bonnet, plus haut qu'au
+  // visage.
+  const strapTilt = new THREE.Group();
+  strapTilt.position.set(0.02, 0.01, 0);
+  strapTilt.rotation.z = -0.22;
+  const strap = mesh(materials.geo.strap, materials.fin, strapTilt);
+  strap.rotation.x = Math.PI / 2;
+  strap.scale.set(0.97, SKULL_SCALE[2], 1);
+  head.add(strapTilt);
+  mesh(materials.geo.snorkel, materials.snorkel, head, true);
+  return head;
 }
 
 /** Un contour plat (`equipment.ts`) en volume, épaisseur centrée. */
@@ -554,21 +583,23 @@ interface Materials {
   cuff: THREE.Material;
   snorkel: THREE.Material;
   mask: THREE.Material;
+  lens: THREE.Material;
+  eye: THREE.Material;
+  hair: THREE.Material;
+  lips: THREE.Material;
   fov: THREE.Material;
-  geo: BodyGeometries & {
-    head: THREE.BufferGeometry;
-    cap: THREE.BufferGeometry;
-    mask: THREE.BufferGeometry;
-    strap: THREE.BufferGeometry;
-    fin: THREE.BufferGeometry;
-    pocket: THREE.BufferGeometry;
-    stick: THREE.BufferGeometry;
-    glove: THREE.BufferGeometry;
-    cuff: THREE.BufferGeometry;
-    snorkel: THREE.BufferGeometry;
-    earGuard: THREE.BufferGeometry;
-    fov: THREE.BufferGeometry;
-  };
+  geo: BodyGeometries &
+    FaceGeometries & {
+      cap: THREE.BufferGeometry;
+      strap: THREE.BufferGeometry;
+      fin: THREE.BufferGeometry;
+      pocket: THREE.BufferGeometry;
+      stick: THREE.BufferGeometry;
+      glove: THREE.BufferGeometry;
+      cuff: THREE.BufferGeometry;
+      earGuard: THREE.BufferGeometry;
+      fov: THREE.BufferGeometry;
+    };
 }
 
 const CAUSTICS_VERTEX = /* glsl */ `
@@ -872,11 +903,22 @@ export class PoolScene {
       glove: standard(hex(GLOVE.silicone), 0.5),
       cuff: standard(hex(GLOVE.cuff), 0.9),
       snorkel: standard(COLORS.snorkel, 0.4),
-      mask: new THREE.MeshStandardMaterial({
-        color: COLORS.mask,
-        roughness: 0.1,
-        metalness: 0.4,
+      // Le cadre et la jupe de silicone ; la vitre, à part, laisse voir les
+      // yeux.
+      mask: standard(COLORS.mask, 0.35),
+      lens: new THREE.MeshStandardMaterial({
+        color: hex(FACE.lens),
+        roughness: 0.05,
+        transparent: true,
+        opacity: 0.28,
+        depthWrite: false,
       }),
+      eye: new THREE.MeshStandardMaterial({
+        vertexColors: true,
+        roughness: 0.2,
+      }),
+      hair: standard(hex(FACE.hair), 0.8),
+      lips: standard(hex(FACE.lips), 0.5),
       fov: new THREE.MeshBasicMaterial({
         color: SIGNAL.light,
         transparent: true,
@@ -887,9 +929,12 @@ export class PoolScene {
       }),
       geo: {
         ...bodyGeometries(),
-        head: new THREE.SphereGeometry(0.12, 20, 14),
+        ...faceGeometries({
+          white: new THREE.Color(FACE.eyeWhite),
+          iris: new THREE.Color(FACE.iris),
+          pupil: new THREE.Color(FACE.pupil),
+        }),
         cap: new THREE.SphereGeometry(0.128, 20, 12, 0, Math.PI * 2, 0, 1.75),
-        mask: maskGeometry(),
         // Un demi-anneau, de l'oreille gauche à la droite par la nuque.
         strap: new THREE.TorusGeometry(0.132, 0.007, 6, 24, Math.PI).rotateZ(
           Math.PI / 2
@@ -899,7 +944,6 @@ export class PoolScene {
         stick: extrudeOutline(stickOutline(STICK), STICK.thickness),
         glove: new THREE.SphereGeometry(0.055, 12, 8),
         cuff: new THREE.TorusGeometry(0.05, 0.016, 6, 16),
-        snorkel: new THREE.CylinderGeometry(0.014, 0.014, 0.34, 8),
         earGuard: new THREE.SphereGeometry(0.05, 12, 8),
         fov: fovGeometry,
       },

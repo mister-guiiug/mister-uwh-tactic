@@ -145,6 +145,17 @@ export const GEAR = {
   snorkel: '#facc15',
 } as const;
 
+/** Le visage : yeux derrière la vitre, et celui, nu, de l'arbitre de bord. */
+export const FACE = {
+  eyeWhite: '#f3efe8',
+  iris: '#5b4030',
+  pupil: '#141414',
+  /** La vitre du masque, à peine teintée. */
+  lens: '#d9f4ff',
+  hair: '#3a2a20',
+  lips: '#a8604c',
+} as const;
+
 /** Le palet : rose sur le tableau, plomb gainé en 3D, halo rose. */
 export const PUCK = {
   fill: '#fbcfe8',
