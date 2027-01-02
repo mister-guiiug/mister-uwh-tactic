@@ -571,36 +571,30 @@ function buildHead(materials: Materials, cap: THREE.Material | null) {
   mesh(materials.geo.head, materials.skin, shape, true);
   mesh(materials.geo.eyes, materials.eye);
   if (!cap) {
-    const hair = mesh(materials.geo.cap, materials.hair, shape, true);
-    hair.rotation.z = 0.8;
+    mesh(materials.geo.hair, materials.hair, shape, true);
     mesh(materials.geo.nose, materials.skin);
     mesh(materials.geo.ears, materials.skin);
     mesh(materials.geo.brows, materials.hair);
     mesh(materials.geo.mouth, materials.lips);
     return head;
   }
-  // Le bonnet couvre l'arrière et le dessus de la tête, ses coques les
-  // oreilles.
-  const shell = mesh(materials.geo.cap, cap, shape, true);
-  shell.rotation.z = 0.7;
-  for (const z of [-0.094, 0.094]) {
-    const guard = mesh(materials.geo.earGuard, cap, head, true);
-    guard.position.set(-0.02, 0, z);
-    guard.scale.set(1, 1, 0.45);
-  }
+  // Le bonnet de water-polo : la calotte, sa couture et son ourlet de la
+  // couleur de l'autre équipe (de l'arbitre : blancs), les coques percées
+  // et l'attache sous le menton.
+  mesh(materials.geo.capShell, cap, shape, true);
+  mesh(
+    materials.geo.capTrim,
+    cap === materials.capBlanc ? materials.capNoir : materials.capBlanc,
+    shape
+  );
+  mesh(materials.geo.earGuards, cap, head, true);
+  mesh(materials.geo.earHoles, materials.earHoles);
   mesh(materials.geo.mask, materials.mask);
   // La vitre après les yeux : transparente, elle se dessine par-dessus.
   mesh(materials.geo.lens, materials.lens).renderOrder = 1;
-  // La sangle, de silicone noir, passe derrière le bonnet, plus haut qu'au
-  // visage.
-  const strapTilt = new THREE.Group();
-  strapTilt.position.set(0.02, 0.01, 0);
-  strapTilt.rotation.z = -0.22;
-  const strap = mesh(materials.geo.strap, materials.fin, strapTilt);
-  strap.rotation.x = Math.PI / 2;
-  strap.scale.set(0.97, SKULL_SCALE[2], 1);
-  head.add(strapTilt);
   mesh(materials.geo.snorkel, materials.snorkel, head, true);
+  mesh(materials.geo.mouthguard, materials.mouthguard);
+  mesh(materials.geo.lips, materials.lips);
   return head;
 }
 
@@ -637,6 +631,8 @@ interface Materials {
   cuff: THREE.Material;
   snorkel: THREE.Material;
   mask: THREE.Material;
+  mouthguard: THREE.Material;
+  earHoles: THREE.Material;
   lens: THREE.Material;
   eye: THREE.Material;
   hair: THREE.Material;
@@ -644,14 +640,11 @@ interface Materials {
   fov: THREE.Material;
   geo: BodyGeometries &
     FaceGeometries & {
-      cap: THREE.BufferGeometry;
-      strap: THREE.BufferGeometry;
       fin: THREE.BufferGeometry;
       pocket: THREE.BufferGeometry;
       stick: THREE.BufferGeometry;
       glove: THREE.BufferGeometry;
       cuff: THREE.BufferGeometry;
-      earGuard: THREE.BufferGeometry;
       fov: THREE.BufferGeometry;
     };
 }
@@ -959,7 +952,9 @@ export class PoolScene {
       snorkel: standard(COLORS.snorkel, 0.4),
       // Le cadre et la jupe de silicone ; la vitre, à part, laisse voir les
       // yeux.
-      mask: standard(COLORS.mask, 0.35),
+      mask: standard(hex(GEAR.maskSilicone), 0.5),
+      mouthguard: standard(hex(GEAR.mouthguard), 0.35),
+      earHoles: standard(hex(GEAR.earHoles), 0.8),
       lens: new THREE.MeshStandardMaterial({
         color: hex(FACE.lens),
         roughness: 0.05,
@@ -988,17 +983,11 @@ export class PoolScene {
           iris: new THREE.Color(FACE.iris),
           pupil: new THREE.Color(FACE.pupil),
         }),
-        cap: new THREE.SphereGeometry(0.128, 20, 12, 0, Math.PI * 2, 0, 1.75),
-        // Un demi-anneau, de l'oreille gauche à la droite par la nuque.
-        strap: new THREE.TorusGeometry(0.132, 0.007, 6, 24, Math.PI).rotateZ(
-          Math.PI / 2
-        ),
         fin: extrudeOutline(finOutline(FIN), 0.01),
         pocket: new THREE.BoxGeometry(0.2, 0.09, 0.11),
         stick: extrudeOutline(stickOutline(STICK), STICK.thickness),
         glove: new THREE.SphereGeometry(0.055, 12, 8),
         cuff: new THREE.TorusGeometry(0.05, 0.016, 6, 16),
-        earGuard: new THREE.SphereGeometry(0.05, 12, 8),
         fov: fovGeometry,
       },
     };

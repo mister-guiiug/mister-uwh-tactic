@@ -142,7 +142,13 @@ export const GEAR = {
   /** Le poignet du gant. */
   cuff: '#9ca3af',
   mask: '#38bdf8',
+  /** Le masque en 3D, de silicone noir ; le bleu du masque reste au tableau. */
+  maskSilicone: '#1c1f24',
   snorkel: '#facc15',
+  /** Le protège-dents du tuba. */
+  mouthguard: '#eef1f3',
+  /** Les trous des coques d'oreilles du bonnet. */
+  earHoles: '#2a303a',
 } as const;
 
 /** Le visage : yeux derrière la vitre, et celui, nu, de l'arbitre de bord. */
