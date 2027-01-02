@@ -2,6 +2,7 @@ import * as THREE from 'three';
 import { describe, expect, it } from 'vitest';
 import {
   CAP_RADIUS,
+  capNumberPatch,
   capEdge,
   EAR_GUARD,
   EYE,
@@ -362,6 +363,72 @@ describe('le bonnet de water-polo', () => {
     for (const p of holes) expect(Math.abs(p.z)).toBeGreaterThan(outer);
     expect(holes.filter(p => p.z > 0)).toHaveLength(holes.length / 2);
     Object.values(face).forEach(g => g.dispose());
+  });
+});
+
+describe('le numéro du bonnet', () => {
+  it('se lit à l’endroit de chaque côté, vu de dehors', () => {
+    const patch = capNumberPatch();
+    const position = patch.getAttribute('position');
+    const uv = patch.getAttribute('uv');
+    const half = position.count / 2;
+    // Vu de dehors, la droite du lecteur : vers l'avant du côté gauche (+z),
+    // vers l'arrière du côté droit (−z). Le haut du chiffre, en haut.
+    for (const [start, right] of [
+      [0, 1],
+      [half, -1],
+    ] as const) {
+      const first = start;
+      const last = start + half - 1;
+      expect(Math.sign(position.getZ(first))).toBe(start === 0 ? 1 : -1);
+      // Le premier sommet est en haut à droite (u = 1, v = 1), le dernier
+      // en bas à gauche.
+      expect(uv.getX(first)).toBeCloseTo(1);
+      expect(uv.getY(first)).toBeCloseTo(1);
+      expect(uv.getX(last)).toBeCloseTo(0);
+      expect(uv.getY(last)).toBeCloseTo(0);
+      expect(Math.sign(position.getX(first) - position.getX(last))).toBe(right);
+      expect(position.getY(first)).toBeGreaterThan(position.getY(last));
+    }
+    patch.dispose();
+  });
+
+  it('tourne ses faces vers l’extérieur, sur la calotte', () => {
+    const patch = capNumberPatch();
+    const position = patch.getAttribute('position');
+    const index = patch.getIndex()!;
+    const [a, b, c] = [0, 1, 2].map(() => new THREE.Vector3());
+    for (let i = 0; i < index.count; i += 3) {
+      a!.fromBufferAttribute(position, index.getX(i));
+      b!.fromBufferAttribute(position, index.getX(i + 1));
+      c!.fromBufferAttribute(position, index.getX(i + 2));
+      const normal = b!.clone().sub(a!).cross(c!.clone().sub(a!));
+      expect(normal.dot(a!)).toBeGreaterThan(0);
+    }
+    for (let i = 0; i < position.count; i++) {
+      const p = new THREE.Vector3().fromBufferAttribute(position, i);
+      expect(p.length()).toBeGreaterThan(CAP_RADIUS);
+      expect(p.length()).toBeLessThan(CAP_RADIUS + 0.003);
+    }
+    patch.dispose();
+  });
+
+  it('laisse libres la sangle et la couture', () => {
+    const patch = vertices(capNumberPatch(), SKULL_SCALE);
+    // La couture (un tube de 3 mm) : le plan médian. Le carreau s'en écarte
+    // de 2 cm au moins.
+    expect(Math.min(...patch.map(p => Math.abs(p.z)))).toBeGreaterThan(0.02);
+    // La sangle passe dessous : au droit du carreau, tout son tube est plus
+    // bas que le bas du numéro.
+    const low = Math.min(...patch.map(p => p.y));
+    const xs = patch.map(p => p.x);
+    const [front, back] = [Math.max(...xs), Math.min(...xs)];
+    const strap = strapPath();
+    for (let t = 0; t <= 1; t += 0.01) {
+      const p = strap.getPoint(t);
+      if (p.x > front || p.x < back) continue;
+      expect(p.y + STRAP.radius * 1.4).toBeLessThan(low);
+    }
   });
 });
 

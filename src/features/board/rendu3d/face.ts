@@ -515,6 +515,71 @@ function capShell(
   return geometry;
 }
 
+/**
+ * LE NUMÉRO DU BONNET, de chaque côté : derrière l'oreille, là où le tuba
+ * ne le cache pas, au-dessus de la sangle et à l'écart de la couture (angles
+ * en radians, dans le repère aplati ; azimut 0 devant, hauteur 0 à
+ * l'équateur). Vu d'en haut et de côté, comme l'arbitre le lit.
+ */
+export const CAP_NUMBER = {
+  azimuth: 2.15,
+  elevation: 0.95,
+  width: 0.72,
+  height: 0.5,
+} as const;
+
+/**
+ * Les deux carreaux du numéro, posés sur la calotte. Leur texture se lit à
+ * l'endroit vus de dehors : de gauche à droite vers l'avant du côté gauche,
+ * vers l'arrière du côté droit.
+ */
+export function capNumberPatch(
+  radius = CAP_RADIUS + 0.0015,
+  across = 8,
+  down = 6
+): THREE.BufferGeometry {
+  const positions: number[] = [];
+  const uvs: number[] = [];
+  const index: number[] = [];
+  for (const side of [1, -1]) {
+    const first = positions.length / 3;
+    const centre = side * CAP_NUMBER.azimuth;
+    for (let j = 0; j <= down; j++) {
+      const v = 1 - j / down;
+      const elevation = CAP_NUMBER.elevation + (v - 0.5) * CAP_NUMBER.height;
+      for (let i = 0; i <= across; i++) {
+        const azimuth = centre + (i / across - 0.5) * CAP_NUMBER.width;
+        const p = capPoint(azimuth, Math.PI / 2 - elevation, radius);
+        positions.push(p.x, p.y, p.z);
+        // Vers l'avant (azimut qui décroît), la lecture avance.
+        uvs.push(0.5 + (centre - azimuth) / CAP_NUMBER.width, v);
+      }
+    }
+    const at = (i: number, j: number) => first + j * (across + 1) + i;
+    for (let j = 0; j < down; j++) {
+      for (let i = 0; i < across; i++) {
+        index.push(at(i, j), at(i + 1, j), at(i, j + 1));
+        index.push(at(i + 1, j), at(i + 1, j + 1), at(i, j + 1));
+      }
+    }
+  }
+  const geometry = new THREE.BufferGeometry();
+  geometry.setAttribute(
+    'position',
+    new THREE.Float32BufferAttribute(positions, 3)
+  );
+  geometry.setAttribute('uv', new THREE.Float32BufferAttribute(uvs, 2));
+  geometry.setAttribute(
+    'normal',
+    new THREE.Float32BufferAttribute(
+      positions.map(value => value / radius),
+      3
+    )
+  );
+  geometry.setIndex(index);
+  return geometry;
+}
+
 /** La couture médiane, du front à la nuque, et l'ourlet tout autour. */
 function capTrim(radius: number) {
   const seam: THREE.Vector3[] = [];

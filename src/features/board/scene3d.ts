@@ -33,6 +33,7 @@ import {
   type Display,
   type Pitch,
   type Point,
+  type Team,
   type Word,
   type Zone,
 } from './model.ts';
@@ -45,6 +46,7 @@ import {
   KNEE,
 } from './rendu3d/body.ts';
 import {
+  capNumberPatch,
   faceGeometries,
   type FaceGeometries,
   SKULL_SCALE,
@@ -301,6 +303,9 @@ class Swimmer {
   private readonly body = new THREE.Group();
   private readonly legs: { hip: THREE.Group; knee: THREE.Group }[] = [];
   private head: THREE.Group | null = null;
+  /** Le repère aplati du bonnet, où se pose le numéro (joueurs seulement). */
+  private capShape: THREE.Group | null = null;
+  private capNumber: THREE.Mesh | null = null;
   private readonly motion = new Motion();
   /** La phase du battement, qui avance plus vite quand il file. */
   private beat = Math.random() * Math.PI * 2;
@@ -355,10 +360,11 @@ class Swimmer {
         : team === 'noir'
           ? materials.capNoir
           : materials.referee;
-    const head = buildHead(materials, cap);
+    const { head, shape } = buildHead(materials, cap);
     head.position.x = HEAD_AT;
     this.body.add(head);
     this.head = head;
+    this.capShape = team ? shape : null;
 
     // Les jambes : la cuisse à la hanche, le mollet au genou, la palme de
     // 50 cm au pied.
@@ -448,7 +454,7 @@ class Swimmer {
     add(materials.geo.briefs, materials.trousers, upright);
     add(materials.geo.neck, materials.skin, upright);
     // Debout, le repère de la tête est celui du monde : visage vers le jeu.
-    const head = buildHead(materials, null);
+    const { head } = buildHead(materials, null);
     head.position.y = STANDING_HIP + 0.28 + HEAD_AT;
     body.add(head);
     this.head = head;
@@ -483,6 +489,17 @@ class Swimmer {
       upright.add(arm);
     }
     this.label.sprite.position.y = 2.05;
+  }
+
+  /** Le numéro sur le bonnet : un matériau par équipe et par numéro. */
+  setNumber(geometry: THREE.BufferGeometry, material: THREE.Material) {
+    if (!this.capShape) return;
+    if (!this.capNumber) {
+      this.capNumber = new THREE.Mesh(geometry, material);
+      this.capNumber.renderOrder = 1;
+      this.capShape.add(this.capNumber);
+    }
+    this.capNumber.material = material;
   }
 
   setHanded(leftHanded: boolean) {
@@ -552,7 +569,10 @@ class Swimmer {
  * pièces du visage ne portent pas d'ombre : quelques millimètres que la
  * carte d'ombre ne saurait pas dessiner.
  */
-function buildHead(materials: Materials, cap: THREE.Material | null) {
+function buildHead(
+  materials: Materials,
+  cap: THREE.Material | null
+): { head: THREE.Group; shape: THREE.Group } {
   const head = new THREE.Group();
   const mesh = (
     geometry: THREE.BufferGeometry,
@@ -576,7 +596,7 @@ function buildHead(materials: Materials, cap: THREE.Material | null) {
     mesh(materials.geo.ears, materials.skin);
     mesh(materials.geo.brows, materials.hair);
     mesh(materials.geo.mouth, materials.lips);
-    return head;
+    return { head, shape };
   }
   // Le bonnet de water-polo : la calotte, sa couture et son ourlet de la
   // couleur de l'autre équipe (de l'arbitre : blancs), les coques percées
@@ -595,7 +615,7 @@ function buildHead(materials: Materials, cap: THREE.Material | null) {
   mesh(materials.geo.snorkel, materials.snorkel, head, true);
   mesh(materials.geo.mouthguard, materials.mouthguard);
   mesh(materials.geo.lips, materials.lips);
-  return head;
+  return { head, shape };
 }
 
 /** Un contour plat (`equipment.ts`) en volume, épaisseur centrée. */
@@ -640,6 +660,7 @@ interface Materials {
   fov: THREE.Material;
   geo: BodyGeometries &
     FaceGeometries & {
+      capNumber: THREE.BufferGeometry;
       fin: THREE.BufferGeometry;
       pocket: THREE.BufferGeometry;
       stick: THREE.BufferGeometry;
@@ -707,6 +728,7 @@ export class PoolScene {
   private readonly materials: Materials;
   private readonly pool = new THREE.Group();
   private readonly tokens = new Map<string, Swimmer>();
+  private readonly capNumbers = new Map<string, THREE.MeshStandardMaterial>();
   private readonly puck = new THREE.Group();
   private readonly selection: THREE.Mesh;
   private readonly refLine: THREE.Line;
@@ -983,6 +1005,7 @@ export class PoolScene {
           iris: new THREE.Color(FACE.iris),
           pupil: new THREE.Color(FACE.pupil),
         }),
+        capNumber: capNumberPatch(),
         fin: extrudeOutline(finOutline(FIN), 0.01),
         pocket: new THREE.BoxGeometry(0.2, 0.09, 0.11),
         stick: extrudeOutline(stickOutline(STICK), STICK.thickness),
@@ -1334,6 +1357,10 @@ export class PoolScene {
       seen.add(player.id);
       const swimmer = this.swimmer(player.id, player.team);
       swimmer.setHanded(player.leftHanded);
+      swimmer.setNumber(
+        this.materials.geo.capNumber,
+        this.capNumberMaterial(player.team, player.number)
+      );
       swimmer.root.position.copy(this.world(player, this.tokenY(player.id)));
       swimmer.root.rotation.y = -toRadians(player.angle);
       swimmer.pose(player.surfaceness);
@@ -1596,6 +1623,44 @@ export class PoolScene {
     label.position.copy(this.world(at, 0.025));
     label.renderOrder = 2;
     this.overlays.add(label);
+  }
+
+  /**
+   * LE NUMÉRO D'UN BONNET : les chiffres de la couleur de l'ourlet — bleus
+   * sur le bonnet blanc, blancs sur le bleu —, sur fond transparent. Un
+   * matériau par équipe et par numéro, gardé pour tous les nageurs.
+   */
+  private capNumberMaterial(
+    team: Team,
+    number: number
+  ): THREE.MeshStandardMaterial {
+    const key = `${team}:${number}`;
+    let material = this.capNumbers.get(key);
+    if (material) return material;
+    const canvas = document.createElement('canvas');
+    canvas.width = 128;
+    canvas.height = 160;
+    const ctx = canvas.getContext('2d');
+    if (ctx) {
+      ctx.font = '800 124px system-ui, sans-serif';
+      ctx.textAlign = 'center';
+      ctx.textBaseline = 'middle';
+      ctx.fillStyle = TEAM_GEAR[team === 'blanc' ? 'noir' : 'blanc'].cap;
+      ctx.fillText(String(number), 64, 88, 120);
+    }
+    const map = new THREE.CanvasTexture(canvas);
+    map.colorSpace = THREE.SRGBColorSpace;
+    map.anisotropy = 4;
+    material = new THREE.MeshStandardMaterial({
+      map,
+      transparent: true,
+      depthWrite: false,
+      roughness: 0.45,
+      polygonOffset: true,
+      polygonOffsetFactor: -2,
+    });
+    this.capNumbers.set(key, material);
+    return material;
   }
 
   private swimmer(id: string, kind: RigKind): Swimmer {
@@ -1900,6 +1965,10 @@ export class PoolScene {
     this.controls.dispose();
     for (const swimmer of this.tokens.values()) swimmer.label.dispose();
     this.refLabel.dispose();
+    for (const material of this.capNumbers.values()) {
+      material.map?.dispose();
+      material.dispose();
+    }
     this.disposeObject(this.scene);
     Object.values(this.materials.geo).forEach(g => g.dispose());
     this.bubbles?.mesh.dispose();
